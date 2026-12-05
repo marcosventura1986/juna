@@ -120,6 +120,9 @@ button{cursor:pointer}
 .tab .arr:hover{color:var(--vinho)}
 .tab tr.arrastando{opacity:.4}
 .tab tr.alvo td{box-shadow:inset 0 2px 0 var(--turquesa-esc)}
+.raia.alvo,.dia.alvo{outline:2px dashed var(--turquesa-esc);outline-offset:-2px}
+.tcard[draggable],.ent[draggable]{cursor:grab}
+.tcard.arrastando,.ent.arrastando{opacity:.4}
 .tab select{max-width:210px}
 .tab .grp td{background:var(--creme-3);font-weight:600;font-size:13px;padding:8px}
 
@@ -511,7 +514,7 @@ function quadro(){
   $('#vista').innerHTML=`<div class="raias">${COL.map(([k,l])=>{
     let ts=lista.filter(t=>t.st===k).sort(k==='ok'?(a,b)=>b.concl.localeCompare(a.concl):ordem);
     const total=ts.length,lim=k==='ok'?6:40;ts=ts.slice(0,lim);
-    return `<section class="raia ${k}" aria-label="${l}"><div class="raia-cab"><h2>${l}</h2><span class="q">${total}</span>${k==='ok'?'<span class="d">últimos 7 dias</span>':''}</div>
+    return `<section class="raia ${k}" data-col="${k}" aria-label="${l}"><div class="raia-cab"><h2>${l}</h2><span class="q">${total}</span>${k==='ok'?'<span class="d">últimos 7 dias</span>':''}</div>
       ${ts.map(cartao).join('')||'<div class="vazio">nada aqui</div>'}
       ${total>lim?`<div class="mais-r">e mais ${total-lim} na tabela</div>`:''}
       ${k==='prox'?'<button class="add" data-nova>+ tarefa</button>':''}</section>`}).join('')}</div>
@@ -520,7 +523,7 @@ function quadro(){
 function cartao(t){
   const prox={prox:'faz',faz:'ok',cli:'ok',ok:null}[t.st];
   const atr=atrasada(t),seg=segundos(t),on=rodando&&rodando.id===t.id;
-  return `<article class="tcard ${atr?'atr':''}">
+  return `<article class="tcard ${atr?'atr':''}" draggable="true" data-arrc="${t.id}">
     <div class="lin">
       <button class="tx" data-abre="${t.id}">${esc(t.t)}</button>
       ${prox?`<button class="passa ${prox==='ok'?'fim':''}" data-passa="${t.id}" title="Passar para ${NCOL[prox]}" aria-label="Passar para ${NCOL[prox]}">${prox==='ok'?'✓':'→'}</button>`:`<button class="passa" data-volta="${t.id}" title="Voltar para fazendo agora" aria-label="Voltar para fazendo agora">↺</button>`}
@@ -553,13 +556,28 @@ const ordemTabela=(a,b)=>{const ea=a.etapa?ETAPA[a.etapa].n:99,eb=b.etapa?ETAPA[
   return ea-eb||(a.ord??1e9)-(b.ord??1e9)||(a.prazo||'').localeCompare(b.prazo||'')};
 /* arrastar uma linha: ela entra antes da linha onde foi solta, e passa para a etapa (e o projeto) dessa linha */
 let arrastada=null;
-document.addEventListener('dragstart',ev=>{const h=ev.target.closest&&ev.target.closest('[data-arr]');if(!h)return;
-  arrastada=h.dataset.arr;ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',arrastada);h.closest('tr').classList.add('arrastando')});
-document.addEventListener('dragover',ev=>{if(!arrastada)return;const tr=ev.target.closest&&ev.target.closest('tr[data-linha]');if(!tr)return;
-  ev.preventDefault();document.querySelectorAll('tr.alvo').forEach(x=>x!==tr&&x.classList.remove('alvo'));tr.classList.add('alvo')});
-document.addEventListener('dragend',()=>{arrastada=null;document.querySelectorAll('tr.alvo,tr.arrastando').forEach(x=>x.classList.remove('alvo','arrastando'))});
-document.addEventListener('drop',ev=>{const tr=ev.target.closest&&ev.target.closest('tr[data-linha]');if(!arrastada||!tr)return;ev.preventDefault();
-  moverAntes(arrastada,tr.dataset.linha);arrastada=null});
+/* arrastar: linha da tabela (ordem e etapa), cartão do quadro (coluna) e entrega do calendário (dia) */
+let arrastoTipo=null;
+const alvoDe=ev=>{const e=ev.target.closest&&ev.target;if(!e)return null;
+  return arrastoTipo==='linha'?e.closest('tr[data-linha]'):arrastoTipo==='card'?e.closest('section[data-col]'):e.closest('.dia[data-dia]')};
+document.addEventListener('dragstart',ev=>{const e=ev.target.closest&&ev.target;if(!e)return;
+  const h=e.closest('[data-arr],[data-arrc],[data-arre]');if(!h)return;
+  arrastada=h.dataset.arr||h.dataset.arrc||h.dataset.arre;arrastoTipo=h.dataset.arr?'linha':h.dataset.arrc?'card':'ent';
+  ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',arrastada);(h.closest('tr')||h).classList.add('arrastando')});
+document.addEventListener('dragover',ev=>{if(!arrastada)return;const a=alvoDe(ev);if(!a)return;
+  ev.preventDefault();document.querySelectorAll('.alvo').forEach(x=>x!==a&&x.classList.remove('alvo'));a.classList.add('alvo')});
+document.addEventListener('dragend',()=>{arrastada=null;arrastoTipo=null;document.querySelectorAll('.alvo,.arrastando').forEach(x=>x.classList.remove('alvo','arrastando'));if(pendDesenho)redesenhar()});
+document.addEventListener('drop',ev=>{if(!arrastada)return;const a=alvoDe(ev);if(!a)return;ev.preventDefault();
+  const id=arrastada,tipo=arrastoTipo;arrastada=null;arrastoTipo=null;
+  if(tipo==='linha')moverAntes(id,a.dataset.linha);
+  else if(tipo==='card'){const t=D.tarefas.find(x=>x.id===id);if(t&&t.st!==a.dataset.col)passar(t,a.dataset.col);else render()}
+  else moverEntrega(id,a.dataset.dia)});
+function moverEntrega(id,dia){
+  const t=D.tarefas.find(x=>x.id===id);if(!t||t.prazo===dia){render();return}
+  if(t.fim===t.prazo)t.fim=dia;
+  mudar(t,'prazo',dia);guardar();render();
+  const fg=folgaDe(dia);toast(`Prazo de "${t.t}" agora é ${longa(dia)}${fg?` · atenção: ${fg}`:''}.`);
+}
 function moverAntes(id,alvoId){
   if(id===alvoId)return;
   const t=D.tarefas.find(x=>x.id===id),alvo=D.tarefas.find(x=>x.id===alvoId);if(!t||!alvo)return;
@@ -592,8 +610,8 @@ function calendario(){
     const d=new Date(a,m-1,1-desl+i);const s=iso(d);
     const doDia=ents.filter(t=>t.prazo===s);
     const fg=folgaDe(s),fer=fg&&fg!=='fim de semana';
-    cel+=`<div class="dia ${d.getMonth()!==m-1?'fora':''} ${d.getDay()%6===0?'fds':''} ${fer?'folga':''} ${s===HOJE?'hoje':''}"><span class="n">${d.getDate()}</span>${fer?`<span class="fg" title="${esc(fg)}">${esc(fg)}</span>`:''}
-      ${doDia.map(t=>`<button class="ent ${t.q} ${t.st==='ok'?'ok':''} ${atrasada(t)?'atr':''}" data-abre="${t.id}"><b>${esc(t.t)}</b><span>${esc(nomeProj(t.proj))}</span></button>`).join('')}</div>`;
+    cel+=`<div data-dia="${s}" class="dia ${d.getMonth()!==m-1?'fora':''} ${d.getDay()%6===0?'fds':''} ${fer?'folga':''} ${s===HOJE?'hoje':''}"><span class="n">${d.getDate()}</span>${fer?`<span class="fg" title="${esc(fg)}">${esc(fg)}</span>`:''}
+      ${doDia.map(t=>`<button draggable="true" data-arre="${t.id}" class="ent ${t.q} ${t.st==='ok'?'ok':''} ${atrasada(t)?'atr':''}" data-abre="${t.id}"><b>${esc(t.t)}</b><span>${esc(nomeProj(t.proj))}</span></button>`).join('')}</div>`;
   }
   $('#vista').innerHTML=`<div class="cal-cab"><button class="btn sec" data-mes="-1" aria-label="Mês anterior">‹</button><h2>${MESES[m-1]} de ${a}</h2><button class="btn sec" data-mes="1" aria-label="Próximo mês">›</button>
       ${D.mes!==HOJE.slice(0,7)?'<button class="lnk" data-mes="0">voltar para hoje</button>':''}<button class="lnk" data-folgas style="margin-left:auto">feriados e recesso</button></div>
