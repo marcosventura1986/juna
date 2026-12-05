@@ -225,15 +225,60 @@ button{cursor:pointer}
 .etapa.feito .e-tit .t{color:var(--vinho-sua)}
 .pend{list-style:none;margin:0;padding:0 0 0 24px;display:grid;gap:3px}
 .pend li{display:flex;gap:7px;align-items:flex-start;font-size:13px}
-.pend .ck{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--vinho-sua);background:transparent;padding:0;flex:none;margin-top:1px}
-.pend .ck:hover{border-color:var(--turquesa-esc);background:#d7ebe6}
+.pend .ck,.stk .ck{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--vinho-sua);background:transparent;padding:0;flex:none;margin-top:1px}
+.pend .ck:hover,.stk .ck:hover{border-color:var(--turquesa-esc);background:#d7ebe6}
+.stk .ck.on{background:var(--turquesa-esc);border-color:var(--turquesa-esc)}
+.pend li[draggable]{cursor:grab}
+.alca{cursor:grab;color:var(--cinza);font-size:13px;letter-spacing:-2px;user-select:none;padding:0 2px}
+.alca:hover{color:var(--vinho)}
+.etapa.alvo,.fase.alvo{outline:2px dashed var(--turquesa-esc);outline-offset:3px;border-radius:4px}
+.ed-tk.alvo{box-shadow:inset 0 2px 0 var(--turquesa-esc)}
+.etapa.arrastando,.ed-tk.arrastando,.pend li.arrastando{opacity:.4}
+.ed-cab{display:grid;grid-template-columns:auto 1fr;gap:4px;align-items:center}
+.ed-lista{font-size:12px;color:var(--vinho-sua);display:flex;gap:6px;align-items:center}
+.ed-lista select{font-size:12px;border:1px solid var(--creme-2);background:var(--papel);border-radius:4px;padding:2px 4px;min-width:0;flex:1}
+.etapa.sem{border-top-style:dashed}
+.etapa.sem .t{color:var(--cinza);font-weight:400}
+.forn.um{grid-template-columns:1fr auto auto}
+.sugs{display:flex;flex-wrap:wrap;gap:6px}
+.tk-ed{display:grid;grid-template-columns:auto 1fr auto 22px;gap:6px;align-items:center;padding:3px 0;border-bottom:1px dotted var(--creme-2)}
+.tk-ed input[type=checkbox]{accent-color:var(--turquesa-esc);width:16px;height:16px}
+.tk-ed input[type=text]{font-size:14px;border:1px solid transparent;background:transparent;border-radius:4px;padding:3px 5px;min-width:0}
+.tk-ed input[type=text]:hover{border-color:var(--creme-2)}
+.tk-ed input[type=text]:focus{border-color:var(--turquesa-esc);background:#fff}
+.tk-ed select{font-size:12.5px;border:1px solid var(--creme-2);background:var(--papel);border-radius:4px;padding:2px 4px}
+.tk-ed.ok input[type=text]{color:var(--cinza);text-decoration:line-through}
+.tk-ed .pz{grid-column:2/-1;font-size:11.5px;color:var(--vinho-sua);padding-left:6px;margin-top:-3px}
+/* minha semana */
+.semana{display:grid;gap:22px}
+.sem-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sem-cab h2{margin:0;font-size:17px;font-weight:600}
+.sem-bloco{display:grid;gap:8px}
+.sem-bloco>h3{margin:0;font-size:14.5px;font-weight:600}
+.sem-bloco.atr>h3{color:var(--atraso)}
+.sem-bloco .nota{margin-top:-4px}
+.sem-l{display:grid;gap:7px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.sem-dias{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;align-items:start}
+.sem-dia{background:var(--creme-3);border-radius:10px;padding:10px;display:grid;gap:7px;align-content:start;min-height:110px;min-width:0}
+.sem-dia.hoje{background:var(--papel);box-shadow:inset 0 3px 0 var(--vinho)}
+.sem-dia.folga{background:repeating-linear-gradient(135deg,var(--creme-3) 0 6px,var(--creme) 6px 12px)}
+.sem-dia h4{margin:0;font-size:13px;font-weight:500;color:var(--vinho-sua)}
+.sem-dia h4 i{font-weight:400;font-size:11.5px}
+.stk{background:var(--papel);border-radius:8px;padding:8px 10px;display:flex;gap:8px;align-items:flex-start;box-shadow:0 1px 2px rgba(75,14,12,.08);border-left:3px solid transparent;min-width:0}
+.stk.atr{border-left-color:var(--atraso)}
+.stk>div{display:grid;gap:2px;min-width:0}
+.stk .tx{border:0;background:transparent;padding:0;text-align:left;font-size:13.5px;font-weight:500;line-height:1.3}
+.stk .tx:hover{text-decoration:underline;text-decoration-color:var(--rosado);text-underline-offset:3px}
+.stk.ok .tx{color:var(--cinza);text-decoration:line-through;font-weight:400}
+.stk .onde{font-size:11.5px;color:var(--vinho-sua);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stk .pz.atr{font-size:11.5px;color:var(--atraso);font-weight:600}
 .pend .cl{color:var(--terracota)}
 .pend .mais{color:var(--vinho-sua);font-size:12px}
 .decide{padding-left:24px;font-size:12.5px;display:grid;gap:2px}
 .decide .s{color:var(--turquesa-esc)} .decide .no{color:var(--terracota)}
 .e-nota{padding-left:24px;font-size:12px;color:var(--vinho-sua);margin:0}
 .ed-tit{width:100%;font-weight:500;font-size:14.5px;border:1px solid var(--creme-2);background:var(--papel);border-radius:4px;padding:5px 7px}
-.ed-tk{display:grid;grid-template-columns:1fr 64px 22px;gap:4px;align-items:center}
+.ed-tk{display:grid;grid-template-columns:auto 1fr 64px 22px;gap:4px;align-items:center}
 .ed-tk input,.ed-tk select{font-size:12.5px;border:1px solid var(--creme-2);background:var(--papel);border-radius:4px;padding:3px 5px;min-width:0;width:100%}
 .ed-acoes{display:flex;gap:10px;font-size:12.5px;flex-wrap:wrap}
 .quem{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px}
@@ -250,6 +295,49 @@ button{cursor:pointer}
 .forn{display:grid;grid-template-columns:1fr auto auto auto;gap:4px 10px;align-items:center;font-size:13.5px}
 .forn .h{font-size:11.5px;color:var(--vinho-sua)}
 .forn input[type=checkbox]{accent-color:var(--turquesa-esc);width:16px;height:16px}
+/* orçamento */
+.lnk.forte{font-size:14.5px;color:var(--vinho);font-weight:500}
+.sit{font-size:12.5px;border-radius:999px;padding:2px 10px;background:var(--creme-2);white-space:nowrap}
+.sit.enviada{background:#efe0d8} .sit.fechou{background:#d7ebe6} .sit.nao{background:transparent;color:var(--cinza);border:1px solid var(--creme-2)}
+.conv{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px;margin-top:22px}
+.conv .tab{min-width:0;width:100%}
+.conv h2{font-size:15.5px;margin:0 0 8px;font-weight:600}
+.orc-grade{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start}
+.orc-form{display:grid;gap:14px;min-width:0}
+.grupo{background:var(--papel);border-radius:10px;padding:16px 18px;display:grid;gap:10px;box-shadow:0 1px 2px rgba(75,14,12,.08);min-width:0}
+.grupo h3{margin:0;font-size:15px;font-weight:600}
+.grupo .campos{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.amb-cab,.amb{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(110px,1.2fr) 70px minmax(120px,1.2fr) 44px 22px;gap:6px;align-items:center}
+.amb-cab span{font-size:12px;color:var(--vinho-sua)}
+.amb select,.amb input{font-size:13.5px;background:#fff;border:1px solid var(--creme-2);border-radius:4px;padding:5px 6px;min-width:0;width:100%}
+.amb .h{font-size:12.5px;color:var(--vinho-sua);text-align:right;font-variant-numeric:tabular-nums}
+.reun{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+.rh{font-size:12.5px;color:var(--vinho-sua);display:flex;gap:3px;align-items:center}
+.rh input{width:58px;font-size:13px;background:#fff;border:1px solid var(--creme-2);border-radius:4px;padding:3px 5px}
+.orc-res{position:sticky;top:16px;background:var(--papel);border-radius:10px;padding:18px;display:grid;gap:14px;box-shadow:0 1px 2px rgba(75,14,12,.08)}
+.precos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pcard-o{background:var(--vinho);color:var(--creme);border-radius:8px;padding:12px;display:grid;gap:3px}
+.pcard-o .rot{color:var(--creme-2)}
+.pcard-o .v{font-family:var(--marca);font-size:22px;line-height:1.1}
+.pcard-o .parc{font-size:12px;color:var(--creme-2)}
+.pcard-o .mg{font-size:12px;border-radius:4px;padding:3px 6px;margin-top:4px}
+.mg.boa{background:var(--turquesa-esc);color:var(--papel)} .mg.ruim{background:var(--terracota);color:var(--papel)}
+.linhas{display:grid;gap:3px;font-size:13px}
+.linhas>div{display:flex;justify-content:space-between;gap:10px}
+.linhas>div span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.linhas .tot{border-top:1px solid var(--vinho);padding-top:5px;margin-top:3px;font-weight:600}
+.linhas .sub-l{color:var(--vinho-sua)}
+.tbl-l{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.tbl-l li{display:grid;gap:5px;align-items:center}
+.tbl-l.fixos li{grid-template-columns:1fr 84px auto 22px}
+.tbl-l.tipos li{grid-template-columns:1fr 62px 62px 22px}
+.tbl-l.dets li,.tbl-l.reunioes li{grid-template-columns:1fr 62px 22px}
+.tbl-l input{font-size:13px;background:#fff;border:1px solid var(--creme-2);border-radius:4px;padding:4px 6px;min-width:0;width:100%}
+.chk.mini{font-size:11.5px;gap:4px;color:var(--vinho-sua)}
+.chk.mini input{width:13px;height:13px}
+.campo textarea{font-size:13.5px;background:#fff;border:1px solid var(--creme-2);border-radius:4px;padding:6px 8px;font-family:inherit;color:inherit;resize:vertical}
+@media (max-width:1100px){.orc-grade{grid-template-columns:1fr}.orc-res{position:static}}
+@media (max-width:700px){.amb-cab{display:none}.amb{grid-template-columns:1fr 1fr 64px 22px}.amb .h{display:none}.amb input[data-oa$=":nome"]{grid-column:1/-1;grid-row:2}}
 @media (max-width:1180px){.fases{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:980px){.raias{grid-template-columns:1fr 1fr}
   .proj-tela{grid-template-columns:1fr} .carteira{display:none}
@@ -273,7 +361,7 @@ button{cursor:pointer}
   <nav class="nav" aria-label="Seções">
     <button data-aba="tarefas">tarefas</button>
     <button data-aba="projetos">projetos</button>
-    <span title="Entra nas próximas semanas">orçamento</span>
+    <button data-aba="orcamento">orçamento</button>
     <span title="Entra nas próximas semanas">finanças</span>
   </nav>
   <div class="eu"><span id="estado-nuvem" class="estado"></span>
@@ -375,7 +463,12 @@ const modeloPadrao=()=>FASES_BASE.map(([nome,prazo,ids])=>({nome,prazo,etapas:id
   return{id,nome:e[1],tk:e[2].map(t=>({t:t[0],q:t[1],p:!!t[2]}))}})}));
 /* observações fixas de algumas etapas */
 const EXTRA={e1:{nota:'Se não aceitar: propor revisão do orçamento e pedir retorno.'},e2:{marco:'Contrato assinado: abre o projeto e começam as cobranças.'},
-  e9:{nota:'Corre junto com as imagens.',forn:true},e13:{dec:true},e14:{marco:'Termo assinado: começa a Fase B.'},e17:{forn:true}};
+  e9:{nota:'Corre junto com as imagens.'},e13:{dec:true},e14:{marco:'Termo assinado: começa a Fase B.'}};
+/* lista de marcação dentro da etapa: '1' = itens com um ✓ (disciplinas do anteprojeto e da produção);
+   '2' = fornecedores com E (enviado) e R (recebido), que fecham a etapa sozinhos. Elas mudam no "editar fluxo". */
+const LISTA_PADRAO={e8b:'1',e9:'2',e16:'1',e17:'2'};
+const listaDe=e=>e?(e.lista??LISTA_PADRAO[e.id]??''):'';
+const SUGS=['marcenaria','marmoraria','mão de obra'];
 const ehRevisao=id=>id==='e12'||id==='e13';
 let FLUXO=FLUXO_BASE,ETAPA={};
 function aplicarModelo(m){
@@ -432,6 +525,67 @@ function repetir(t){
   D.tarefas.push(n);
 }
 
+/* =============== orçamento: tabelas e conta =============== */
+/* Tudo aqui é editável por elas em "tabelas do orçamento". As horas por ambiente são VALORES DE EXEMPLO até o cronômetro medir 2 ou 3 projetos. */
+function cfgPadrao(){return{
+  pessoas:2,horasSemana:40,decimo:60,
+  fixos:[['Pró-labore Júlia',6000,1],['Pró-labore Thainá',6000,1],['Agência de marketing',1200],['Estagiária',1000],['Crédito Meta',1000],
+    ['Gastos gerais (média)',500],['Vobi e Google',253],['CAU das duas',127],['Site',39]].map(([n,v,pl])=>({n,v,pl:!!pl})),
+  tipos:[['cozinha','Cozinha',30,10],['sala','Sala de estar e jantar',28,28],['suite','Suíte',24,14],['quarto','Quarto',20,11],['banheiro','Banheiro',14,4.5],
+    ['lavabo','Lavabo',10,3],['lavanderia','Lavanderia',12,4],['closet','Closet',12,6],['varanda','Varanda',12,8],['office','Home office',18,9],
+    ['lazer','Área de lazer',30,30],['hall','Hall',8,5],['atend','Sala de atendimento',20,15],['escr','Escritório',22,20],['salao','Salão',30,40],['recep','Recepção',12,10]]
+    .map(([id,n,h,ref])=>({id,n,h,ref})),
+  dets:[['facil','Fácil · consultoria',0],['medio','Médio · só marcenaria',10],['dificil','Difícil · 3 detalhamentos',18],['extra','Extra · completo',45]].map(([id,n,p])=>({id,n,p})),
+  reunioes:['Reunião de briefing','Apresentação EP – R00','Análise do cliente – R00','Apresentação EP – R01','Análise do cliente – R01','Apresentação EP – R02','Visita à loja'].map(n=>({n,h:2})),
+  origens:['Indicação','Lead Meta','Lead ads','Facebook','Amigo','Outros'],
+  imoveis:['Apartamento residencial','Casa residencial','Sala comercial','Loja','Escritório'],
+  v:{kmR:0.6,visitas:3,cafe:30,impr:40,rrt:105,foto:0,presente:0,kit:0,evf:24,oe:24,lucro:20,imp:6,prazoA:40,prazoB:25,prazoOE:20,diasRev:10,parc1:5,parc2:6,adm:3800,visita:650,arred:100},
+}}
+function novoOrc(cfg){const v=cfg.v;return{id:uid('o'),cliente:'',tel:'',cond:'',local:'',tipoImovel:cfg.imoveis[0]||'',origem:'',data:HOJE,
+  km:0,visitas:v.visitas,cafe:v.cafe,impr:v.impr,rrt:v.rrt,foto:v.foto,presente:v.presente,kit:v.kit,evf:v.evf,oe:v.oe,lucro:v.lucro,imp:v.imp,
+  prazoA:v.prazoA,prazoB:v.prazoB,prazoOE:v.prazoOE,parc1:v.parc1,parc2:v.parc2,adm:v.adm,visita:v.visita,
+  amb:[{tipo:'sala',nome:'',m2:20,det:'medio'}],reun:cfg.reunioes.map(r=>({n:r.n,h:r.h,on:true})),
+  esp:false,esp1:'',esp2:'',motivo:'',sit:'rascunho',enviada:'',fechada:'',pac:2,proj:''}}
+function orcsExemplo(){
+  const c=cfgPadrao(),mk=(x)=>Object.assign(novoOrc(c),x);
+  const A=(l)=>l.map(([tipo,m2,det,nome])=>({tipo,m2,det,nome:nome||''}));
+  return[
+    mk({cliente:'Gabriela e Uriel',tel:'',cond:'Condomínio Parque das Flores',local:'Mogi Moderno, Mogi das Cruzes | SP',origem:'Indicação',km:18,foto:500,
+      amb:A([['cozinha',9,'extra'],['sala',28,'dificil'],['suite',14,'dificil'],['quarto',11,'medio'],['banheiro',4,'dificil','Banheiro da suíte'],['banheiro',3.5,'medio','Banheiro social'],['lavanderia',4,'medio']]),
+      reun:c.reunioes.map((r,i)=>({n:r.n,h:r.h,on:i<5})),sit:'enviada',enviada:soma(HOJE,-3),data:soma(HOJE,-3)}),
+    mk({cliente:'Consultório Dra. Paula',tipoImovel:'Sala comercial',origem:'Lead Meta',km:6,amb:A([['atend',18,'medio'],['recep',10,'medio'],['lavabo',3,'facil']]),
+      sit:'fechou',enviada:soma(HOJE,-40),fechada:soma(HOJE,-30),data:soma(HOJE,-40),pac:1}),
+    mk({cliente:'Casa Renata',tipoImovel:'Casa residencial',origem:'Facebook',km:25,amb:A([['cozinha',14,'dificil'],['sala',35,'medio']]),
+      sit:'nao',enviada:soma(HOJE,-20),fechada:soma(HOJE,-12),data:soma(HOJE,-20)}),
+  ];
+}
+const OC=()=>D.ocfg;
+const custoFixo=()=>{const c=OC();const f=c.fixos.reduce((s,x)=>s+(+x.v||0),0);
+  return f+c.fixos.filter(x=>x.pl).reduce((s,x)=>s+(+x.v||0),0)*(+c.decimo||0)/100/12};   /* 13º: uma parte dos pró-labores guardada todo mês */
+const horasMes=()=>(+OC().pessoas||1)*(+OC().horasSemana||1)*52/12;
+const custoHora=()=>custoFixo()/horasMes();
+const tipoAmb=id=>OC().tipos.find(t=>t.id===id)||OC().tipos[0]||{n:'?',h:0,ref:1};
+const detAmb=id=>OC().dets.find(d=>d.id===id)||{n:'?',p:0};
+function hAmb(a){const t=tipoAmb(a.tipo),f=Math.min(1.8,Math.max(.6,Math.sqrt((+a.m2||0)/(+t.ref||1))));return(+t.h||0)*f*(1+(+detAmb(a.det).p||0)/100)}
+const nomeAmb=a=>a.nome||tipoAmb(a.tipo).n;
+const areaOrc=o=>o.amb.reduce((s,a)=>s+(+a.m2||0),0);
+function calcOrc(o,pac){
+  const ch=custoHora(),rs=o.reun.filter(r=>r.on);
+  const hA=o.amb.reduce((s,a)=>s+hAmb(a),0),hR=rs.reduce((s,r)=>s+(+r.h||0),0),hE=+o.evf||0,hO=pac===2?+o.oe||0:0,hT=hA+hR+hE+hO;
+  const gas=(+o.km||0)*2*(+OC().v.kmR||0)*(+o.visitas||0);
+  const extras=rs.length*(+o.cafe||0)+(+o.impr||0)+(+o.rrt||0)+(+o.foto||0)+(+o.presente||0)+(+o.kit||0);
+  const dir=gas+extras,custo=hT*ch+dir,lucro=custo*(+o.lucro||0)/100,base=custo+lucro,preco=base/(1-(+o.imp||0)/100);
+  const ar=+OC().v.arred||1,sug=Math.ceil(preco/ar)*ar;
+  const final=o.esp&&+o['esp'+pac]?+o['esp'+pac]:sug;
+  const real=final*(1-(+o.imp||0)/100)-custo;
+  return{ch,hA,hR,hE,hO,hT,gas,extras,dir,custo,lucro,preco,imposto:preco-base,sug,final,real,margem:final?real/final*100:0,nReun:rs.length};
+}
+const R=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).replace(/\u00a0/g,' ');
+const R2=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}).replace(/\u00a0/g,' ');
+const num=v=>(+v||0).toLocaleString('pt-BR',{maximumFractionDigits:1});
+const SIT=[['rascunho','rascunho'],['enviada','enviada'],['fechou','fechou'],['nao','não fechou']];
+const NSIT=Object.fromEntries(SIT);
+
 /* =============== guardar =============== */
 /* Dois modos:
    - demonstração (arquivo aberto direto ou dentro do Claude): tudo fica neste navegador, com dados de exemplo;
@@ -442,7 +596,7 @@ const NUVEM=!!(window.supabase&&(location.hostname.endsWith('github.io')||/[?&]n
 const sb=NUVEM?window.supabase.createClient(SB_URL,SB_CHAVE):null;
 const CHAVE=NUVEM?'juna-nuvem-v1':'juna-app-v1';
 const PREFS=['eu','vista','fPes','fProj','tudo','mes','aba','sel'];   /* preferências de tela: ficam em cada computador */
-const vazio=()=>({versao:1,eu:'J',vista:'quadro',fPes:'todas',fProj:'todos',tudo:false,mes:HOJE.slice(0,7),aba:'tarefas',sel:'',projetos:[],tarefas:[],folgas:folgasPadrao(),modelo:modeloPadrao()});
+const vazio=()=>({versao:1,eu:'J',vista:'quadro',fPes:'todas',fProj:'todos',tudo:false,mes:HOJE.slice(0,7),aba:'tarefas',sel:'',projetos:[],tarefas:[],folgas:folgasPadrao(),modelo:modeloPadrao(),orcs:[],ocfg:cfgPadrao()});
 function carregar(){
   try{const d=JSON.parse(localStorage.getItem(CHAVE));
     if(NUVEM){const v=vazio();if(d)PREFS.forEach(k=>{if(d[k]!==undefined)v[k]=d[k]});return v}
@@ -450,7 +604,7 @@ function carregar(){
   return NUVEM?vazio():exemplo()}
 function guardarLocal(){try{localStorage.setItem(CHAVE,JSON.stringify(NUVEM?Object.fromEntries(PREFS.map(k=>[k,D[k]])):D))}catch(e){}}
 function guardar(){guardarLocal();if(NUVEM)agendarEnvio()}
-var D=carregar();if(!D.modelo)D.modelo=modeloPadrao();if(!D.aba)D.aba='tarefas';aplicarModelo(D.modelo);limparFolgas();
+var D=carregar();if(!D.modelo)D.modelo=modeloPadrao();if(!D.ocfg)D.ocfg=cfgPadrao();if(!D.orcs)D.orcs=NUVEM?[]:orcsExemplo();if(!D.aba)D.aba='tarefas';aplicarModelo(D.modelo);limparFolgas();
 let editFluxo=false;
 
 /* ---------- nuvem: enviar e receber ---------- */
@@ -458,8 +612,10 @@ let membro=null;                 /* {email,nome,pessoa,papel} de quem entrou */
 let espelho={};                  /* o que o banco tem de cada item, como texto, para saber o que mudou aqui */
 let ultimo='';                   /* hora da última mudança recebida */
 let enviando=false,deNovo=false,timerEnvio=null,pendDesenho=false;
-const tipoDe=k=>k.startsWith('t:')?'tarefa':k.startsWith('p:')?'projeto':'config';
-function itensDe(){const m={};D.tarefas.forEach(t=>m['t:'+t.id]=t);D.projetos.forEach(p=>m['p:'+p.id]=p);m['c:folgas']=D.folgas;m['c:modelo']=D.modelo;return m}
+const tipoDe=k=>k.startsWith('t:')?'tarefa':k.startsWith('p:')?'projeto':k.startsWith('o:')?'orcamento':'config';
+function itensDe(){const m={};D.tarefas.forEach(t=>m['t:'+t.id]=t);D.projetos.forEach(p=>m['p:'+p.id]=p);m['c:folgas']=D.folgas;m['c:modelo']=D.modelo;
+  if(!(membro&&membro.papel==='estagiaria')){D.orcs.forEach(o=>m['o:'+o.id]=o);m['o:cfg']=D.ocfg}   /* orçamento: a estagiária não vê */
+  return m}
 function estadoNuvem(s){const el=$('#estado-nuvem');if(!el)return;
   el.textContent={salvo:'tudo salvo',salvando:'salvando…',erro:'sem conexão · tentando de novo',lendo:'carregando…'}[s]||'';el.classList.toggle('erro',s==='erro')}
 function agendarEnvio(){clearTimeout(timerEnvio);estadoNuvem('salvando');timerEnvio=setTimeout(enviar,400)}
@@ -510,6 +666,8 @@ function aplicar(id,dados,apagado){
     if(apagado){if(i>=0)D.projetos.splice(i,1)}else if(i>=0)D.projetos[i]=dados;else D.projetos.push(dados)}
   else if(id==='c:folgas'&&!apagado&&dados)D.folgas=dados;
   else if(id==='c:modelo'&&!apagado&&dados){D.modelo=dados;aplicarModelo(dados)}
+  else if(id==='o:cfg'){if(!apagado&&dados)D.ocfg=dados}
+  else if(id.startsWith('o:')){D.orcs=D.orcs.filter(o=>o.id!==chave);if(!apagado&&dados)D.orcs.push(dados)}
 }
 /* não redesenha a tela no meio de algo sendo digitado ou arrastado: espera a pessoa sair do campo */
 function redesenhar(){const a=document.activeElement;
@@ -540,9 +698,9 @@ async function comecarSessao(){
   if(membro.pessoa)D.eu=membro.pessoa;
   $('#eu-rot').hidden=!!membro.pessoa;
   $('#btn-conta').hidden=false;$('#btn-conta').textContent=membro.nome+' · conta';
-  if(membro.papel==='estagiaria')document.querySelectorAll('.nav span:not(.on)').forEach(s=>s.hidden=true);
+  if(membro.papel==='estagiaria')document.querySelectorAll('.nav span:not(.on),.nav [data-aba=orcamento]').forEach(s=>s.hidden=true);
   $('#tela').innerHTML='<p class="nota">carregando…</p>';estadoNuvem('lendo');
-  D.tarefas=[];D.projetos=[];espelho={};ultimo='';
+  D.tarefas=[];D.projetos=[];D.orcs=[];espelho={};ultimo='';
   const ok=await receber();
   if(ok===false){telaEntrar('Não consegui carregar os dados. Confira a internet e tente de novo.');return}
   limparFolgas();$('#eu').value=D.eu;render();
@@ -557,6 +715,8 @@ document.addEventListener('submit',async ev=>{
   comecarSessao();
 });
 let aberta=null;          /* tarefa aberta na gaveta (id) ou 'nova' */
+let semDesl=0;            /* minha semana: 0 = esta, -1 = a passada, 1 = a próxima */
+let tirandoEt=null;       /* tirar etapa de um projeto pede um segundo clique */
 let rodando=null;         /* {id, desde} do cronômetro */
 
 /* =============== consultas =============== */
@@ -583,13 +743,14 @@ const segundos=t=>(t.s||0)+(rodando&&rodando.id===t.id?(Date.now()-rodando.desde
 function render(){
   document.querySelectorAll('.nav [data-aba]').forEach(b=>b.classList.toggle('on',b.dataset.aba===D.aba));
   if(D.aba==='projetos'){telaProjetos();gaveta();return}
+  if(D.aba==='orcamento'){telaOrc();gaveta();return}
   const abertas=filtradas(D.tarefas.filter(t=>t.st!=='ok'&&noQuadro(t)));
   const nAtr=abertas.filter(atrasada).length;
   const pessoas=[['todas','todas'],['J',P.J],['T',P.T],['E',P.E],['C',P.C]];
   $('#tela').innerHTML=`
     <div class="cab"><div><h1>tarefas</h1><div class="det">${esc(P[D.eu])}, ${frase()}</div></div>
       <div class="dir"><div class="seg" role="group" aria-label="Visão">
-        ${[['quadro','quadro'],['tabela','tabela'],['cal','calendário']].map(([k,l])=>`<button data-vista="${k}" aria-pressed="${D.vista===k}">${l}</button>`).join('')}
+        ${[['semana','minha semana'],['quadro','quadro'],['tabela','tabela'],['cal','calendário']].map(([k,l])=>`<button data-vista="${k}" aria-pressed="${D.vista===k}">${l}</button>`).join('')}
       </div><button class="btn" data-nova>+ nova tarefa</button></div></div>
     <div class="ferr">
       <span class="rot">quem</span>
@@ -600,8 +761,44 @@ function render(){
       <span class="resumo-at">${abertas.length} abertas${nAtr?` · <b>${nAtr} atrasada${nAtr>1?'s':''}</b>`:''}</span>
     </div>
     <div id="vista"></div>`;
-  if(D.vista==='quadro')quadro();else if(D.vista==='tabela')tabela();else calendario();
+  if(D.vista==='semana')semana();else if(D.vista==='quadro')quadro();else if(D.vista==='tabela')tabela();else calendario();
   gaveta();
+}
+
+/* ---------- minha semana: as tarefas de uma pessoa em todos os projetos ----------
+   As atrasadas ficam em cima, em vermelho, até alguém marcar como pronta. Depois, cada dia da semana pelo prazo final. */
+const segundaDe=s=>soma(s,-((dt(s).getDay()+6)%7));
+function semana(){
+  const q=D.fPes!=='todas'?D.fPes:D.eu;
+  const dow=dt(HOJE).getDay(),base=dow===6?soma(HOJE,2):dow===0?soma(HOJE,1):HOJE;   /* no fim de semana já mostra a semana que vem */
+  const ini=segundaDe(soma(base,semDesl*7)),fimS=soma(ini,6);
+  const delas=D.tarefas.filter(t=>t.q===q&&(D.fProj==='todos'||t.proj===D.fProj));
+  const porPrazo=(a,b)=>(a.prazo||'9').localeCompare(b.prazo||'9');
+  const atr=delas.filter(atrasada).sort(porPrazo);
+  const agora=delas.filter(t=>t.st==='faz'&&!atrasada(t)&&(!t.prazo||t.prazo>fimS)).sort(porPrazo);
+  const dias=[];
+  for(let i=0;i<7;i++){
+    const s=soma(ini,i),ts=delas.filter(t=>t.prazo===s&&!atrasada(t)).sort((a,b)=>(a.st==='ok')-(b.st==='ok'));
+    if(i>=5&&!ts.length)continue;              /* sábado e domingo só aparecem se tiver tarefa */
+    const fg=folgaDe(s),fer=fg&&fg!=='fim de semana';
+    dias.push(`<div class="sem-dia ${s===HOJE?'hoje':''} ${fer?'folga':''}"><h4>${['seg','ter','qua','qui','sex','sáb','dom'][i]} ${curta(s)}${fer?` <i>· ${esc(fg)}</i>`:''}</h4>
+      ${ts.map(stk).join('')||'<div class="vazio">nada com prazo</div>'}</div>`);
+  }
+  const nome=q==='C'?'do cliente':'de '+P[q];
+  $('#vista').innerHTML=`<div class="semana">
+    <div class="sem-cab"><h2>semana ${nome}</h2>
+      <button class="btn sec" data-sem="-1" aria-label="Semana anterior">‹</button><span>${curta(ini)} a ${curta(soma(ini,4))}</span><button class="btn sec" data-sem="1" aria-label="Próxima semana">›</button>
+      ${semDesl?'<button class="lnk" data-sem="0">voltar para esta semana</button>':''}</div>
+    ${atr.length?`<section class="sem-bloco atr"><h3>atrasadas · ${atr.length}</h3><p class="nota">Ficam aqui até serem marcadas como prontas.</p><div class="sem-l">${atr.map(stk).join('')}</div></section>`:''}
+    <section class="sem-bloco"><h3>prazos da semana</h3><div class="sem-dias">${dias.join('')}</div></section>
+    ${agora.length?`<section class="sem-bloco"><h3>fazendo agora, com prazo mais para a frente</h3><div class="sem-l">${agora.map(stk).join('')}</div></section>`:''}
+    <p class="nota">Para ver a semana de outra pessoa, escolham em "quem", lá em cima.</p></div>`;
+}
+function stk(t){
+  const ok=t.st==='ok',atr=atrasada(t);
+  return `<div class="stk ${atr?'atr':''} ${ok?'ok':''}"><button class="ck ${ok?'on':''}" ${ok?`data-volta="${t.id}" aria-label="Desmarcar: ${esc(t.t)}" title="Desmarcar"`:`data-ok="${t.id}" aria-label="Concluir: ${esc(t.t)}" title="Marcar como pronta"`}></button>
+    <div><button class="tx" data-abre="${t.id}">${esc(t.t)}</button><span class="onde">${esc(onde(t))}</span>
+    ${atr?`<span class="pz atr">venceu ${curta(t.prazo)}</span>`:!ok&&t.int&&t.int!==t.prazo?`<span class="onde">entrega interna ${curta(t.int)}</span>`:''}</div></div>`;
 }
 function frase(){
   const minhas=D.tarefas.filter(t=>t.q===D.eu&&t.st!=='ok');
@@ -627,7 +824,7 @@ function telaProjetos(){
   const p=ps.find(x=>x.id===D.sel),a=etapaAtual(p.id);
   const horas=D.tarefas.filter(t=>t.proj===p.id).reduce((s,t)=>s+segundos(t),0);
   let n=0;
-  const fases=D.modelo.map((fa,fi)=>`<section class="fase"><div class="fase-cab">${editFluxo?`<input value="${esc(fa.nome)}" data-mf="${fi}" aria-label="Nome da fase">`:`<h2>${esc(fa.nome)}</h2>`}${fa.prazo&&!editFluxo?`<span>${esc(fa.prazo)}</span>`:''}</div>
+  const fases=D.modelo.map((fa,fi)=>`<section class="fase" ${editFluxo?`data-kf="${fi}"`:''}><div class="fase-cab">${editFluxo?`<input value="${esc(fa.nome)}" data-mf="${fi}" aria-label="Nome da fase">`:`<h2>${esc(fa.nome)}</h2>`}${fa.prazo&&!editFluxo?`<span>${esc(fa.prazo)}</span>`:''}</div>
     ${fa.etapas.map((e,ei)=>{n++;return editFluxo?etapaEd(e,n,fi,ei):etapaVer(e,n,p,a)}).join('')}
     ${editFluxo?`<button class="add" data-add-me="${fi}">+ etapa</button>`:''}</section>`).join('');
   $('#tela').innerHTML=`<div class="proj-tela">
@@ -640,12 +837,13 @@ function telaProjetos(){
       <div class="ferr"><span class="rot">quem</span>
         ${[['todas','todas'],['J',P.J],['T',P.T],['E',P.E],['C',P.C]].map(([k,l])=>`<button class="chip ${k==='todas'?'s':''}" data-pes="${k}" aria-pressed="${D.fPes===k}">${k==='todas'?'':av(k)}${l}</button>`).join('')}
         <button class="chip s ${editFluxo?'editar-on':''}" data-edit-fluxo aria-pressed="${editFluxo}">${editFluxo?'concluir edição':'editar fluxo'}</button></div>
-      ${editFluxo?`<div class="aviso-ed">Editando o fluxo do escritório. O nome das etapas muda em todos os projetos. As tarefas daqui entram nos projetos criados daqui para a frente; nos que já existem, mudem pela tabela.</div>`:regua(p.id,a)}
+      ${editFluxo?`<div class="aviso-ed">Editando o fluxo do escritório. Arrastem pelo ⋮⋮ para mudar etapas e tarefas de lugar. O nome e a ordem das etapas mudam em todos os projetos. As tarefas daqui entram nos projetos criados daqui para a frente; nos que já existem, mudem pela tabela ou abrindo a etapa.</div>`:regua(p,a)+'<p class="nota">Dá para arrastar uma tarefa pendente para outra etapa. Para mudar etapas de lugar, usem "editar fluxo".</p>'}
       <div class="fases" style="--n:${D.modelo.length}">${fases}</div>
     </section></div>`;
 }
-function regua(pid,a){
-  return `<div class="escala"><div class="regua">${D.modelo.map(fa=>{
+function regua(p,a){
+  const pid=p.id,sem=p.sem||[];
+  return `<div class="escala"><div class="regua">${D.modelo.map(fa=>({...fa,etapas:fa.etapas.filter(e=>!sem.includes(e.id))})).filter(fa=>fa.etapas.length).map(fa=>{
     const g=fa.etapas.reduce((s,e)=>s+Math.max(tksEt(pid,e.id).length,1),0)||1;
     let f=0,t=0;fa.etapas.forEach(e=>{const[x,y]=progE(pid,e.id);f+=x;t+=y});
     return `<div class="trecho" style="--g:${g}"><div class="seg-r">${fa.etapas.map(e=>`<button class="bloco-r ${estE(pid,e.id)} ${a===e.id?'agora':''}" style="--g:${Math.max(tksEt(pid,e.id).length,1)}" data-etapa-ab="${e.id}" title="${esc(e.nome)}" aria-label="${esc(e.nome)}"></button>`).join('')}</div>
@@ -653,14 +851,16 @@ function regua(pid,a){
     <div class="chave"><span><i class="f"></i>feito</span><span><i class="a"></i>em andamento</span><span><i></i>a fazer</span><span>▾ etapa atual</span></div></div>`;
 }
 function etapaVer(e,n,p,a){
+  if((p.sem||[]).includes(e.id))return `<div class="etapa sem"><div class="e-tit"><span class="n">${n}</span><span class="t">${esc(e.nome)}</span></div>
+    <div class="e-meta"><span>não entra neste projeto</span><button class="lnk" data-volta-et="${e.id}">devolver</button></div></div>`;
   const st=estE(p.id,e.id),[f,t]=progE(p.id,e.id),ps=pessoasE(p.id,e.id,e),x=EXTRA[e.id]||{};
   const fora=D.fPes!=='todas'&&!ps.includes(D.fPes);
   const pend=tksEt(p.id,e.id).filter(k=>k.st!=='ok').sort(ordemTabela);
   const mostra=st==='and'||a===e.id;
-  const corpo=mostra&&pend.length?`<ul class="pend">${pend.slice(0,4).map(k=>`<li><button class="ck" data-ok="${k.id}" aria-label="Concluir: ${esc(k.t)}" title="Marcar como pronta"></button><span class="${k.q==='C'?'cl':''}">${esc(k.t)}</span></li>`).join('')}${pend.length>4?`<li class="mais">+ ${pend.length-4}</li>`:''}</ul>`:'';
+  const corpo=mostra&&pend.length?`<ul class="pend">${pend.slice(0,4).map(k=>`<li draggable="true" data-arrp="${k.id}" title="Arraste para outra etapa"><button class="ck" data-ok="${k.id}" aria-label="Concluir: ${esc(k.t)}" title="Marcar como pronta"></button><span class="${k.q==='C'?'cl':''}">${esc(k.t)}</span></li>`).join('')}${pend.length>4?`<li class="mais">+ ${pend.length-4}</li>`:''}</ul>`:'';
   const dec=x.dec?`<div class="decide"><span class="s">aprovou → termo de aprovação</span><span class="no">não aprovou → volta à revisão (${p.rev||0} de 2 incluídas)</span></div>`:'';
   const cliPend=pend.some(k=>k.q==='C');
-  return `<div class="etapa ${st} ${a===e.id?'agora':''} ${fora?'fora':''}">
+  return `<div class="etapa ${st} ${a===e.id?'agora':''} ${fora?'fora':''}" data-ve="${e.id}">
     <button class="e-tit" data-etapa-ab="${e.id}"><span class="n">${n}</span><span class="t">${esc(e.nome)}</span></button>
     <div class="e-meta"><span>${st==='feito'?'✓ concluída':t?f+' de '+t:'sem tarefas'}</span>${cliPend&&st!=='feito'?'<span style="color:var(--terracota)">· cliente</span>':''}<span class="avs">${ps.filter(q=>q!=='C').map(av).join('')}</span></div>
     ${corpo}${dec}${x.nota&&mostra?`<p class="e-nota">${esc(x.nota)}</p>`:''}</div>`;
@@ -668,8 +868,10 @@ function etapaVer(e,n,p,a){
 function etapaEd(e,n,fi,ei){
   const op=v=>Object.keys(P).map(k=>`<option value="${k}" ${k===v?'selected':''}>${P[k]}</option>`).join('');
   const k=fi+':'+ei;
-  return `<div class="etapa"><input class="ed-tit" data-me="${k}" value="${esc(e.nome)}" aria-label="Nome da etapa ${n}">
-    ${e.tk.map((t,ti)=>`<div class="ed-tk"><input data-mt="${k}:${ti}" value="${esc(t.t)}" aria-label="Tarefa"><select data-mq="${k}:${ti}" aria-label="Quem faz">${op(t.q)}</select><button class="x" data-del-mt="${k}:${ti}" aria-label="Tirar tarefa">×</button></div>`).join('')}
+  const l=listaDe(e);
+  return `<div class="etapa" data-ke="${k}"><div class="ed-cab"><span class="alca" draggable="true" data-arrm="${k}" title="Arraste para mudar a etapa de lugar" aria-label="Arrastar etapa">⋮⋮</span><input class="ed-tit" data-me="${k}" value="${esc(e.nome)}" aria-label="Nome da etapa ${n}"></div>
+    ${e.tk.map((t,ti)=>`<div class="ed-tk" data-kt="${k}:${ti}"><span class="alca" draggable="true" data-arrmt="${k}:${ti}" title="Arraste para outra posição ou etapa" aria-label="Arrastar tarefa">⋮⋮</span><input data-mt="${k}:${ti}" value="${esc(t.t)}" aria-label="Tarefa"><select data-mq="${k}:${ti}" aria-label="Quem faz">${op(t.q)}</select><button class="x" data-del-mt="${k}:${ti}" aria-label="Tirar tarefa">×</button></div>`).join('')}
+    <label class="ed-lista">lista<select data-ml="${k}" aria-label="Lista de marcação da etapa"><option value="" ${l===''?'selected':''}>nenhuma</option><option value="1" ${l==='1'?'selected':''}>itens com ✓</option><option value="2" ${l==='2'?'selected':''}>fornecedores com E e R</option></select></label>
     <div class="ed-acoes"><button class="lnk" data-add-mt="${k}">+ tarefa</button>${ei>0?`<button class="lnk" data-sobe-me="${k}">↑ subir</button>`:''}<button class="lnk perigo" data-del-me="${k}">tirar etapa</button></div></div>`;
 }
 function painelEtapa(g,eid){
@@ -677,25 +879,33 @@ function painelEtapa(g,eid){
   if(!p||!e){aberta=null;g.hidden=true;$('#veu').hidden=true;return}
   const x=EXTRA[eid]||{},ts=tksEt(p.id,eid).sort(ordemTabela);
   const hs=ts.reduce((s,t)=>s+segundos(t),0);
-  const fo=(p.forn&&p.forn[eid])||[];
+  const fo=(p.forn&&p.forn[eid])||[],modo=listaDe(e);
   g.innerHTML=`<button class="fechar" data-fecha aria-label="Fechar">×</button>
     <span class="rot">${esc(p.nome)} · etapa ${et(eid).n}</span><h2>${esc(e.nome)}</h2>
     <div class="quem">${pessoasE(p.id,eid,e).map(q=>`<span>${av(q)}${P[q]}</span>`).join('')}</div>
     ${x.nota?`<p class="nota">${esc(x.nota)}</p>`:''}${x.marco?`<p class="marco">${esc(x.marco)}</p>`:''}
-    <ul class="tarefas">${ts.map(t=>`<li><label class="${t.st==='ok'?'ok':''}"><input type="checkbox" data-tk-ok="${t.id}" ${t.st==='ok'?'checked':''}><span class="tx">${esc(t.t)}</span><span class="pz">${t.st==='ok'?'feita '+curta(t.concl):t.prazo?'prazo '+curta(t.prazo):''}</span>${av(t.q)}</label></li>`).join('')||'<li class="nota">Nenhuma tarefa nesta etapa.</li>'}</ul>
+    <div class="tarefas">${ts.map(t=>`<div class="tk-ed ${t.st==='ok'?'ok':''}"><input type="checkbox" data-tk-ok="${t.id}" ${t.st==='ok'?'checked':''} aria-label="Pronta: ${esc(t.t)}"><input type="text" value="${esc(t.t)}" data-cel="${t.id}:t" aria-label="Nome da tarefa"><select data-cel="${t.id}:q" aria-label="Quem faz">${Object.keys(P).map(k=>`<option value="${k}" ${t.q===k?'selected':''}>${P[k]}</option>`).join('')}</select><button class="x" data-apaga-tk="${t.id}" aria-label="Apagar ${esc(t.t)}" title="Apagar">×</button>
+      <span class="pz">${t.st==='ok'?'feita '+curta(t.concl):t.prazo?'prazo '+curta(t.prazo):''}${atrasada(t)?' · <b style="color:var(--atraso)">atrasada</b>':''} · <button class="lnk" data-abre="${t.id}">datas e detalhes</button></span></div>`).join('')||'<p class="nota">Nenhuma tarefa nesta etapa.</p>'}</div>
     <div class="linha-add"><input id="et-nova" placeholder="nova tarefa nesta etapa" style="flex:1"><select id="et-q" aria-label="Quem faz">${Object.keys(P).map(k=>`<option value="${k}" ${k===D.eu?'selected':''}>${P[k]}</option>`).join('')}</select><button class="btn sec" data-add-tk="${eid}">incluir</button></div>
-    ${x.forn?`<div class="bloco"><span class="rot">fornecedores · E = enviado, R = recebido</span>
+    ${modo==='2'?`<div class="bloco"><span class="rot">fornecedores · E = enviado, R = recebido</span>
       ${fo.length?`<div class="forn"><span class="h">fornecedor</span><span class="h">E</span><span class="h">R</span><span></span>
         ${fo.map((f,i)=>`<span>${esc(f.n)}</span><input type="checkbox" data-forn="${eid}:${i}:e" ${f.e?'checked':''} aria-label="Enviado para ${esc(f.n)}"><input type="checkbox" data-forn="${eid}:${i}:r" ${f.r?'checked':''} aria-label="Recebido de ${esc(f.n)}"><button class="x" data-del-forn="${eid}:${i}" aria-label="Tirar ${esc(f.n)}">×</button>`).join('')}</div>`:''}
       <div class="linha-add"><input id="forn-n" placeholder="nome do fornecedor" style="flex:1"><button class="btn sec" data-add-forn="${eid}">incluir</button></div>
       <p class="nota">Quando todos estiverem com R, a etapa fica pronta sozinha.</p></div>`:''}
+    ${modo==='1'?`<div class="bloco"><span class="rot">itens · marquem quando estiver feito</span>
+      ${fo.length?`<div class="forn um"><span class="h">item</span><span class="h">✓</span><span></span>
+        ${fo.map((f,i)=>`<span>${esc(f.n)}</span><input type="checkbox" data-forn="${eid}:${i}:ok" ${f.ok?'checked':''} aria-label="${esc(f.n)} feito"><button class="x" data-del-forn="${eid}:${i}" aria-label="Tirar ${esc(f.n)}">×</button>`).join('')}</div>`:''}
+      ${SUGS.some(s=>!fo.some(f=>f.n===s))?`<div class="sugs">${SUGS.filter(s=>!fo.some(f=>f.n===s)).map(s=>`<button class="chip s" data-add-sug="${eid}|${s}">+ ${s}</button>`).join('')}</div>`:''}
+      <div class="linha-add"><input id="forn-n" placeholder="outro item" style="flex:1"><button class="btn sec" data-add-forn="${eid}">incluir</button></div></div>`:''}
     ${ehRevisao(eid)?`<div class="bloco"><span class="rot">revisões</span><div class="timer"><span class="t">R0${p.rev||0}</span><span class="nota">${(p.rev||0)<=2?`incluída no contrato (${p.rev||0} de 2)`:'fora do contrato'}</span></div>
       <div class="acoes"><button class="btn sec" data-rev="-1" aria-label="Desfazer">−</button><button class="btn" data-rev="1">registrar nova revisão</button></div>
       ${(p.rev||0)>=3?'<div class="alerta">R03: precisa de aditivo de contrato. Quem conduz: Thainá.</div>':''}</div>`:''}
     <div class="bloco"><span class="rot">tempo registrado nesta etapa</span><div class="timer"><span class="t">${hm(hs)}</span></div>
-      <p class="nota">O cronômetro fica em cada tarefa, no quadro. A média de 2 ou 3 projetos vira o tempo usado no orçamento.</p></div>`;
+      <p class="nota">O cronômetro fica em cada tarefa, no quadro. A média de 2 ou 3 projetos vira o tempo usado no orçamento.</p></div>
+    <div class="bloco acoes"><button class="lnk perigo" data-sem-et="${eid}">${tirandoEt===eid?'certeza? apaga as tarefas desta etapa neste projeto':'esta etapa não entra neste projeto'}</button></div>`;
 }
 function conferirFornecedores(p,eid){
+  if(listaDe(D.modelo.flatMap(f=>f.etapas).find(x=>x.id===eid))!=='2')return;
   const fo=p.forn&&p.forn[eid];if(!fo||!fo.length||!fo.every(f=>f.r))return;
   const ab=tksEt(p.id,eid).filter(t=>t.st!=='ok');if(!ab.length)return;
   ab.forEach(t=>mudar(t,'st','ok'));toast(`Todos os fornecedores responderam: "${et(eid).nome}" ficou pronta.`);
@@ -752,12 +962,23 @@ const ordemTabela=(a,b)=>{const ea=a.etapa?et(a.etapa).n:99,eb=b.etapa?et(b.etap
 let arrastada=null;
 /* arrastar: linha da tabela (ordem e etapa), cartão do quadro (coluna) e entrega do calendário (dia) */
 let arrastoTipo=null;
+/* e no fluxo: etapa do modelo (etapa), tarefa do modelo (mtk) e tarefa pendente de um projeto (ptk) */
+const ARR={arr:'linha',arrc:'card',arre:'ent',arrm:'etapa',arrmt:'mtk',arrp:'ptk'};
 const alvoDe=ev=>{const e=ev.target.closest&&ev.target;if(!e)return null;
-  return arrastoTipo==='linha'?e.closest('tr[data-linha]'):arrastoTipo==='card'?e.closest('section[data-col]'):e.closest('.dia[data-dia]')};
+  switch(arrastoTipo){
+    case'linha':return e.closest('tr[data-linha]');
+    case'card':return e.closest('section[data-col]');
+    case'ent':return e.closest('.dia[data-dia]');
+    case'etapa':return e.closest('[data-ke]')||e.closest('[data-kf]');
+    case'mtk':return e.closest('[data-kt]')||e.closest('[data-ke]');
+    case'ptk':return e.closest('[data-ve]');
+  }return null};
 document.addEventListener('dragstart',ev=>{const e=ev.target.closest&&ev.target;if(!e)return;
-  const h=e.closest('[data-arr],[data-arrc],[data-arre]');if(!h)return;
-  arrastada=h.dataset.arr||h.dataset.arrc||h.dataset.arre;arrastoTipo=h.dataset.arr?'linha':h.dataset.arrc?'card':'ent';
-  ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',arrastada);(h.closest('tr')||h).classList.add('arrastando')});
+  const h=e.closest(Object.keys(ARR).map(k=>`[data-${k}]`).join(','));if(!h)return;
+  const k=Object.keys(ARR).find(k=>h.dataset[k]!==undefined);
+  arrastada=h.dataset[k];arrastoTipo=ARR[k];
+  ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',arrastada);
+  const vis={linha:'tr',etapa:'.etapa',mtk:'.ed-tk'}[arrastoTipo];(vis?h.closest(vis):h).classList.add('arrastando')});
 document.addEventListener('dragover',ev=>{if(!arrastada)return;const a=alvoDe(ev);if(!a)return;
   ev.preventDefault();document.querySelectorAll('.alvo').forEach(x=>x!==a&&x.classList.remove('alvo'));a.classList.add('alvo')});
 document.addEventListener('dragend',()=>{arrastada=null;arrastoTipo=null;document.querySelectorAll('.alvo,.arrastando').forEach(x=>x.classList.remove('alvo','arrastando'));if(pendDesenho)redesenhar()});
@@ -765,7 +986,42 @@ document.addEventListener('drop',ev=>{if(!arrastada)return;const a=alvoDe(ev);if
   const id=arrastada,tipo=arrastoTipo;arrastada=null;arrastoTipo=null;
   if(tipo==='linha')moverAntes(id,a.dataset.linha);
   else if(tipo==='card'){const t=D.tarefas.find(x=>x.id===id);if(t&&t.st!==a.dataset.col)passar(t,a.dataset.col);else render()}
+  else if(tipo==='etapa')moverEtapa(id,a.dataset.ke,a.dataset.kf);
+  else if(tipo==='mtk')moverTkModelo(id,a.dataset.kt,a.dataset.ke);
+  else if(tipo==='ptk')moverTkEtapa(id,a.dataset.ve);
   else moverEntrega(id,a.dataset.dia)});
+/* etapa solta em cima de outra entra antes dela; solta no espaço vazio da fase vai para o fim da fase */
+function moverEtapa(de,alvoKe,alvoKf){
+  const[fi,ei]=de.split(':').map(Number);const e=D.modelo[fi].etapas[ei];if(!e)return render();
+  let fj,ej;
+  if(alvoKe){[fj,ej]=alvoKe.split(':').map(Number);if(fj===fi&&(ej===ei||ej===ei+1))return render()}
+  else{fj=Number(alvoKf);ej=D.modelo[fj].etapas.length;if(fj===fi&&ei===ej-1)return render()}
+  D.modelo[fi].etapas.splice(ei,1);
+  if(fj===fi&&ej>ei)ej--;
+  D.modelo[fj].etapas.splice(ej,0,e);
+  modeloMudou();toast(`"${e.nome}" agora é a etapa ${et(e.id).n}, em todos os projetos.`);
+}
+/* tarefa do modelo solta em cima de outra entra antes dela; solta numa etapa vai para o fim dela */
+function moverTkModelo(de,alvoKt,alvoKe){
+  const[fi,ei,ti]=de.split(':').map(Number);const tk=D.modelo[fi].etapas[ei].tk[ti];if(!tk)return render();
+  let fj,ej,tj;
+  if(alvoKt){[fj,ej,tj]=alvoKt.split(':').map(Number)}
+  else{[fj,ej]=alvoKe.split(':').map(Number);tj=D.modelo[fj].etapas[ej].tk.length}
+  if(fj===fi&&ej===ei&&(tj===ti||tj===ti+1))return render();
+  D.modelo[fi].etapas[ei].tk.splice(ti,1);
+  if(fj===fi&&ej===ei&&tj>ti)tj--;
+  D.modelo[fj].etapas[ej].tk.splice(tj,0,tk);
+  modeloMudou();toast(`"${tk.t}" mudou de lugar. Vale para os projetos novos.`);
+}
+/* tarefa de um projeto arrastada para outra etapa: entra no fim dela e pega as datas dela */
+function moverTkEtapa(id,eid){
+  const t=D.tarefas.find(x=>x.id===id);if(!t||!eid||t.etapa===eid)return render();
+  const ts=tksEt(t.proj,eid).sort((a,b)=>(a.prazo||'').localeCompare(b.prazo||'')),base=ts[ts.length-1];
+  mudar(t,'etapa',eid);
+  const os=ts.map(x=>x.ord).filter(x=>x!=null);if(os.length)t.ord=Math.max(...os)+10;else delete t.ord;
+  if(base&&base.prazo){t.ini=base.ini||t.ini;t.fim=base.fim||t.fim;t.prazo=base.prazo;t.int=base.int||somaUteis(base.prazo,-3);t.intAuto=true}
+  guardar();render();toast(`"${t.t}" foi para "${et(eid).nome}"${t.prazo?`, prazo ${curta(t.prazo)}`:''}.`);
+}
 function moverEntrega(id,dia){
   const t=D.tarefas.find(x=>x.id===id);if(!t||t.prazo===dia){render();return}
   if(t.fim===t.prazo)t.fim=dia;
@@ -820,6 +1076,7 @@ function gaveta(){
   if(aberta==='folgas'){g.hidden=false;v.hidden=false;painelFolgas(g);return}
   if(aberta==='projetos'){g.hidden=false;v.hidden=false;painelProjetos(g);return}
   if(aberta==='conta'){g.hidden=false;v.hidden=false;painelConta(g);return}
+  if(aberta==='tabelas'){g.hidden=false;v.hidden=false;painelTabelas(g);return}
   if(typeof aberta==='string'&&aberta.startsWith('et:')){g.hidden=false;v.hidden=false;painelEtapa(g,aberta.slice(3));return}
   const nova=aberta==='nova';
   const t=nova?novaTarefa():D.tarefas.find(x=>x.id===aberta);
@@ -908,6 +1165,279 @@ function novaTarefa(){
   return novaTarefa.r;
 }
 
+/* =============== orçamento: telas =============== */
+let orcAb=null;   /* proposta aberta (id) ou null = lista */
+let apagandoOrc=null;
+const orcDe=id=>D.orcs.find(o=>o.id===id);
+function telaOrc(){const o=orcDe(orcAb);if(o)editOrc(o);else listaOrc()}
+const mesDe=s=>s?MESES[+s.slice(5,7)-1]+' de '+s.slice(0,4):'';
+function listaOrc(){
+  const os=[...D.orcs].sort((a,b)=>(b.enviada||b.data||'').localeCompare(a.enviada||a.data||''));
+  const env=D.orcs.filter(o=>o.sit!=='rascunho'&&o.enviada);
+  const conta=l=>{const f=l.filter(o=>o.sit==='fechou');return[l.length,f.length,l.length?Math.round(f.length/l.length*100):0,f.reduce((s,o)=>s+calcOrc(o,o.pac).final,0)]};
+  const meses=[...new Set(env.map(o=>o.enviada.slice(0,7)))].sort().reverse();
+  const origens=[...new Set(env.map(o=>o.origem||'sem origem'))];
+  const tx=conta(env);
+  $('#tela').innerHTML=`<div class="cab"><div><h1>orçamento</h1><div class="det">${D.orcs.length} proposta${D.orcs.length===1?'':'s'} · custo da hora ${R2(custoHora())}${env.length?` · ${tx[2]}% das enviadas fecharam`:''}</div></div>
+    <div class="dir"><button class="btn sec" data-oc-tab>tabelas e custo da hora</button><button class="btn" data-oc-nova>+ nova proposta</button></div></div>
+    <div class="tab-wrap"><table class="tab orc-l"><thead><tr><th>cliente</th><th>de onde veio</th><th>enviada em</th><th>pacote 1</th><th>pacote 2</th><th>situação</th><th></th></tr></thead><tbody>
+    ${os.map(o=>`<tr><td><button class="lnk forte" data-oc-abre="${o.id}">${esc(o.cliente||'sem nome')}</button></td><td>${esc(o.origem)}</td><td>${o.enviada&&o.sit!=='rascunho'?longa(o.enviada):'<span class="sub">não enviada</span>'}</td>
+      <td>${R(calcOrc(o,1).final)}</td><td>${R(calcOrc(o,2).final)}</td><td><span class="sit ${o.sit}">${NSIT[o.sit]}${o.sit==='fechou'?' · pacote '+o.pac:''}</span></td>
+      <td>${o.proj&&D.projetos.some(p=>p.id===o.proj)?`<button class="lnk" data-oc-proj="${o.proj}">ver projeto</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7" class="vazio">Nenhuma proposta ainda.</td></tr>'}
+    </tbody></table></div>
+    ${env.length?`<div class="conv"><section><h2>fechamento por mês</h2><div class="tab-wrap"><table class="tab"><thead><tr><th>mês do envio</th><th>enviadas</th><th>fecharam</th><th>taxa</th><th>valor fechado</th></tr></thead><tbody>
+      ${meses.map(m=>{const c=conta(env.filter(o=>o.enviada.startsWith(m)));return `<tr><td>${mesDe(m+'-01')}</td><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}%</td><td>${R(c[3])}</td></tr>`}).join('')}</tbody></table></div></section>
+      <section><h2>de onde vieram</h2><div class="tab-wrap"><table class="tab"><thead><tr><th>origem</th><th>enviadas</th><th>fecharam</th><th>taxa</th></tr></thead><tbody>
+      ${origens.map(g=>{const c=conta(env.filter(o=>(o.origem||'sem origem')===g));return `<tr><td>${esc(g)}</td><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}%</td></tr>`}).join('')}</tbody></table></div></section></div>
+      <p class="nota">Conta só as propostas enviadas, pelo mês em que foram enviadas. As que ainda esperam resposta contam como não fechadas até mudar a situação.</p>`:''}`;
+}
+function editOrc(o){
+  const c=OC();
+  const n=(k,lb,d='')=>`<div class="campo"><label for="o-${k}">${lb}</label><input id="o-${k}" data-o="${k}" type="number" inputmode="decimal" min="0" step="any" value="${esc(o[k])}">${d?`<span class="dica">${d}</span>`:''}</div>`;
+  const t=(k,lb,ex='')=>`<div class="campo"><label for="o-${k}">${lb}</label><input id="o-${k}" data-o="${k}" value="${esc(o[k])}" ${ex}></div>`;
+  const opT=v=>c.tipos.map(x=>`<option value="${x.id}" ${x.id===v?'selected':''}>${esc(x.n)}</option>`).join('');
+  const opD=v=>c.dets.map(x=>`<option value="${x.id}" ${x.id===v?'selected':''}>${esc(x.n)}</option>`).join('');
+  $('#tela').innerHTML=`<div class="cab"><div><button class="lnk" data-oc-volta>← todas as propostas</button><h1>${esc(o.cliente||'nova proposta')}</h1>
+      <div class="det">custo da hora ${R2(custoHora())} · <button class="lnk" data-oc-tab>tabelas e custo da hora</button></div></div></div>
+    <div class="orc-grade"><div class="orc-form">
+    <section class="grupo"><h3>cliente</h3><div class="campos">
+      ${t('cliente','nome do cliente','placeholder="ex.: Gabriela e Uriel"')}${t('tel','WhatsApp','inputmode="tel" placeholder="(11) 99999-9999"')}
+      ${t('cond','condomínio ou endereço')}${t('local','bairro, cidade | UF','placeholder="Mogi Moderno, Mogi das Cruzes | SP"')}
+      <div class="campo"><label for="o-tipoImovel">tipo de imóvel</label><input id="o-tipoImovel" data-o="tipoImovel" list="l-imoveis" value="${esc(o.tipoImovel)}"><datalist id="l-imoveis">${c.imoveis.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
+      <div class="campo"><label for="o-origem">de onde veio</label><select id="o-origem" data-o="origem"><option value="">escolher</option>${c.origens.map(x=>`<option ${x===o.origem?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+      <div class="campo"><label for="o-data">data da proposta</label><input id="o-data" type="date" data-o="data" value="${o.data}"></div></div></section>
+    <section class="grupo"><h3>ambientes · <span id="o-area">${num(areaOrc(o))}</span> m²</h3><div class="amb-cab"><span>tipo</span><span>nome na proposta</span><span>m²</span><span>detalhamento</span><span>horas</span><span></span></div>
+      ${o.amb.map((a,i)=>`<div class="amb"><select data-oa="${i}:tipo" aria-label="Tipo do ambiente ${i+1}">${opT(a.tipo)}</select><input data-oa="${i}:nome" value="${esc(a.nome)}" placeholder="${esc(tipoAmb(a.tipo).n)}" aria-label="Nome do ambiente ${i+1} na proposta"><input data-oa="${i}:m2" type="number" inputmode="decimal" step="0.5" min="0" value="${a.m2}" aria-label="Metragem do ambiente ${i+1}"><select data-oa="${i}:det" aria-label="Detalhamento do ambiente ${i+1}">${opD(a.det)}</select><span class="h" data-ha="${i}">${Math.round(hAmb(a))}h</span><button class="x" data-oc-del-a="${i}" aria-label="Tirar ambiente ${i+1}">×</button></div>`).join('')}
+      <button class="add" data-oc-add-a>+ ambiente</button><p class="nota">Faltou um tipo, como um ambiente comercial? Incluam em "tabelas e custo da hora". As horas de cada tipo são exemplo até o cronômetro medir.</p></section>
+    <section class="grupo"><h3>reuniões · marquem as que vão acontecer</h3><div class="reun">
+      ${o.reun.map((r,i)=>`<label class="chk"><input type="checkbox" data-or="${i}" ${r.on?'checked':''}>${esc(r.n)}</label><span class="rh"><input type="number" step="0.5" min="0" data-orh="${i}" value="${r.h}" aria-label="Horas de ${esc(r.n)}">h</span>`).join('')}</div></section>
+    <section class="grupo"><h3>deslocamento e gastos do projeto</h3><div class="campos">
+      ${n('km','distância do escritório (km, só ida)')}${n('visitas','visitas ao imóvel')}${n('cafe','café por reunião (R$)')}${n('impr','impressões (R$)')}${n('rrt','RRT (R$)')}${n('foto','fotógrafo (R$)')}
+      ${n('presente','presente de fim de ano (R$)','zero se não tiver')}${n('kit','kit de entrega do projeto (R$)','zero se não tiver')}</div>
+      <p class="nota" id="o-gas"></p></section>
+    <section class="grupo"><h3>orçar a obra</h3><div class="campos">${n('evf','estudo de viabilidade (horas)','3 dias de trabalho = 24 h')}${n('oe','orçamento executivo (horas)','só no pacote 2')}</div></section>
+    <section class="grupo"><h3>margem</h3><div class="campos">${n('lucro','lucro (%)')}${n('imp','imposto da nota (%)')}</div></section>
+    <section class="grupo"><h3>o que vai escrito na proposta</h3><div class="campos">
+      ${n('prazoA','Fase A (dias úteis)')}${n('prazoB','Fase B (dias úteis)')}${n('prazoOE','orçamento executivo (dias úteis)')}
+      ${n('parc1','parcelas do pacote 1')}${n('parc2','parcelas do pacote 2')}${n('adm','administração de obra, mensal (R$)')}${n('visita','visita técnica avulsa (R$)')}</div></section>
+    </div><aside class="orc-res" id="o-res"></aside></div>`;
+  orcRes(o);
+}
+function orcRes(o){
+  const p1=calcOrc(o,1),p2=calcOrc(o,2),g=$('#o-gas'),ar=$('#o-area');
+  if(g)g.textContent=`Gasolina: ${num(o.km)} km × 2 (ida e volta) × ${R2(OC().v.kmR)} por km × ${num(o.visitas)} visitas = ${R2(p2.gas)}`;
+  if(ar)ar.textContent=num(areaOrc(o));
+  o.amb.forEach((a,i)=>{const h=document.querySelector(`[data-ha="${i}"]`);if(h)h.textContent=Math.round(hAmb(a))+'h'});
+  const card=(pac,r)=>`<div class="pcard-o"><span class="rot">pacote ${pac}${pac===2?' · com orçamento executivo':''}</span><span class="v">${R(r.final)}</span><span class="parc">${o['parc'+pac]}× de ${R2(r.final/(+o['parc'+pac]||1))} · ${Math.round(r.hT)} horas</span>
+    ${o.esp&&+o['esp'+pac]?`<span class="mg ${r.margem>=10?'boa':'ruim'}">${Math.round(r.margem)}% de lucro real · o sugerido era ${R(r.sug)}</span>`:''}</div>`;
+  const prj=o.proj&&D.projetos.find(p=>p.id===o.proj);
+  $('#o-res').innerHTML=`<div class="precos">${card(1,p1)}${card(2,p2)}</div>
+    <div class="linhas"><span class="rot">de onde vem o preço do pacote 2</span>
+      <div><span>Projeto dos ambientes · ${Math.round(p2.hA)} h</span><span>${R(p2.hA*p2.ch)}</span></div>
+      <div><span>Reuniões · ${num(p2.hR)} h</span><span>${R(p2.hR*p2.ch)}</span></div>
+      <div><span>Estudo de viabilidade · ${num(p2.hE)} h</span><span>${R(p2.hE*p2.ch)}</span></div>
+      <div><span>Orçamento executivo · ${num(p2.hO)} h</span><span>${R(p2.hO*p2.ch)}</span></div>
+      <div><span>Gasolina</span><span>${R(p2.gas)}</span></div>
+      <div><span>Café, impressões, RRT, fotógrafo, presente e kit</span><span>${R(p2.extras)}</span></div>
+      <div class="tot"><span>Custo do projeto</span><span>${R(p2.custo)}</span></div>
+      <div class="sub-l"><span>Lucro ${num(o.lucro)}%</span><span>${R(p2.lucro)}</span></div>
+      <div class="sub-l"><span>Imposto ${num(o.imp)}%</span><span>${R(p2.imposto)}</span></div>
+      <div class="sub-l"><span>Arredondado para cima (de ${R(OC().v.arred)} em ${R(OC().v.arred)})</span><span>${R(p2.sug)}</span></div>
+      <p class="nota">O pacote 1 é a mesma conta sem o orçamento executivo.</p></div>
+    <div class="bloco"><label class="chk"><input type="checkbox" data-o="esp" ${o.esp?'checked':''}>preço especial (cliente fora do padrão)</label>
+      ${o.esp?`<div class="campos"><div class="campo"><label for="o-esp1">valor do pacote 1 (R$)</label><input id="o-esp1" type="number" data-o="esp1" value="${esc(o.esp1)}" placeholder="${p1.sug}"></div>
+        <div class="campo"><label for="o-esp2">valor do pacote 2 (R$)</label><input id="o-esp2" type="number" data-o="esp2" value="${esc(o.esp2)}" placeholder="${p2.sug}"></div>
+        <div class="campo l"><label for="o-motivo">motivo</label><input id="o-motivo" data-o="motivo" value="${esc(o.motivo)}"></div></div>`:''}</div>
+    <div class="bloco acoes"><button class="btn" data-oc-pdf>baixar a proposta em PDF</button><button class="btn sec" data-oc-zap>enviar pelo WhatsApp</button></div>
+    <div class="bloco"><span class="rot">situação</span><div class="seg" role="group" aria-label="Situação">${SIT.map(([k,l])=>`<button data-oc-sit="${k}" aria-pressed="${o.sit===k}">${l}</button>`).join('')}</div>
+      ${o.sit!=='rascunho'?`<div class="campos"><div class="campo"><label for="o-enviada">enviada em</label><input id="o-enviada" type="date" data-o="enviada" value="${o.enviada}"></div>
+        ${o.sit==='fechou'||o.sit==='nao'?`<div class="campo"><label for="o-fechada">resposta em</label><input id="o-fechada" type="date" data-o="fechada" value="${o.fechada}"></div>`:''}</div>`:''}
+      ${o.sit==='fechou'?(prj?`<p class="nota">Virou o projeto "${esc(prj.nome)}". <button class="lnk" data-oc-proj="${prj.id}">ver projeto</button></p>`:`
+        <div class="campos"><div class="campo"><span class="rot">fechou com</span><div class="seg">${[1,2].map(k=>`<button data-oc-pac="${k}" aria-pressed="${o.pac===k}">pacote ${k}</button>`).join('')}</div></div>
+          <div class="campo"><label for="o-brief">reunião de briefing</label><input id="o-brief" type="date" value="${o.brief||''}" data-o="brief"><span class="dica">Os prazos contam a partir dela.</span></div></div>
+        <div class="acoes"><button class="btn" data-oc-criar>criar o projeto com os prazos da proposta</button></div>`):''}</div>
+    <div class="bloco acoes"><button class="lnk perigo" data-oc-apaga="${o.id}">${apagandoOrc===o.id?'certeza? apagar esta proposta':'apagar proposta'}</button></div>`;
+}
+
+/* ---------- tabelas do orçamento (gaveta) ---------- */
+function painelTabelas(g){
+  const c=OC(),v=c.v;
+  const lin=(k,campos)=>c[k].map((x,i)=>`<li>${campos.map(([f,tipo,lb])=>`<input ${tipo==='n'?'type="number" step="any" min="0"':''} data-cf="${k}:${i}:${f}" value="${esc(x[f])}" aria-label="${lb}" title="${lb}">`).join('')}
+    ${k==='fixos'?`<label class="chk mini" title="Entra na conta do 13º"><input type="checkbox" data-cf="fixos:${i}:pl" ${x.pl?'checked':''}>pró-labore</label>`:''}<button class="x" data-cf-del="${k}:${i}" aria-label="Tirar">×</button></li>`).join('');
+  const vv=(k,lb)=>`<div class="campo"><label for="cv-${k}">${lb}</label><input id="cv-${k}" type="number" step="any" min="0" data-cv="${k}" value="${v[k]}"></div>`;
+  g.innerHTML=`<button class="fechar" data-fecha aria-label="Fechar">×</button><span class="rot">orçamento</span><h2>tabelas e custo da hora</h2>
+    <p class="nota">Mudar aqui muda o preço sugerido das propostas na hora. Café, prazos, parcelas e os outros valores de cada proposta começam com os daqui e depois podem ser mudados nela.</p>
+    <div class="bloco"><span class="rot" id="cf-ch">custo da hora: ${R2(custoHora())}</span>
+      <p class="nota" id="cf-conta">${R(custoFixo())} por mês ÷ ${Math.round(horasMes())} horas (${num(c.pessoas)} pessoas × ${num(c.horasSemana)} h por semana).</p>
+      <div class="campos"><div class="campo"><label for="cf-p">pessoas que fazem projeto</label><input id="cf-p" type="number" min="1" data-cg="pessoas" value="${c.pessoas}"></div>
+        <div class="campo"><label for="cf-h">horas por semana de cada uma</label><input id="cf-h" type="number" min="1" data-cg="horasSemana" value="${c.horasSemana}"></div>
+        <div class="campo"><label for="cf-d">13º (% dos pró-labores)</label><input id="cf-d" type="number" min="0" data-cg="decimo" value="${c.decimo}"></div></div>
+      <span class="rot">custos fixos por mês (R$)</span><ul class="tbl-l fixos">${lin('fixos',[['n','t','Nome'],['v','n','Valor por mês']])}</ul><button class="add" data-cf-add="fixos">+ custo</button></div>
+    <div class="bloco"><span class="rot">tipos de ambiente · horas-base · m² de referência</span>
+      <p class="nota">Um ambiente maior ou menor que a referência ganha ou perde horas (entre 0,6 e 1,8 vez).</p>
+      <ul class="tbl-l tipos">${lin('tipos',[['n','t','Nome'],['h','n','Horas-base'],['ref','n','m² de referência']])}</ul><button class="add" data-cf-add="tipos">+ tipo de ambiente</button></div>
+    <div class="bloco"><span class="rot">detalhamento · % de horas a mais</span><ul class="tbl-l dets">${lin('dets',[['n','t','Nome'],['p','n','% a mais']])}</ul><button class="add" data-cf-add="dets">+ nível</button></div>
+    <div class="bloco"><span class="rot">reuniões de sempre · horas</span><p class="nota">Entram nas propostas novas.</p><ul class="tbl-l reunioes">${lin('reunioes',[['n','t','Nome'],['h','n','Horas']])}</ul><button class="add" data-cf-add="reunioes">+ reunião</button></div>
+    <div class="bloco"><span class="rot">listas</span>
+      <div class="campo"><label for="cf-or">de onde vêm os clientes (um por linha)</label><textarea id="cf-or" rows="5" data-cl="origens">${esc(c.origens.join('\n'))}</textarea></div>
+      <div class="campo"><label for="cf-im">tipos de imóvel (um por linha)</label><textarea id="cf-im" rows="4" data-cl="imoveis">${esc(c.imoveis.join('\n'))}</textarea></div></div>
+    <div class="bloco"><span class="rot">valores que cada proposta nova já traz</span><div class="campos">
+      ${vv('kmR','gasolina por km (R$)')}${vv('visitas','visitas ao imóvel')}${vv('cafe','café por reunião (R$)')}${vv('impr','impressões (R$)')}${vv('rrt','RRT (R$)')}${vv('foto','fotógrafo (R$)')}
+      ${vv('presente','presente de fim de ano (R$)')}${vv('kit','kit de entrega (R$)')}${vv('evf','estudo de viabilidade (h)')}${vv('oe','orçamento executivo (h)')}${vv('lucro','lucro (%)')}${vv('imp','imposto (%)')}
+      ${vv('prazoA','Fase A (dias úteis)')}${vv('prazoB','Fase B (dias úteis)')}${vv('prazoOE','orç. executivo (dias úteis)')}${vv('diasRev','cada revisão (dias úteis)')}
+      ${vv('parc1','parcelas pacote 1')}${vv('parc2','parcelas pacote 2')}${vv('adm','adm. de obra mensal (R$)')}${vv('visita','visita avulsa (R$)')}${vv('arred','arredondar o preço de (R$)')}</div>
+      <p class="nota">A gasolina por km e o arredondamento valem para todas as propostas, inclusive as antigas.</p></div>`;
+}
+
+/* ---------- proposta em PDF (fundo das 15 páginas + o que muda por cliente) ---------- */
+/* Na internet, o fundo e a fonte ficam guardados no banco, numa área privada: não vão para o site público. */
+const cacheArq={};
+async function arquivoProposta(nome){
+  if(cacheArq[nome])return cacheArq[nome];
+  let blob;
+  if(NUVEM){const{data,error}=await sb.storage.from('proposta').download(nome);if(error)throw error;blob=data}
+  else{const r=await fetch('proposta/'+nome);if(!r.ok)throw new Error(nome);blob=await r.blob()}
+  return cacheArq[nome]=await new Promise((ok,erro)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=erro;f.readAsDataURL(blob)});
+}
+function carregarScript(src){return new Promise((ok,erro)=>{if(window.jspdf)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=erro;document.head.appendChild(s)})}
+const DATA_P=s=>{const d=dt(s);return `${d.getDate()}.${MESES[d.getMonth()]}. ${d.getFullYear()}`};
+async function gerarPDF(o){
+  await carregarScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  const W=841.89,H=595.28,doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'pt',format:[W,H]});
+  let fonte='helvetica';
+  try{const f=await arquivoProposta('Arboria-Book.ttf');doc.addFileToVFS('Arboria-Book.ttf',f.split(',')[1]);doc.addFont('Arboria-Book.ttf','Arboria','normal');fonte='Arboria'}catch(e){console.warn('fonte',e)}
+  const fundos=await Promise.all(Array.from({length:15},(_,i)=>arquivoProposta('p'+String(i+1).padStart(2,'0')+'.jpg')));
+  const tx=(t,x,y,tam,cor,al)=>{doc.setFont(fonte,'normal');doc.setFontSize(tam);doc.setTextColor(cor);doc.text(String(t),x,y,{align:al||'left',baseline:'middle'})};
+  const p1=calcOrc(o,1),p2=calcOrc(o,2),CL='#e7e2d6',CV='#dcd6c7';
+  fundos.forEach((img,i)=>{
+    if(i)doc.addPage([W,H],'landscape');
+    doc.addImage(img,'JPEG',0,0,W,H,undefined,'FAST');
+    const pg=i+1;
+    if(pg===4){
+      tx(`${o.cliente||'Cliente'} - ${num(areaOrc(o))}m²`,638.5,440.5,24,CL,'center');
+      if(o.cond)tx(o.cond,638.5,474,16,CL,'center');
+      if(o.local)tx(o.local,638.5,493.5,16,CL,'center');
+      tx(DATA_P(o.data||HOJE),638.5,531,21,CL,'center');
+    }
+    if(pg===5){
+      tx(o.tipoImovel||'',757,251,30,CL,'right');
+      doc.setFont(fonte,'normal');doc.setFontSize(14);
+      doc.splitTextToSize('composto por: '+o.amb.map(nomeAmb).join(', '),330).slice(0,5).forEach((l,k)=>tx(l,757,290+k*19,14,CL,'right'));
+    }
+    if(pg===13){
+      tx(`${o.parc1}x  |  ${R2(p1.final/(+o.parc1||1))}`,272,430.5,14,CV);tx(R2(p1.final),272,451.5,14,CV);
+      tx(`${o.parc2}x  |  ${R2(p2.final/(+o.parc2||1))}`,454,430.5,14,CV);tx(R2(p2.final),454,451.5,14,CV);
+      tx(R2(o.adm),629,245.5,14,CV);tx(R2(o.visita),629,391.5,14,CV);
+    }
+    if(pg===14){const c='#501a10';tx(`${o.prazoA} Dias`,329,381.5,16,c,'center');tx(`${o.prazoB} Dias`,420.5,381.5,16,c,'center');tx(`${o.prazoOE} Dias`,547,381.5,16,c,'center')}
+  });
+  return doc;
+}
+const nomePDF=o=>`Proposta Juná - ${(o.cliente||'cliente').replace(/[\\/:*?"<>|]/g,'')}.pdf`;
+const erroPDF=()=>toast(NUVEM?'Não achei o modelo da proposta no banco. Avisem o Marcos.':'Não consegui montar a proposta.');
+async function baixarPDF(o){
+  toast('Montando a proposta…');
+  try{const doc=await gerarPDF(o);doc.save(nomePDF(o));toast('Proposta baixada.')}catch(e){console.warn(e);erroPDF()}
+}
+async function zapPDF(o){
+  const tel=(o.tel||'').replace(/\D/g,''),fone=tel?(tel.length<=11?'55'+tel:tel):'';
+  const msg=`Olá, ${o.cliente||''}! Segue a proposta da Juná Arquitetura.`;
+  const celular=/Android|iPhone|iPad/i.test(navigator.userAgent)&&!!navigator.share;
+  const jan=celular?null:window.open('about:blank','_blank');     /* abre já, para o navegador não bloquear */
+  toast('Montando a proposta…');
+  try{
+    const doc=await gerarPDF(o),arq=new File([doc.output('blob')],nomePDF(o),{type:'application/pdf'});
+    if(celular&&navigator.canShare&&navigator.canShare({files:[arq]})){await navigator.share({files:[arq],text:msg})}
+    else{doc.save(nomePDF(o));const url=`https://wa.me/${fone}?text=${encodeURIComponent(msg)}`;if(jan)jan.location=url;else window.open(url,'_blank');
+      toast('O PDF foi baixado: é só anexar na conversa do WhatsApp que abriu.')}
+    if(o.sit==='rascunho'){o.sit='enviada';o.enviada=HOJE;guardar();render()}
+  }catch(e){if(jan)jan.close();if(e&&e.name==='AbortError')return;console.warn(e);erroPDF()}
+}
+
+/* ---------- proposta fechada vira projeto, com as datas tiradas dos prazos ---------- */
+/* O fluxo é dividido em blocos: até o briefing (contratação), Fase A, revisão, Fase B, orçamento executivo e fechamento.
+   Cada bloco recebe os dias úteis da proposta e divide entre as etapas dele. Pacote 1 não tem orçamento executivo. */
+function criarProjetoOrc(o){
+  const pac=o.pac,brief=paraUtil(o.brief||HOJE),pid=uid('p');
+  D.projetos.push({id:pid,nome:`${o.cliente||'Cliente'} ${num(areaOrc(o))} m²`,orc:o.id,pac,sem:pac===1?['e17']:[]});
+  const MARCO={e4:'A',e12:'rev',e15:'B',e17:'OE',e19:'fim'};
+  const blocos=[];let b=null;
+  FLUXO.forEach(e=>{if(!b||MARCO[e[0]]){b={k:MARCO[e[0]]||'contr',et:[]};blocos.push(b)}if(!(pac===1&&e[0]==='e17'))b.et.push(e)});
+  let ateBrief=0;for(let d=paraUtil(HOJE);d<brief;d=somaUteis(d,1))ateBrief++;
+  const dias={contr:Math.max(1,ateBrief),A:+o.prazoA||40,rev:+OC().v.diasRev||10,B:+o.prazoB||25,OE:pac===2?(+o.prazoOE||20):5,fim:5};
+  let ini=paraUtil(HOJE);
+  blocos.forEach(bl=>{
+    if(bl.k==='A')ini=brief;
+    const N=bl.et.length;if(!N)return;
+    const Dd=Math.max(dias[bl.k],N);
+    bl.et.forEach((e,k)=>{
+      const s=Math.floor(Dd*k/N),f=Math.max(s,Math.floor(Dd*(k+1)/N)-1);
+      const a=s?somaUteis(ini,s):ini,z=f?somaUteis(ini,f):ini;
+      e[2].forEach(t=>{const feito=e[0]==='e1';   /* a 1ª etapa (proposta) já aconteceu */
+        D.tarefas.push({id:uid('t'),proj:pid,etapa:e[0],t:t[0],q:t[1],st:feito?'ok':t[1]==='C'?'cli':'prox',ini:a,fim:z,int:somaUteis(z,-3),prazo:z,concl:feito?HOJE:'',s:0,principal:!!t[2],fluxo:true})});
+    });
+    ini=somaUteis(Dd>1?somaUteis(ini,Dd-1):ini,1);
+  });
+  o.proj=pid;if(!o.fechada)o.fechada=HOJE;
+  return pid;
+}
+
+/* ---------- orçamento: cliques e mudanças ---------- */
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+  const o=orcDe(orcAb);
+  if('ocNova' in d){const n=novoOrc(OC());D.orcs.push(n);orcAb=n.id;guardar();render();const c=$('#o-cliente');if(c)c.focus()}
+  else if(d.ocAbre){orcAb=d.ocAbre;apagandoOrc=null;render();scrollTo(0,0)}
+  else if('ocVolta' in d){orcAb=null;render()}
+  else if('ocTab' in d){aberta='tabelas';gaveta()}
+  else if(d.ocProj){D.aba='projetos';D.sel=d.ocProj;guardarLocal();render();scrollTo(0,0)}
+  else if(o&&'ocAddA' in d){const u=o.amb[o.amb.length-1];o.amb.push({tipo:u?u.tipo:OC().tipos[0].id,nome:'',m2:u?u.m2:10,det:u?u.det:'medio'});guardar();render()}
+  else if(o&&d.ocDelA!==undefined){o.amb.splice(+d.ocDelA,1);guardar();render()}
+  else if(o&&d.ocSit){o.sit=d.ocSit;if(o.sit!=='rascunho'&&!o.enviada)o.enviada=HOJE;if((o.sit==='fechou'||o.sit==='nao')&&!o.fechada)o.fechada=HOJE;
+    if(o.sit==='rascunho'||o.sit==='enviada')o.fechada='';guardar();orcRes(o)}
+  else if(o&&d.ocPac){o.pac=+d.ocPac;guardar();orcRes(o)}
+  else if(o&&'ocCriar' in d){if(!o.brief){toast('Coloquem a data da reunião de briefing.');$('#o-brief').focus();return}
+    const pid=criarProjetoOrc(o);guardar();D.aba='projetos';D.sel=pid;guardarLocal();render();scrollTo(0,0);toast('Projeto criado com os prazos da proposta.')}
+  else if(o&&'ocPdf' in d)baixarPDF(o);
+  else if(o&&'ocZap' in d)zapPDF(o);
+  else if(o&&d.ocApaga){if(apagandoOrc!==o.id){apagandoOrc=o.id;orcRes(o);return}
+    D.orcs=D.orcs.filter(x=>x.id!==o.id);orcAb=null;apagandoOrc=null;guardar();render();toast('Proposta apagada.')}
+  else if(d.cfAdd){const l=OC()[d.cfAdd];
+    l.push(d.cfAdd==='fixos'?{n:'Novo custo',v:0,pl:false}:d.cfAdd==='tipos'?{id:uid('a'),n:'Novo ambiente',h:12,ref:10}:d.cfAdd==='dets'?{id:uid('d'),n:'Novo nível',p:0}:{n:'Nova reunião',h:2});
+    guardar();gaveta();if(D.aba==='orcamento')telaOrc()}
+  else if(d.cfDel){const[k,i]=d.cfDel.split(':');const l=OC()[k],x=l[+i];
+    if((k==='tipos'||k==='dets')&&l.length<=1){toast('Precisa ficar pelo menos um.');return}
+    if(k==='tipos'&&D.orcs.some(o=>o.amb.some(a=>a.tipo===x.id))){toast(`"${x.n}" está em alguma proposta. Troquem o tipo lá antes.`);return}
+    if(k==='dets'&&D.orcs.some(o=>o.amb.some(a=>a.det===x.id))){toast(`"${x.n}" está em alguma proposta. Troquem lá antes.`);return}
+    l.splice(+i,1);guardar();gaveta();if(D.aba==='orcamento')telaOrc()}
+});
+document.addEventListener('change',ev=>{
+  if(!ev.isTrusted)return;const el=ev.target,d=el.dataset,o=orcDe(orcAb);
+  if(o&&d.o){const k=d.o;let v=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?'':+el.value):el.value;
+    if(typeof v==='string')v=v.trim();
+    o[k]=v;guardar();
+    if(k==='cliente'){const h=document.querySelector('.cab h1');if(h)h.textContent=v||'nova proposta'}
+    if(D.aba==='orcamento')orcRes(o);
+    return}
+  if(o&&d.oa){const[i,k]=d.oa.split(':');o.amb[+i][k]=k==='m2'?+el.value||0:el.value;guardar();
+    if(k==='tipo'){const x=document.querySelector(`[data-oa="${i}:nome"]`);if(x)x.placeholder=tipoAmb(el.value).n}
+    orcRes(o);return}
+  if(o&&d.or!==undefined){o.reun[+d.or].on=el.checked;guardar();orcRes(o);return}
+  if(o&&d.orh!==undefined){o.reun[+d.orh].h=+el.value||0;guardar();orcRes(o);return}
+  const c=OC();
+  if(d.cf){const[k,i,f]=d.cf.split(':');const x=c[k][+i];x[f]=el.type==='checkbox'?el.checked:el.type==='number'?+el.value||0:el.value.trim()||x[f];guardar();atualizaTab();return}
+  if(d.cg){c[d.cg]=+el.value||c[d.cg];guardar();atualizaTab();return}
+  if(d.cv){c.v[d.cv]=+el.value||0;guardar();atualizaTab();return}
+  if(d.cl){const l=el.value.split('\n').map(x=>x.trim()).filter(Boolean);if(l.length)c[d.cl]=l;guardar();atualizaTab();return}
+});
+/* depois de mexer numa tabela: refaz o custo da hora e o preço, sem tirar a pessoa do campo */
+function atualizaTab(){
+  const r=$('#cf-ch'),n=$('#cf-conta');
+  if(r)r.textContent='custo da hora: '+R2(custoHora());
+  if(n)n.textContent=`${R(custoFixo())} por mês ÷ ${Math.round(horasMes())} horas (${num(OC().pessoas)} pessoas × ${num(OC().horasSemana)} h por semana).`;
+  if(D.aba==='orcamento'){const o=orcDe(orcAb);if(o)orcRes(o);else pendDesenho=true}
+}
+
 /* =============== mudanças =============== */
 function mudar(t,campo,valor){
   if(campo==='principal')valor=!!valor;
@@ -972,7 +1502,7 @@ document.addEventListener('click',ev=>{
   else if(d.aba){D.aba=d.aba;aberta=null;guardarLocal();render()}
   else if(d.sel){D.sel=d.sel;guardarLocal();render()}
   else if(d.noQuadro){D.aba='tarefas';D.fProj=d.noQuadro;guardarLocal();render()}
-  else if(d.etapaAb){aberta='et:'+d.etapaAb;gaveta()}
+  else if(d.etapaAb){tirandoEt=null;aberta='et:'+d.etapaAb;gaveta()}
   else if(d.ok){const t=D.tarefas.find(x=>x.id===d.ok);if(t){mudar(t,'st','ok');guardar();render();toast(`Pronta: "${t.t}".`)}}
   else if('editFluxo' in d){editFluxo=!editFluxo;render()}
   else if(d.addMe!==undefined){const fa=D.modelo[+d.addMe];fa.etapas.push({id:uid('e'),nome:'Nova etapa',tk:[]});modeloMudou()}
@@ -987,6 +1517,28 @@ document.addEventListener('click',ev=>{
     const ts=tksEt(D.sel,d.addTk),base=ts[ts.length-1]||{};
     D.tarefas.push({id:uid('t'),proj:D.sel,etapa:d.addTk,t:nome,q:$('#et-q').value,st:'prox',ini:base.ini||HOJE,fim:base.fim||'',int:base.int||'',prazo:base.prazo||'',concl:'',s:0,principal:false,fluxo:true,ord:(base.ord??ts.length*10)+5});
     guardar();render();toast(`Tarefa incluída em "${et(d.addTk).nome}".`)}
+  else if(d.sem!==undefined){semDesl=d.sem==='0'?0:semDesl+Number(d.sem);render()}
+  else if(d.addSug){const[eid,nome]=d.addSug.split('|');const p=D.projetos.find(x=>x.id===D.sel);if(!p)return;
+    p.forn=p.forn||{};(p.forn[eid]=p.forn[eid]||[]).push({n:nome});guardar();render()}
+  else if(d.apagaTk){const t=D.tarefas.find(x=>x.id===d.apagaTk);if(!t)return;
+    if(rodando&&rodando.id===t.id)rodando=null;
+    D.tarefas=D.tarefas.filter(x=>x.id!==t.id);guardar();render();toast(`Tarefa apagada: "${t.t}".`)}
+  else if(d.semEt){
+    if(tirandoEt!==d.semEt){tirandoEt=d.semEt;gaveta();return}
+    const p=D.projetos.find(x=>x.id===D.sel);if(!p)return;
+    if(rodando&&D.tarefas.some(t=>t.id===rodando.id&&t.proj===p.id&&t.etapa===d.semEt))rodando=null;
+    D.tarefas=D.tarefas.filter(t=>!(t.proj===p.id&&t.etapa===d.semEt));
+    p.sem=[...new Set([...(p.sem||[]),d.semEt])];
+    tirandoEt=null;aberta=null;guardar();render();toast(`"${et(d.semEt).nome}" saiu de "${p.nome}". Dá para devolver no fluxo.`)}
+  else if(d.voltaEt){
+    const p=D.projetos.find(x=>x.id===D.sel),e=D.modelo.flatMap(f=>f.etapas).find(x=>x.id===d.voltaEt);if(!p||!e)return;
+    p.sem=(p.sem||[]).filter(x=>x!==e.id);
+    /* as tarefas voltam com as datas logo depois da etapa anterior deste projeto */
+    const i=FLUXO.findIndex(x=>x[0]===e.id);let ant='';
+    for(let j=i-1;j>=0&&!ant;j--)ant=tksEt(p.id,FLUXO[j][0]).reduce((m,t)=>t.prazo>m?t.prazo:m,'');
+    const ini=ant?somaUteis(ant,1):paraUtil(HOJE),fim=somaUteis(ini,3);
+    e.tk.forEach(t=>D.tarefas.push({id:uid('t'),proj:p.id,etapa:e.id,t:t.t,q:t.q,st:t.q==='C'?'cli':'prox',ini,fim,int:somaUteis(fim,-3),prazo:fim,concl:'',s:0,principal:!!t.p,fluxo:true}));
+    guardar();render();toast(`"${e.nome}" voltou para "${p.nome}".`)}
   else if(d.addForn){const nome=$('#forn-n').value.trim();if(!nome){$('#forn-n').focus();return}
     const p=D.projetos.find(x=>x.id===D.sel);p.forn=p.forn||{};(p.forn[d.addForn]=p.forn[d.addForn]||[]).push({n:nome,e:false,r:false});guardar();render()}
   else if(d.delForn){const[eid,i]=d.delForn.split(':');const p=D.projetos.find(x=>x.id===D.sel);p.forn[eid].splice(+i,1);conferirFornecedores(p,eid);guardar();render()}
@@ -1037,6 +1589,7 @@ document.addEventListener('change',ev=>{
   if(el.dataset.mf!==undefined){const v=el.value.trim();if(v){D.modelo[+el.dataset.mf].nome=v;modeloMudou()}return}
   if(el.dataset.me){const[fi,ei]=el.dataset.me.split(':').map(Number);const v=el.value.trim();if(v){D.modelo[fi].etapas[ei].nome=v;modeloMudou()}return}
   if(el.dataset.mt){const[fi,ei,ti]=el.dataset.mt.split(':').map(Number);const v=el.value.trim();if(v){D.modelo[fi].etapas[ei].tk[ti].t=v;modeloMudou()}return}
+  if(el.dataset.ml!==undefined){const[fi,ei]=el.dataset.ml.split(':').map(Number);D.modelo[fi].etapas[ei].lista=el.value;modeloMudou();return}
   if(el.dataset.mq){const[fi,ei,ti]=el.dataset.mq.split(':').map(Number);D.modelo[fi].etapas[ei].tk[ti].q=el.value;modeloMudou();return}
   if(el.dataset.projNome){const p=D.projetos.find(x=>x.id===el.dataset.projNome);const v=el.value.trim();
     if(!p)return;if(!v){el.value=p.nome;return}p.nome=v;guardar();render();return}
