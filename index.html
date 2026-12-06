@@ -256,6 +256,20 @@ button{cursor:pointer}
 .semana{display:grid;gap:22px}
 .sem-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sem-cab h2{margin:0;font-size:17px;font-weight:600}
+.hp-ab{font:inherit;color:inherit;text-align:left}
+.hp-tot{display:grid;gap:2px;background:var(--creme-3);border-radius:12px;padding:12px 14px;margin:6px 0 12px}
+.hp-tot b{font-size:28px;font-weight:600;color:var(--vinho)}.hp-tot.neg b{color:var(--atraso)}
+.hp-res{display:grid;gap:2px;background:var(--papel);border-radius:12px;padding:12px 14px;margin-bottom:12px;box-shadow:inset 3px 0 0 var(--turquesa-esc)}
+.hp-res b{font-size:20px;font-weight:600;color:var(--turquesa-esc)}.hp-res.neg{box-shadow:inset 3px 0 0 var(--atraso)}.hp-res.neg b{color:var(--atraso)}
+.hp-lista{display:grid;gap:14px}
+.hp-l{display:grid;gap:4px}
+.hp-n{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}.hp-n b{font-weight:600}.hp-n .neg{color:var(--atraso);font-weight:600}
+.hp-b{position:relative;height:14px;background:var(--creme-3);border-radius:7px;overflow:hidden}
+.hp-b i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+.hp-b i.o{background:transparent;border:2px dashed var(--vinho-sua);box-sizing:border-box}
+.hp-b i.f{background:var(--turquesa);opacity:.9;top:3px;bottom:3px}.hp-b i.f.over{background:var(--terracota)}
+.hp-leg{display:flex;gap:14px;font-size:12px;color:var(--cinza);margin-top:10px}.hp-leg i{display:inline-block;width:18px;height:9px;border-radius:4px;margin-right:5px;vertical-align:middle}
+.hp-leg i.o{border:2px dashed var(--vinho-sua);box-sizing:border-box}.hp-leg i.f{background:var(--turquesa)}.hp-leg i.f.over{background:var(--terracota)}
 .hrs-sem{background:var(--creme-3);border-radius:12px;padding:14px 16px}
 .hrs-barras{display:flex;gap:10px;align-items:flex-end;height:130px;max-width:520px}
 .hb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
@@ -716,7 +730,7 @@ function calcOrc(o,pac){
 /* proposta enviada ou fechada guarda o preço e as horas do dia (o.cong): mexer nas tabelas depois não muda; voltar para rascunho descongela.
    Mudar um valor da própria proposta não troca o preço guardado: aparece "pelas tabelas de hoje seria" e o botão "usar o preço de hoje".
    O preço especial vale por cima do guardado. Proposta antiga sem congelado: congela quando os dados carregam. */
-function congelar(o){if(o.sit==='rascunho'){delete o.cong;return}const a=calcOrc(o,1),b=calcOrc(o,2);o.cong={p1:a.sug,p2:b.sug,h1:a.hT,h2:b.hT}}
+function congelar(o){if(o.sit==='rascunho'){delete o.cong;return}const a=calcOrc(o,1),b=calcOrc(o,2);o.cong={p1:a.sug,p2:b.sug,h1:a.hT,h2:b.hT,q1:[a.hA,a.hR,a.hE,a.hO],q2:[b.hA,b.hR,b.hE,b.hO]}}
 const congSeFalta=o=>{if(o.sit!=='rascunho'&&!o.cong)congelar(o)};
 function precoOrc(o,pac){const r=calcOrc(o,pac),c=o.sit!=='rascunho'&&o.cong;return c&&c['p'+pac]!=null?{...r,final:o.esp&&+o['esp'+pac]?r.final:+c['p'+pac]||0,hT:+c['h'+pac]||0}:r}
 /* na carga: proposta enviada/fechada antiga sem preço guardado guarda o de agora (uma vez);
@@ -741,7 +755,7 @@ const NSIT=Object.fromEntries(SIT);
    - nuvem (site publicado): cada tarefa, projeto e a lista de feriados vira uma linha no banco, e as duas veem a mesma coisa. */
 const SB_URL='https://xisxntlawrtmpkltfghx.supabase.co';
 const SB_CHAVE='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhpc3hudGxhd3J0bXBrbHRmZ2h4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTk4MzYsImV4cCI6MjExMjAzNTgzNn0.9ccPpdR2pOj4iZPaXRuONH5CozOH0cU3riQAltEB0AQ';   /* chave pública: sozinha não abre nada, o banco só responde a quem entrou com e-mail e senha */
-const VERSAO='2026-12-06c';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
+const VERSAO='2026-12-06d';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
 const NUVEM=!!(window.supabase&&(location.hostname.endsWith('github.io')||/[?&]nuvem/.test(location.search)));
 /* pedido ao banco que não responde em 20 s desiste (a trava de enviar/receber solta e tenta de novo) */
 function fetchLimite(u,o={}){const c=new AbortController();if(o.signal){if(o.signal.aborted)c.abort();else o.signal.addEventListener('abort',()=>c.abort())}
@@ -1097,7 +1111,7 @@ function telaProjetos(){
       <button class="add" data-projetos>+ novo projeto</button></aside>
     <section class="area">
       <select class="sel-proj" id="sel-proj" aria-label="Projeto">${ps.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${esc(x.nome)}</option>`).join('')}</select>
-      <div class="cab"><div><h1>${esc(p.nome)}</h1><div class="det">${esc(faseDe(p.id))} · ${pctP(p.id)}% concluído · ${horasTxt(p,horas)}</div></div>
+      <div class="cab"><div><h1>${esc(p.nome)}</h1><div class="det">${pctP(p.id)>=100?'concluído':`${esc(faseDe(p.id))} · ${pctP(p.id)}% concluído`} · <button class="lnk hp-ab" data-hrs="${p.id}" title="Ver as horas por parte">${horasTxt(p,horas)}</button></div></div>
         <div class="dir"><button class="btn tom1 com-ico" data-msg-cli="${p.id}">${ICO.msg}mensagem para o cliente</button><button class="btn tom2 com-ico" data-no-quadro="${p.id}">${ICO.lista}ver as tarefas deste projeto</button></div></div>
       <div class="ferr"><span class="rot">quem</span>
         ${[['todas','todas'],['J',P.J],['T',P.T],['E',P.E],['C',P.C]].map(([k,l])=>`<button class="chip ${k==='todas'?'s':''}" data-pes="${k}" aria-pressed="${D.fPes===k}">${k==='todas'?'':av(k)}${l}</button>`).join('')}
@@ -1343,6 +1357,7 @@ function gaveta(){
   if(aberta==='projetos'){g.hidden=false;v.hidden=false;painelProjetos(g);return}
   if(aberta==='conta'){g.hidden=false;v.hidden=false;painelConta(g);return}
   if(aberta==='tabelas'){g.hidden=false;v.hidden=false;painelTabelas(g);return}
+  if(typeof aberta==='string'&&aberta.startsWith('hrs:')){g.hidden=false;v.hidden=false;painelHoras(g,aberta.slice(4));return}
   if(typeof aberta==='string'&&aberta.startsWith('msg:')){g.hidden=false;v.hidden=false;painelMsg(g,aberta.slice(4));return}
   if(aberta==='fregras'){g.hidden=false;v.hidden=false;painelRegrasFin(g);return}
   if(typeof aberta==='string'&&aberta.startsWith('f:')){g.hidden=false;v.hidden=false;painelFin(g,aberta.slice(2));return}
@@ -2113,6 +2128,43 @@ if(!D.fcfg)D.fcfg=NUVEM?finCfgPadrao():finCfgExemplo();if(!D.fin)D.fin=NUVEM?[]:
 function horasProp(p){const o=p&&p.orc&&D.orcs.find(o=>o.id===p.orc);return o?precoOrc(o,p.pac||2).hT:0}
 const horasGastas=pid=>D.tarefas.filter(t=>t.proj===pid).reduce((s,t)=>s+segundos(t),0);
 function usoHoras(p){const hp=horasProp(p);return hp?Math.round(horasGastas(p.id)/3600/hp*100):0}
+/* horas da proposta por parte x horas feitas no cronômetro. Partes: projeto e reuniões (todas as etapas menos as duas abaixo, e as avulsas do projeto), estudo de viabilidade (e9), orçamento executivo (e17).
+   Proposta enviada guarda as partes do dia (cong.q1/q2); as antigas, sem partes, usam a divisão de hoje ajustada ao total guardado. */
+const PARTES=[['proj','projeto e reuniões'],['evf','estudo de viabilidade'],['oe','orçamento executivo']];
+function partesProp(p){const o=p&&p.orc&&D.orcs.find(o=>o.id===p.orc);if(!o)return null;const pac=p.pac||2,c=o.sit!=='rascunho'&&o.cong;
+  let q=c&&Array.isArray(c['q'+pac])?c['q'+pac]:null;
+  if(!q){const r=calcOrc(o,pac),tot=r.hT||1,alvo=precoOrc(o,pac).hT||r.hT,f=alvo/tot;q=[r.hA*f,r.hR*f,r.hE*f,r.hO*f]}
+  return{proj:(+q[0]||0)+(+q[1]||0),evf:+q[2]||0,oe:+q[3]||0}}
+const parteDe=t=>t.etapa==='e9'?'evf':t.etapa==='e17'?'oe':'proj';
+function feitoPartes(pid){const r={proj:0,evf:0,oe:0};D.tarefas.forEach(t=>{if(t.proj===pid)r[parteDe(t)]+=segundos(t)/3600});return r}
+/* dinheiro do projeto no financeiro (mesma regra da visão "por projeto") */
+function contasProj(pid){const p=D.projetos.find(x=>x.id===pid),nome=p?(p.nome||'').trim():'';let ate=MES_HOJE;D.fin.forEach(l=>{const q=quando(l).slice(0,7);if(q>ate)ate=q});
+  const r={contrato:0,rec:0,gastos:0};
+  todos(mesAdd(ate,1)).filter(l=>l.k!=='r').forEach(l=>{const nm=(l.proj||'').trim(),meu=l.pid&&D.projetos.some(x=>x.id===l.pid)?l.pid===pid:!!nome&&nm===nome;if(!meu)return;
+    if(l.k==='e'){r.contrato+=vLanc(l);if(pago(l))r.rec+=+l.valor||0}else r.gastos+=vLanc(l)});
+  return r}
+function painelHoras(g,pid){
+  const p=D.projetos.find(x=>x.id===pid);if(!p){aberta=null;gaveta();return}
+  const pr=partesProp(p),fe=feitoPartes(pid),ch=custoHora(),fim=pctP(pid)>=100;
+  const tot=k=>Object.values(k).reduce((a,v)=>a+v,0),tp=pr?tot(pr):0,tf=tot(fe);
+  const h1=x=>(Math.round(x*10)/10).toString().replace('.',',')+'h';
+  const linha=(nome,o,f)=>{const d=f-o,max=Math.max(o,f,0.01);
+    return `<div class="hp-l"><div class="hp-n"><b>${esc(nome)}</b><span class="${pr&&o&&d>0.05?'neg':''}">${pr?(o?`${h1(f)} de ${h1(o)}`:`${h1(f)} · não estava na proposta`):h1(f)}</span></div>
+      ${pr?`<div class="hp-b"><i class="o" style="width:${o/max*100}%"></i><i class="f ${f>o?'over':''}" style="width:${f/max*100}%"></i></div>
+      <span class="sub">${!o&&!f?'':Math.abs(d)<0.05?'igual ao orçado':d>0?`${h1(d)} a mais (${R(d*ch)})`:fim?`${h1(-d)} a menos`:`faltam ${h1(-d)} do orçado`}</span>`:''}</div>`};
+  let din='';
+  if(fim){const c=contasProj(pid),sobra=c.contrato-c.gastos-tf*ch;
+    din=c.contrato?`<div class="hp-res ${sobra<0?'neg':''}"><span class="rot">resultado do projeto</span><b>${sobra<0?'prejuízo de '+R(-sobra):R(sobra)+' de lucro'}</b>
+      <span class="sub">contrato ${R(c.contrato)} − gastos do projeto ${R(c.gastos)} − horas ${h1(tf)} × ${R2(ch)}</span></div>`:'<p class="nota">Sem parcelas deste projeto no financeiro: o resultado em reais aparece quando tiver.</p>'}
+  g.innerHTML=`<button class="fechar" data-fecha aria-label="Fechar">×</button><span class="rot">${esc(p.nome)}</span><h2>${fim?'fechamento do projeto':'horas: proposta x feito'}</h2>
+    ${pr?`<div class="hp-tot ${tf>tp?'neg':''}"><b>${h1(tf)}</b><span>de ${h1(tp)} da proposta · ${tp?Math.round(tf/tp*100):0}%</span>
+      <span class="sub">${Math.abs(tf-tp)<0.05?'exatamente o orçado':tf>tp?`passou ${h1(tf-tp)}: ${R((tf-tp)*ch)} em horas que não foram cobradas`:`faltam ${h1(tp-tf)} para chegar ao orçado`}</span></div>`
+      :`<p class="nota">Este projeto não veio de uma proposta do app, então não há horas orçadas para comparar. Feito até agora: ${h1(tf)}.</p>`}
+    ${din}
+    <div class="hp-lista">${PARTES.map(([k,n])=>pr||fe[k]?linha(n,pr?pr[k]:0,fe[k]):'').join('')}</div>
+    ${pr?'<div class="hp-leg"><span><i class="o"></i>orçado</span><span><i class="f"></i>feito</span><span><i class="f over"></i>passou</span></div>':''}
+    <p class="nota">Feito = cronômetro das tarefas do projeto. As tarefas do estudo de viabilidade e do orçamento executivo contam na parte delas; todas as outras, inclusive as avulsas do projeto, em "projeto e reuniões". Horas a mais × custo da hora (${R2(ch)}).</p>`;
+}
 function horasTxt(p,seg){const hp=horasProp(p);if(!hp)return hm(seg)+' registradas';const u=Math.round(seg/3600/hp*100);
   return `<span class="hrs-d ${u>100?'over':u>=80?'quase':''}">${hm(seg)} de ${Math.round(hp)}h da proposta (${u}%)${u>100?' · passou do orçado':u>=80?' · perto do limite':''}</span>`}
 function textoCliente(pid){
@@ -2141,6 +2193,7 @@ function painelMsg(g,pid){
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.msgCli){aberta='msg:'+d.msgCli;msgEdit=null;gaveta()}
+  else if(d.hrs){aberta='hrs:'+d.hrs;gaveta()}
   else if('msgCopia' in d){const t=$('#msg-txt').value;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Mensagem copiada.'),()=>{$('#msg-txt').select();toast('Selecionei o texto: é só copiar.')})}
   else if(d.msgZap!==undefined){const tel=(d.msgZap||'').replace(/\D/g,''),fone=tel?(tel.length<=11?'55'+tel:tel):'';window.open(`https://wa.me/${fone}?text=${encodeURIComponent($('#msg-txt').value)}`,'_blank')}
 });
