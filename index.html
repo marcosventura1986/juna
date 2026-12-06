@@ -423,6 +423,8 @@ button{cursor:pointer}
 @media (max-width:900px){.fgrid{grid-template-columns:1fr}}
 .fpainel{background:var(--papel);border-radius:12px;padding:16px;display:grid;gap:10px;align-content:start;box-shadow:0 1px 2px rgba(75,14,12,.08)}
 .fpainel h2,.facerto h2{margin:0;font-size:17px}
+.gano{width:100%;height:auto;max-height:340px;display:block}.gano-w{overflow-x:auto}
+@media (max-width:700px){.gano{min-width:680px}.leg{flex-wrap:wrap}.leg .sub{margin-left:0}}.leg i.r{background:#4b0e0c;border-radius:50%}.leg .sub{margin-left:auto}
 .g6{width:100%;height:auto;max-height:210px}.chbox .lnk{justify-self:start}
 .leg{display:flex;gap:16px;font-size:12.5px;color:var(--vinho-sua)}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}.leg i.e{background:#2f8f8a}.leg i.s{background:#ad573b}
 .chbox{border-top:1px solid var(--creme-2);padding-top:10px;display:grid;gap:4px}
@@ -725,6 +727,7 @@ const NSIT=Object.fromEntries(SIT);
    - nuvem (site publicado): cada tarefa, projeto e a lista de feriados vira uma linha no banco, e as duas veem a mesma coisa. */
 const SB_URL='https://xisxntlawrtmpkltfghx.supabase.co';
 const SB_CHAVE='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhpc3hudGxhd3J0bXBrbHRmZ2h4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTk4MzYsImV4cCI6MjExMjAzNTgzNn0.9ccPpdR2pOj4iZPaXRuONH5CozOH0cU3riQAltEB0AQ';   /* chave pública: sozinha não abre nada, o banco só responde a quem entrou com e-mail e senha */
+const VERSAO='2026-12-06b';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
 const NUVEM=!!(window.supabase&&(location.hostname.endsWith('github.io')||/[?&]nuvem/.test(location.search)));
 /* pedido ao banco que não responde em 20 s desiste (a trava de enviar/receber solta e tenta de novo) */
 function fetchLimite(u,o={}){const c=new AbortController();if(o.signal){if(o.signal.aborted)c.abort();else o.signal.addEventListener('abort',()=>c.abort())}
@@ -732,7 +735,7 @@ function fetchLimite(u,o={}){const c=new AbortController();if(o.signal){if(o.sig
   return Promise.race([fetch(u,{...o,signal:c.signal}),limite]).finally(()=>clearTimeout(tm))}
 const sb=NUVEM?window.supabase.createClient(SB_URL,SB_CHAVE,{global:{fetch:fetchLimite}}):null;
 const CHAVE=NUVEM?'juna-nuvem-v1':'juna-app-v1';
-const PREFS=['eu','vista','fPes','fProj','tudo','mes','aba','sel','fvista','fmes','rodando'];   /* preferências de tela: ficam em cada computador */
+const PREFS=['eu','vista','fPes','fProj','tudo','mes','aba','sel','fvista','fmes','rodando','fanoVis'];   /* preferências de tela: ficam em cada computador */
 const vazio=()=>({versao:1,eu:'J',vista:'quadro',fPes:'todas',fProj:'todos',tudo:false,mes:HOJE.slice(0,7),aba:'tarefas',sel:'',projetos:[],tarefas:[],folgas:folgasPadrao(),modelo:modeloPadrao(),orcs:[],ocfg:cfgPadrao(),fin:[],fcfg:finCfgPadrao()});
 function carregar(){
   try{const d=JSON.parse(localStorage.getItem(CHAVE));
@@ -808,7 +811,7 @@ async function enviar(){
   try{
     const at=itensDe(),linhas=[];
     for(const k in at){const s=JSON.stringify(at[k]);if(espelho[k]!==s)linhas.push({l:{id:k,tipo:tipoDe(k),dados:JSON.parse(s),apagado:false},s})}
-    for(const k in espelho)if(!(k in at)&&espelho[k]!==null&&/^[tpocf]:/.test(k)&&(!k.startsWith('c:')||k==='c:folgas'||k==='c:modelo'))linhas.push({l:{id:k,tipo:tipoDe(k),dados:null,apagado:true},s:null});
+    for(const k in espelho)if(!(k in at)&&espelho[k]!==null&&/^[tpocf]:/.test(k)&&(!k.startsWith('c:')||k==='c:folgas'||k==='c:modelo'))linhas.push({l:{id:k,tipo:tipoDe(k),dados:{apagado:true},apagado:true},s:null});   /* apagar leva conteúdo: o banco recusa apagar sem conteúdo (é o que as versões antigas mandavam) */
     /* configuração e projeto: lê a linha do banco logo antes de enviar e junta campo a campo com o que mudou lá */
     const jun=linhas.filter(x=>x.s!==null&&juntavel(x.l.id));let juntou=false;
     for(let i=0;i<jun.length;i+=100){const ids=jun.slice(i,i+100);
@@ -1875,15 +1878,33 @@ function finAno(){
   const t=ks.reduce((s,k)=>{['rec','pag','res','reserva','parteJ','parteT','acerto','rep'].forEach(x=>s[x]=(s[x]||0)+k[x]);return s},{});
   const duas=k=>Math.abs(k.parteJ-k.parteT)<0.5?R(k.parteJ):`Júlia ${R(k.parteJ)} <span class="sub">· Thainá ${R(k.parteT)}</span>`;   /* divisão diferente de 50/50: mostra as duas partes */
   const bar=(v,meta)=>meta?`<span class="fbar"><i style="width:${Math.max(0,Math.min(100,v/meta*100))}%"></i></span> ${Math.round(v/meta*100)}%`:'';
-  $('#fin').innerHTML=`<div class="fmes-cab"><button class="btn sec" data-fano="-1" aria-label="Ano anterior">‹</button><h2>${a}</h2><button class="btn sec" data-fano="1" aria-label="Próximo ano">›</button></div>
-    <div class="tab-wrap"><table class="tab fano"><thead><tr><th>mês</th><th>entrou</th><th>saiu</th><th>resultado</th><th>reserva</th><th>cada sócia</th><th>acerto da Júlia</th><th>repassado</th><th>meta de vendas</th></tr></thead><tbody>
+  $('#fin').innerHTML=`<div class="fmes-cab"><button class="btn sec" data-fano="-1" aria-label="Ano anterior">‹</button><h2>${a}</h2><button class="btn sec" data-fano="1" aria-label="Próximo ano">›</button>
+      <span class="dir"><span class="seg" role="group" aria-label="Ver como">${[['tabela','tabela'],['grafico','gráfico']].map(([v,l])=>`<button data-fanovis="${v}" aria-pressed="${(D.fanoVis||'tabela')===v}">${l}</button>`).join('')}</span></span></div>
+    ${D.fanoVis==='grafico'?graficoAno(ks,t,c):`<div class="tab-wrap"><table class="tab fano"><thead><tr><th>mês</th><th>entrou</th><th>saiu</th><th>resultado</th><th>reserva</th><th>cada sócia</th><th>acerto da Júlia</th><th>repassado</th><th>meta de vendas</th></tr></thead><tbody>
     ${ks.map(k=>`<tr class="${k.prev?'prev':''}"><td><button class="lnk forte" data-fir="${k.m}">${MESES[+k.m.slice(5)-1]}</button>${k.prev?' <span class="sub">previsto</span>':k.m===MES_HOJE?' <span class="sub">até hoje</span>':''}${c.fechados[k.m]?' <span class="sub">fechado</span>':''}</td>
       <td class="num">${R(k.rec)}</td><td class="num">${R(k.pag)}</td><td class="num ${k.res<0?'neg':''}">${R(k.res)}</td><td class="num">${R(k.reserva)}</td>
       <td class="num ${c.metaRet&&k.parteJ>=c.metaRet?'bom':''}">${duas(k)}</td><td class="num">${R(k.acerto)}</td><td class="num">${R(k.rep)}</td><td class="fmeta">${bar(k.rec,c.metaCom)}</td></tr>`).join('')}
     <tr class="tot"><td>total</td><td class="num">${R(t.rec)}</td><td class="num">${R(t.pag)}</td><td class="num">${R(t.res)}</td><td class="num">${R(t.reserva)}</td><td class="num">${duas(t)}</td><td class="num">${R(t.acerto)}</td><td class="num">${R(t.rep)}</td><td></td></tr>
-    </tbody></table></div>
+    </tbody></table></div>`}
     <p class="nota">Até este mês conta o que foi pago e recebido de verdade, como na tela do mês (este mês, até hoje); dos próximos meses em diante, o previsto. Metas por mês: vendas ${R(c.metaCom)}, ${R(c.metaRet)} para cada sócia (o número fica verde quando chega), reserva ${R(c.metaRes)}. Mudem em "regras do financeiro".</p>`;
 }
+function graficoAno(ks,t,c){
+  const W=1100,H=280,base=H-34,topo=16,max=Math.max(1,+c.metaCom||0,...ks.flatMap(k=>[k.rec,k.pag])),min=Math.min(0,...ks.map(k=>k.res));
+  const y=v=>base-(v-min)/(max-min)*(base-topo),gx=W/12,bw=Math.min(26,gx/3);
+  const zero=y(0),pts=ks.map((k,i)=>[i*gx+gx/2,y(k.res)]);
+  const card=(rot,v,cl='')=>`<div class="fcard ${cl}"><span class="rot">${rot}</span><span class="v">${v}</span></div>`;
+  return `<div class="fcards">${card('entrou no ano',R(t.rec))}${card('saiu no ano',R(t.pag))}${card(t.res<0?'faltou no ano':'sobrou no ano',R(t.res),t.res<0?'neg':'pos')}${card('cada sócia no ano',Math.abs(t.parteJ-t.parteT)<0.5?R(t.parteJ):`J ${R(t.parteJ)} · T ${R(t.parteT)}`)}</div>
+  <section class="fpainel"><div class="gano-w"><svg class="gano" viewBox="0 0 ${W} ${H}" role="img" aria-label="Entrou, saiu e sobrou em cada mês">
+    <line x1="0" y1="${zero}" x2="${W}" y2="${zero}" stroke="#d4cebf"/>
+    ${+c.metaCom?`<line x1="0" y1="${y(+c.metaCom)}" x2="${W}" y2="${y(+c.metaCom)}" stroke="#2f8f8a" stroke-dasharray="5 5" opacity=".6"/><text x="${W-4}" y="${y(+c.metaCom)-5}" text-anchor="end" font-size="12" fill="#2f8f8a">meta de vendas ${R(c.metaCom)}</text>`:''}
+    ${ks.map((k,i)=>{const cx=i*gx+gx/2,o=k.prev?' opacity=".4"':'',nm=mesDe(k.m+'-01');
+      return `<g${o}><rect x="${cx-bw-2}" y="${Math.min(zero,y(k.rec))}" width="${bw}" height="${Math.abs(zero-y(k.rec))}" rx="2" fill="#2f8f8a"><title>${nm}: entrou ${R2(k.rec)}</title></rect>
+        <rect x="${cx+2}" y="${Math.min(zero,y(k.pag))}" width="${bw}" height="${Math.abs(zero-y(k.pag))}" rx="2" fill="#ad573b"><title>${nm}: saiu ${R2(k.pag)}</title></rect></g>
+        <text x="${cx}" y="${H-10}" text-anchor="middle" font-size="13" fill="${k.m===MES_HOJE?'#4b0e0c':'#7a4a44'}" ${k.m===MES_HOJE?'font-weight="600"':''}>${MESES[+k.m.slice(5)-1].slice(0,3)}</text>`}).join('')}
+    <polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#4b0e0c" stroke-width="2"/>
+    ${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${ks[i].res<0?'#ad573b':'#4b0e0c'}"${ks[i].prev?' opacity=".4"':''}><title>${mesDe(ks[i].m+'-01')}: ${ks[i].res<0?'faltou':'sobrou'} ${R2(ks[i].res)}</title></circle>`).join('')}
+  </svg></div>
+  <div class="leg"><span><i class="e"></i>entrou</span><span><i class="s"></i>saiu</span><span><i class="r"></i>sobrou</span><span class="sub">mais claro = previsto · toque ou passe o mouse para ver os valores</span></div></section>`}
 function finProj(){
   let ate=MES_HOJE;D.fin.forEach(l=>{const q=quando(l).slice(0,7);if(q>ate)ate=q});
   const L=todos(mesAdd(ate,1)).filter(l=>l.k!=='r'),g={};
@@ -1978,6 +1999,7 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.fv){D.fvista=d.fv;guardarLocal();render()}
   else if(d.fmes!==undefined){D.fmes=+d.fmes?mesAdd(D.fmes,+d.fmes):MES_HOJE;fReabre=null;guardarLocal();render()}
+  else if(d.fanovis){D.fanoVis=d.fanovis;guardarLocal();render()}
   else if(d.fano){D.fmes=mesAdd(D.fmes,12*+d.fano);guardarLocal();render()}
   else if(d.fir){D.fmes=d.fir;D.fvista='mes';guardarLocal();render();scrollTo(0,0)}
   else if(d.fab){aberta='f:'+d.fab;fApaga=null;gaveta()}
@@ -2305,6 +2327,16 @@ document.addEventListener('submit',async ev=>{
 
 $('#eu').value=D.eu;
 if(NUVEM)comecarSessao();else render();
+/* versão nova no site: recarrega sozinho, só quando nada está sendo digitado, arrastado ou esperando para subir (no máximo uma vez por versão) */
+async function conferirVersao(){
+  if(!NUVEM||document.hidden)return;
+  let txt;try{txt=await(await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text()}catch(e){return}
+  const m=txt.match(/const VERSAO='([^']+)'/);if(!m||m[1]===VERSAO)return;
+  if(sessionStorage.getItem('juna-recarregou')===m[1])return;
+  const a=document.activeElement,ocupado=(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))||arrastada||aberta||enviando||recebendo||(membro&&lido&&pendentes());
+  if(ocupado){setTimeout(conferirVersao,15000);return}
+  sessionStorage.setItem('juna-recarregou',m[1]);location.reload()}
+if(NUVEM){setInterval(conferirVersao,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)conferirVersao()})}
 </script>
 </body>
 </html>
