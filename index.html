@@ -780,7 +780,7 @@ const NSIT=Object.fromEntries(SIT);
    - nuvem (site publicado): cada tarefa, projeto e a lista de feriados vira uma linha no banco, e as duas veem a mesma coisa. */
 const SB_URL='https://xisxntlawrtmpkltfghx.supabase.co';
 const SB_CHAVE='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhpc3hudGxhd3J0bXBrbHRmZ2h4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTk4MzYsImV4cCI6MjExMjAzNTgzNn0.9ccPpdR2pOj4iZPaXRuONH5CozOH0cU3riQAltEB0AQ';   /* chave pública: sozinha não abre nada, o banco só responde a quem entrou com e-mail e senha */
-const VERSAO='2026-12-06h';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
+const VERSAO='2026-12-06i';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
 const NUVEM=!!(window.supabase&&(location.hostname.endsWith('github.io')||/[?&]nuvem/.test(location.search)));
 /* pedido ao banco que não responde em 20 s desiste (a trava de enviar/receber solta e tenta de novo) */
 function fetchLimite(u,o={}){const c=new AbortController();if(o.signal){if(o.signal.aborted)c.abort();else o.signal.addEventListener('abort',()=>c.abort())}
@@ -795,8 +795,9 @@ function carregar(){
     if(NUVEM){const v=vazio();if(d)PREFS.forEach(k=>{if(d[k]!==undefined)v[k]=d[k]});return v}
     if(d&&d.versao===1&&Array.isArray(d.tarefas)){if(!d.folgas)d.folgas=folgasPadrao();return d}}catch(e){}
   return NUVEM?vazio():exemplo()}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='cr-ate')crAte=e.target.value});
 window.addEventListener('storage',e=>{if(e.key!==CHAVE||!e.newValue)return;try{const n=JSON.parse(e.newValue).rodando||null;
-  if(J3(n)!==J3(rodando)){rodando=n;D.rodando=n;render()}}catch(x){}});   /* cronômetro ligado ou parado em outra aba deste computador */
+  if(J3(n)!==J3(rodando)){rodando=n;D.rodando=n;if(NUVEM&&(!membro||!lido))return;redesenhar()}}catch(x){}});   /* cronômetro ligado ou parado em outra aba deste computador */
 function guardarLocal(){try{localStorage.setItem(CHAVE,JSON.stringify(NUVEM?Object.fromEntries(PREFS.map(k=>[k,D[k]])):D))}catch(e){}}
 function guardar(){guardarLocal();if(NUVEM)agendarEnvio()}
 var D=carregar();if(!D.modelo)D.modelo=modeloPadrao();if(!NUVEM){idsCfg('c:modelo',D.modelo);idsCfg('c:folgas',D.folgas);if(D.fcfg)idsCfg('f:cfg',D.fcfg)}if(!D.ocfg)D.ocfg=cfgPadrao();if(!D.orcs)D.orcs=NUVEM?[]:orcsExemplo();if(!D.aba)D.aba='tarefas';aplicarModelo(D.modelo);limparFolgas();if(!NUVEM&&arrumarOrcs())guardarLocal();
@@ -2298,9 +2299,9 @@ document.addEventListener('click',ev=>{
   if(d.msgCli){aberta='msg:'+d.msgCli;msgEdit=null;gaveta()}
   else if(d.hrs){aberta='hrs:'+d.hrs;gaveta()}
   else if(d.amb){trocarAmb(d.amb)}
-  else if('cronoAte' in d){const v=$('#cr-ate')&&$('#cr-ate').value,z=v?new Date(v).getTime():NaN;if(!rodando)return;
+  else if('cronoAte' in d){const v=($('#cr-ate')&&$('#cr-ate').value)||crAte,z=v?new Date(v).getTime():NaN;if(!rodando)return;
     if(!(z>rodando.desde)){toast('Escolham um horário depois de quando o cronômetro foi ligado.');return}
-    pararCronometro(z);guardar();render();toast('Cronômetro parado nesse horário.')}
+    crAte='';pararCronometro(z);guardar();render();toast('Cronômetro parado nesse horário.')}
   else if(d.apr){aplicarApr(d.apr)}
   else if('msgCopia' in d){const t=$('#msg-txt').value;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Mensagem copiada.'),()=>{$('#msg-txt').select();toast('Selecionei o texto: é só copiar.')})}
   else if(d.msgZap!==undefined){const tel=(d.msgZap||'').replace(/\D/g,''),fone=tel?(tel.length<=11?'55'+tel:tel):'';window.open(`https://wa.me/${fone}?text=${encodeURIComponent($('#msg-txt').value)}`,'_blank')}
@@ -2347,30 +2348,34 @@ function ambsDe(t){const p=t&&D.projetos.find(x=>x.id===t.proj);if(!p||!p.orc||t
   const o=D.orcs.find(x=>x.id===p.orc),am=p.cg&&Array.isArray(p.cg.am)?p.cg.am.map(x=>x.n):o?(o.cong&&Array.isArray(o.cong.am)?o.cong.am.map(x=>x.n):o.amb.map(nomeAmb)):null;
   if(!am)return null;
   return am.map((n,i)=>({k:'a'+i,n})).concat([{k:'r',n:'reunião com o cliente'},{k:'g',n:'geral do projeto'}])}
-function trocarAmb(k){if(!rodando||rodando.a===k)return;const t=D.tarefas.find(x=>x.id===rodando.id);if(!t)return;
+function trocarAmb(k){if(!rodando||rodando.a===k)return;
+  if(esquecido()){toast('Antes, digam na barra de baixo até quando trabalharam.');return}const t=D.tarefas.find(x=>x.id===rodando.id);if(!t)return;
   if(Date.now()-rodando.desde<60000){rodando.a=k}   /* acabou de ligar: o minuto que passou já é do ambiente escolhido */
   else{const id=rodando.id,q=rodando.q,kk=rodando.k;pararCronometro();rodando={id,desde:Date.now(),q,a:k,k:kk}}   /* fecha o pedaço que passou e continua contando no ambiente novo */
   D.rodando=rodando;t.amb=k;guardar();render();const f=document.querySelector(`#crono [data-amb="${k}"]`);if(f)f.focus()}
+let crAte='';   /* horário digitado em "até quando trabalhou?" */
 const LONGO=10*3600e3;   /* cronômetro ligado há mais de 10 horas: pergunta até que horas trabalhou */
 const esquecido=()=>!!rodando&&Date.now()-rodando.desde>LONGO;
 function vigiarCrono(){if(!rodando||(NUVEM&&!lido))return false;   /* antes de chegar tudo do banco, a tarefa pode só não ter chegado ainda */const t=D.tarefas.find(x=>x.id===rodando.id);
-  if(!t){rodando=null;D.rodando=null;guardarLocal();toast('A tarefa que estava no cronômetro foi apagada. O tempo dela não foi guardado.');return true}
+  if(!t){if(NUVEM&&espelho['t:'+rodando.id]===undefined)return false;   /* ainda não chegou do banco (criada em outra aba ou por outra pessoa): espera */
+    rodando=null;D.rodando=null;guardarLocal();toast('A tarefa que estava no cronômetro foi apagada. O tempo dela não foi guardado.');return true}
   if(t.st==='ok'){const n=t.t;pararCronometro();guardar();toast(`"${n}" foi concluída. Parei o cronômetro e guardei o tempo.`);return true}
   return false}
 function barraCrono(){const b=$('#crono');if(!b)return;vigiarCrono();const t=rodando&&D.tarefas.find(x=>x.id===rodando.id);document.body.classList.toggle('com-crono',!!t);if(!t){b.hidden=true;b.innerHTML='';b._h='';return}
   const am=ambsDe(t);b.hidden=false;
   const ini=new Date(rodando.desde),ate=new Date(Math.min(Date.now(),rodando.desde+8*3600e3)),loc=d=>iso(d)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   const av=esquecido()?`<div class="cr-av"><span>Ligado desde ${ini.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})} às ${String(ini.getHours()).padStart(2,'0')}:${String(ini.getMinutes()).padStart(2,'0')}. Até quando trabalhou?</span>
-    <input type="datetime-local" id="cr-ate" min="${loc(ini)}" max="${loc(new Date())}" value="${loc(ate)}" aria-label="Até quando trabalhou"><button class="btn mini" data-crono-ate>parar nesse horário</button></div>`:'';
-  const h=`${av}<div class="cr-l"><span class="cr-pt"></span><div class="cr-t"><b>${esc(t.t)}</b><span>${esc(onde(t))}</span></div><span class="cr-s" data-seg="${t.id}">${hm(segundos(t))}</span><button class="btn rodando" data-tmr="${t.id}">parar</button></div>
+    <input type="datetime-local" id="cr-ate" min="${loc(ini)}" value="${crAte||loc(ate)}" aria-label="Até quando trabalhou"><button class="btn mini" data-crono-ate>parar nesse horário</button></div>`:'';
+  const h=`${av}<div class="cr-l"><span class="cr-pt"></span><div class="cr-t"><b>${esc(t.t)}</b><span>${esc(onde(t))}</span></div><span class="cr-s" data-seg="${t.id}"></span><button class="btn rodando" data-tmr="${t.id}">parar</button></div>
     ${am?`<div class="cr-a"><span class="rot">em quê?</span>${am.map(x=>`<button class="chip ${rodando.a===x.k?'on':''}" data-amb="${x.k}" aria-pressed="${rodando.a===x.k}">${esc(x.n)}</button>`).join('')}</div>`:''}`;
-  if(b._h!==h){b._h=h;b.innerHTML=h}   /* só troca quando muda: um clique no meio de um redesenho não se perde */
+  if(b._h!==h&&document.activeElement!==$('#cr-ate')){b._h=h;b.innerHTML=h}   /* só troca quando muda e nunca com o horário sendo digitado */
+  const cs=b.querySelector('.cr-s');if(cs)cs.textContent=hm(segundos(t));const ca=$('#cr-ate');if(ca)ca.max=loc(new Date());
   document.body.style.setProperty('--crono-h',b.offsetHeight+'px')}
 function pararCronometro(fim){
   /* esquecido ligado e ninguém disse até quando: guarda no máximo 8 horas (o mesmo que a pergunta da barra sugere) */
   if(!fim&&esquecido()){fim=Math.min(Date.now(),rodando.desde+8*3600e3);setTimeout(()=>toast('O cronômetro estava ligado havia muito tempo: guardei no máximo 8 horas.'),50)}
   const t=D.tarefas.find(x=>x.id===rodando.id),z=Math.max(rodando.desde,Math.min(+fim||Date.now(),Date.now()));
-  if(t){const seg=(z-rodando.desde)/1000,sc=scDe(t),kk=rodando.k||DISP_SC;sc[kk]=(+sc[kk]||0)+seg;t.sc=sc;t.s=somaSc(sc);   /* a parte da aba que ligou (outra aba parando o mesmo cronômetro cai na mesma parte) */
+  if(t){const seg=(z-rodando.desde)/1000,sc=scDe(t),kk=(rodando.k||DISP_SC)+':'+Math.round(rodando.desde/1000).toString(36);sc[kk]=Math.max(+sc[kk]||0,seg);t.sc=sc;t.s=somaSc(sc);   /* a parte da aba que ligou (outra aba parando o mesmo cronômetro cai na mesma parte) */
     /* cada vez que liga e desliga vira uma sessão com o dia, a hora e quem estava usando: é o que dá as horas de cada uma na semana e no mês.
        Passou da meia-noite: uma sessão por dia. */
     if(seg>=30){const nov=[];let a=rodando.desde;
