@@ -256,6 +256,20 @@ button{cursor:pointer}
 .semana{display:grid;gap:22px}
 .sem-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sem-cab h2{margin:0;font-size:17px;font-weight:600}
+.hrs-sem{background:var(--creme-3);border-radius:12px;padding:14px 16px}
+.hrs-barras{display:flex;gap:10px;align-items:flex-end;height:130px;max-width:520px}
+.hb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
+.hb i{display:block;width:100%;max-width:46px;background:var(--turquesa,#57c4bf);border-radius:6px 6px 2px 2px;min-height:2px}
+.hb.hoje i{background:var(--vinho)}
+.hb .hv{font-size:11.5px;color:var(--vinho-sua)}
+.hb .hd{font-size:12px;color:var(--cinza)}
+.hb.hoje .hd{color:var(--vinho);font-weight:600}
+.hrs-lin{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap}
+.hrs-lin .hrs-barras{flex:1 1 360px}
+.hrs-tot{display:flex;gap:12px;flex-wrap:wrap;align-content:flex-end}
+.hrs-tot>div{background:var(--papel);border-radius:10px;padding:8px 14px;display:grid;gap:1px;min-width:140px}
+.hrs-tot>div.sel{box-shadow:inset 3px 0 0 var(--vinho)}
+.hrs-tot b{font-size:20px;font-weight:600;color:var(--vinho)}
 .sem-bloco{display:grid;gap:8px}
 .sem-bloco>h3{margin:0;font-size:14.5px;font-weight:600}
 .sem-bloco.atr>h3{color:var(--atraso)}
@@ -631,7 +645,7 @@ function repetir(t){
   t.repetiu=true;
   /* id da próxima tirado da tarefa de origem: se as duas concluírem, nasce uma só (a mesma linha no banco) */
   const raiz=t.repDe||t.id,nr=(+t.repN||0)+1,nid=raiz+'r'+nr;if(D.tarefas.some(x=>x.id===nid))return;
-  const n={...t,id:nid,repDe:raiz,repN:nr,st:'prox',concl:'',s:0,repetiu:false};delete n.sc;
+  const n={...t,id:nid,repDe:raiz,repN:nr,st:'prox',concl:'',s:0,repetiu:false};delete n.sc;delete n.ses;
   /* todo mês: parte sempre do dia original (repDia); se o dia útil cair no mês seguinte, fica no último dia útil do mês */
   const dias={},bases={};   /* toda semana / a cada 2 semanas: parte da data original (repBase), só a ocorrência é empurrada para o dia útil */
   ['ini','fim','prazo'].forEach(c=>{
@@ -727,7 +741,7 @@ const NSIT=Object.fromEntries(SIT);
    - nuvem (site publicado): cada tarefa, projeto e a lista de feriados vira uma linha no banco, e as duas veem a mesma coisa. */
 const SB_URL='https://xisxntlawrtmpkltfghx.supabase.co';
 const SB_CHAVE='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhpc3hudGxhd3J0bXBrbHRmZ2h4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTk4MzYsImV4cCI6MjExMjAzNTgzNn0.9ccPpdR2pOj4iZPaXRuONH5CozOH0cU3riQAltEB0AQ';   /* chave pública: sozinha não abre nada, o banco só responde a quem entrou com e-mail e senha */
-const VERSAO='2026-12-06b';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
+const VERSAO='2026-12-06c';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
 const NUVEM=!!(window.supabase&&(location.hostname.endsWith('github.io')||/[?&]nuvem/.test(location.search)));
 /* pedido ao banco que não responde em 20 s desiste (a trava de enviar/receber solta e tenta de novo) */
 function fetchLimite(u,o={}){const c=new AbortController();if(o.signal){if(o.signal.aborted)c.abort();else o.signal.addEventListener('abort',()=>c.abort())}
@@ -800,6 +814,9 @@ function mesclar(k,b,m,t){
   if(k==='f:cfg')r.fechados=mesclar('',base.fechados,m.fechados||{},t.fechados||{});
   if(k.startsWith('t:')){const a=scDe(m),c=scDe(t);
     if(J(a)!==J(c)){const sc={...a};for(const x in c)sc[x]=Math.max(+sc[x]||0,+c[x]||0);r.sc=sc;r.s=somaSc(sc)}
+    /* sessões do cronômetro: só se acrescentam, nunca mudam; junta as dos dois lados pelo id (dois computadores na mesma tarefa não perdem nada) */
+    if(Array.isArray(m.ses)||Array.isArray(t.ses)){const S=new Map();[...(Array.isArray(t.ses)?t.ses:[]),...(Array.isArray(m.ses)?m.ses:[])].forEach(x=>{if(x&&x.id)S.set(x.id,x)});
+      r.ses=[...S.values()].sort((x,y)=>(x.d+x.h).localeCompare(y.d+y.h)||String(x.id).localeCompare(String(y.id)))}
     /* o estado veio de um lado: a data de conclusão e a marca de já repetida vêm do mesmo lado */
     if(J(m.st)!==J(t.st)){const lado=J(m.st)!==J(base.st)?m:t;['concl','repetiu'].forEach(c=>{if(lado[c]===undefined)delete r[c];else r[c]=lado[c]})}}
   return r}
@@ -996,6 +1013,22 @@ function render(){
 /* ---------- minha semana: as tarefas de uma pessoa em todos os projetos ----------
    As atrasadas ficam em cima, em vermelho, até alguém marcar como pronta. Depois, cada dia da semana pelo prazo final. */
 const segundaDe=s=>soma(s,-((dt(s).getDay()+6)%7));
+/* horas registradas no cronômetro entre duas datas, por pessoa e por dia (sessões com dia e pessoa existem desde 06/12/2026; o cronômetro rodando aqui entra também) */
+function horasPeriodo(de,ate){const r={};const add=(q,d,s)=>{if(!q||d<de||d>ate)return;const x=r[q]||(r[q]={tot:0,dia:{}});x.tot+=s;x.dia[d]=(x.dia[d]||0)+s};
+  D.tarefas.forEach(t=>{if(Array.isArray(t.ses))t.ses.forEach(x=>x&&add(x.q,x.d,+x.s||0))});
+  if(rodando&&D.tarefas.some(t=>t.id===rodando.id))add(rodando.q||D.eu,iso(new Date(rodando.desde)),(Date.now()-rodando.desde)/1000);
+  return r}
+function faixaHoras(q,ini){
+  if(ini>HOJE)ini=segundaDe(HOJE);   /* semana que ainda não começou (no fim de semana a lista já mostra a próxima): as horas são da semana que está terminando */
+  const fimS=soma(ini,6),m=(fimS<HOJE?fimS:HOJE).slice(0,7),sem=horasPeriodo(ini,fimS),mes=horasPeriodo(m+'-01',m+'-31');
+  const est=membro&&membro.papel==='estagiaria',quem=Object.keys(P).filter(k=>k!=='C'&&(est?k===q:true)&&(k===q||(sem[k]&&sem[k].tot)||(mes[k]&&mes[k].tot)));
+  const meu=sem[q]||{tot:0,dia:{}},dias=[0,1,2,3,4,5,6].map(i=>soma(ini,i)).filter((s,i)=>i<5||meu.dia[s]);
+  const max=Math.max(8*3600,...dias.map(s=>meu.dia[s]||0));
+  return `<section class="sem-bloco hrs-sem"><h3>horas registradas no cronômetro · ${curta(ini)} a ${curta(fimS)}</h3>
+    <div class="hrs-lin"><div class="hrs-barras" role="img" aria-label="Horas ${q==='C'?'':'de '+P[q]} por dia nesta semana">${dias.map(s=>{const v=meu.dia[s]||0;
+      return `<div class="hb ${s===HOJE?'hoje':''}"><span class="hv">${v?hm(v):''}</span><i style="height:${Math.round(v/max*100)}%"></i><span class="hd">${['dom','seg','ter','qua','qui','sex','sáb'][dt(s).getDay()]}</span></div>`}).join('')}</div>
+    <div class="hrs-tot">${quem.map(k=>`<div class="${k===q?'sel':''}"><span class="rot">${esc(P[k])}</span><b>${hm((sem[k]||{}).tot)}</b><span class="sub">nesta semana</span><span class="sub">${hm((mes[k]||{}).tot)} em ${mesDe(m+'-01')}</span></div>`).join('')}</div></div>
+    <p class="nota">Conta o tempo do cronômetro de cada tarefa, de quem ligou. Começou a contar em 06/12/2026; as horas de antes continuam nas tarefas, mas sem dia.</p></section>`}
 function semana(){
   const q=D.fPes!=='todas'?D.fPes:D.eu;
   const dow=dt(HOJE).getDay(),base=dow===6?soma(HOJE,2):dow===0?soma(HOJE,1):HOJE;   /* no fim de semana já mostra a semana que vem */
@@ -1023,6 +1056,7 @@ function semana(){
     ${fds.length?`<section class="sem-bloco atr"><h3>para hoje e este fim de semana · ${fds.length}</h3><div class="sem-l">${fds.map(stk).join('')}</div></section>`:''}
     <section class="sem-bloco"><h3>prazos da semana</h3><div class="sem-dias">${dias.join('')}</div></section>
     ${agora.length?`<section class="sem-bloco"><h3>fazendo agora, com prazo mais para a frente</h3><div class="sem-l">${agora.map(stk).join('')}</div></section>`:''}
+    ${q!=='C'?faixaHoras(q,ini):''}
     <p class="nota">Para ver a semana de outra pessoa, escolham em "quem", lá em cima.</p></div>`;
 }
 function stk(t){
@@ -2139,7 +2173,7 @@ function alternarCronometro(id){
   if(rodando&&rodando.id===id){pararCronometro()}
   else{
     if(rodando)pararCronometro();
-    rodando={id,desde:Date.now()};D.rodando=rodando;
+    rodando={id,desde:Date.now(),q:D.eu};D.rodando=rodando;   /* q: quem ligou (se trocar o "quem" no meio, a sessão continua de quem ligou) */
     const t=D.tarefas.find(x=>x.id===id);
     if(t&&t.st==='prox')t.st='faz';
   }
@@ -2147,7 +2181,10 @@ function alternarCronometro(id){
 }
 function pararCronometro(){
   const t=D.tarefas.find(x=>x.id===rodando.id);
-  if(t){const sc=scDe(t);sc[DISP]=(+sc[DISP]||0)+(Date.now()-rodando.desde)/1000;t.sc=sc;t.s=somaSc(sc)}   /* a parte deste computador */
+  if(t){const seg=(Date.now()-rodando.desde)/1000,sc=scDe(t);sc[DISP]=(+sc[DISP]||0)+seg;t.sc=sc;t.s=somaSc(sc);   /* a parte deste computador */
+    /* cada vez que liga e desliga vira uma sessão com o dia, a hora e quem estava usando: é o que dá as horas de cada uma na semana e no mês */
+    if(seg>=30){const ini=new Date(rodando.desde);
+      t.ses=[...(Array.isArray(t.ses)?t.ses:[]),{id:uid('s'),d:iso(ini),h:String(ini.getHours()).padStart(2,'0')+':'+String(ini.getMinutes()).padStart(2,'0'),q:rodando.q||D.eu,s:Math.round(seg)}]}}
   rodando=null;D.rodando=null;
 }
 setInterval(()=>{if(!rodando)return;const t=D.tarefas.find(x=>x.id===rodando.id);if(!t)return;
