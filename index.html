@@ -256,6 +256,22 @@ button{cursor:pointer}
 .semana{display:grid;gap:22px}
 .sem-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sem-cab h2{margin:0;font-size:17px;font-weight:600}
+.crono{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--papel);border-radius:14px;box-shadow:0 6px 24px rgba(75,14,12,.22);padding:10px 12px;display:grid;gap:8px;max-width:min(560px,calc(100vw - 32px));border-top:3px solid var(--terracota)}
+.cr-l{display:flex;align-items:center;gap:10px}
+.cr-pt{width:9px;height:9px;border-radius:50%;background:var(--terracota);animation:pisca 1.4s infinite;flex:none}
+@keyframes pisca{50%{opacity:.25}}
+.cr-t{display:grid;min-width:0;flex:1}.cr-t b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cr-t span{font-size:11.5px;color:var(--cinza);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr-s{font-variant-numeric:tabular-nums;font-weight:600;color:var(--vinho)}
+.cr-a{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cr-a .chip{font-size:12px;padding:3px 10px}.cr-a .chip.on{background:var(--vinho);color:var(--creme);border-color:var(--vinho)}
+@media (max-width:640px){.crono{left:8px;right:8px;max-width:none}}
+body.com-crono{padding-bottom:190px}
+.ap{background:var(--creme-3);border-radius:12px;padding:12px 14px}
+.ap-l{list-style:none;margin:6px 0;padding:0;display:grid;gap:8px}
+.ap-l li{display:grid;grid-template-columns:1.4fr .8fr .9fr auto;gap:2px 10px;align-items:center;background:var(--papel);border-radius:10px;padding:8px 10px;font-size:13px}
+.ap-l li .sub{grid-column:1/4;font-size:11.5px}.ap-l li button{grid-row:1/3;grid-column:4}.ap-l li>.sub+.sub{grid-column:4;grid-row:1/3}
+.ap-n{font-weight:600}.ap-m{font-weight:600}.ap-m.mais{color:var(--atraso)}.ap-m.menos{color:var(--turquesa-esc)}
+.ap-pouco{color:var(--terracota)}
+.btn.mini{padding:4px 10px;font-size:12px}
 .hp-ab{font:inherit;color:inherit;text-align:left}
 .hp-tot{display:grid;gap:2px;background:var(--creme-3);border-radius:12px;padding:12px 14px;margin:6px 0 12px}
 .hp-tot b{font-size:28px;font-weight:600;color:var(--vinho)}.hp-tot.neg b{color:var(--atraso)}
@@ -490,6 +506,7 @@ button{cursor:pointer}
 
 <div class="veu" id="veu" hidden></div>
 <aside class="gaveta" id="gaveta" hidden aria-live="polite"></aside>
+<div class="crono" id="crono" hidden aria-live="polite"></div>
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
@@ -730,7 +747,7 @@ function calcOrc(o,pac){
 /* proposta enviada ou fechada guarda o preço e as horas do dia (o.cong): mexer nas tabelas depois não muda; voltar para rascunho descongela.
    Mudar um valor da própria proposta não troca o preço guardado: aparece "pelas tabelas de hoje seria" e o botão "usar o preço de hoje".
    O preço especial vale por cima do guardado. Proposta antiga sem congelado: congela quando os dados carregam. */
-function congelar(o){if(o.sit==='rascunho'){delete o.cong;return}const a=calcOrc(o,1),b=calcOrc(o,2);o.cong={p1:a.sug,p2:b.sug,h1:a.hT,h2:b.hT,q1:[a.hA,a.hR,a.hE,a.hO],q2:[b.hA,b.hR,b.hE,b.hO]}}
+function congelar(o){if(o.sit==='rascunho'){delete o.cong;return}const a=calcOrc(o,1),b=calcOrc(o,2);o.cong={p1:a.sug,p2:b.sug,h1:a.hT,h2:b.hT,q1:[a.hA,a.hR,a.hE,a.hO],q2:[b.hA,b.hR,b.hE,b.hO],am:o.amb.map(x=>({t:x.tipo,m2:+x.m2||0,det:x.det,n:nomeAmb(x)})),ha:o.amb.map(hAmb),nr:a.nReun}}
 const congSeFalta=o=>{if(o.sit!=='rascunho'&&!o.cong)congelar(o)};
 function precoOrc(o,pac){const r=calcOrc(o,pac),c=o.sit!=='rascunho'&&o.cong;return c&&c['p'+pac]!=null?{...r,final:o.esp&&+o['esp'+pac]?r.final:+c['p'+pac]||0,hT:+c['h'+pac]||0}:r}
 /* na carga: proposta enviada/fechada antiga sem preço guardado guarda o de agora (uma vez);
@@ -755,7 +772,7 @@ const NSIT=Object.fromEntries(SIT);
    - nuvem (site publicado): cada tarefa, projeto e a lista de feriados vira uma linha no banco, e as duas veem a mesma coisa. */
 const SB_URL='https://xisxntlawrtmpkltfghx.supabase.co';
 const SB_CHAVE='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhpc3hudGxhd3J0bXBrbHRmZ2h4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTk4MzYsImV4cCI6MjExMjAzNTgzNn0.9ccPpdR2pOj4iZPaXRuONH5CozOH0cU3riQAltEB0AQ';   /* chave pública: sozinha não abre nada, o banco só responde a quem entrou com e-mail e senha */
-const VERSAO='2026-12-06d';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
+const VERSAO='2026-12-06e';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
 const NUVEM=!!(window.supabase&&(location.hostname.endsWith('github.io')||/[?&]nuvem/.test(location.search)));
 /* pedido ao banco que não responde em 20 s desiste (a trava de enviar/receber solta e tenta de novo) */
 function fetchLimite(u,o={}){const c=new AbortController();if(o.signal){if(o.signal.aborted)c.abort();else o.signal.addEventListener('abort',()=>c.abort())}
@@ -998,7 +1015,7 @@ const segundos=t=>segGuardados(t)+(rodando&&rodando.id===t.id?(Date.now()-rodand
 
 /* =============== tela =============== */
 function render(){
-  soltarOrcNova();
+  soltarOrcNova();barraCrono();
   document.querySelectorAll('.nav [data-aba]').forEach(b=>b.classList.toggle('on',b.dataset.aba===D.aba));
   if(D.aba==='projetos'){telaProjetos();gaveta();return}
   if(D.aba==='orcamento'){telaOrc();gaveta();return}
@@ -1561,6 +1578,57 @@ function orcRes(o){
 }
 
 /* ---------- tabelas do orçamento (gaveta) ---------- */
+/* =============== o orçamento aprende: horas medidas nos projetos concluídos x horas das tabelas ===============
+   Só projetos 100% concluídos que vieram de proposta. Horas de cada tarefa: sessões do cronômetro com o ambiente marcado;
+   o que não tem ambiente (antes de 06/12/2026, sessões curtas, "geral do projeto") é "geral". Estudo de viabilidade e orçamento executivo = pelas etapas.
+   O "geral" é dividido entre os ambientes na proporção das horas marcadas em cada um (reflete onde o trabalho foi). Projeto com menos da metade
+   das horas de ambiente marcadas não entra na conta por ambiente (a divisão seria chute), mas entra no estudo de viabilidade e no orçamento executivo. */
+const meio=x=>Math.round(x*2)/2;
+function medidoProj(p){const o=p.orc&&D.orcs.find(x=>x.id===p.orc);if(!o)return null;
+  const c=o.cong||{},am=Array.isArray(c.am)?c.am:o.amb.map(x=>({t:x.tipo,m2:+x.m2||0,det:x.det,n:nomeAmb(x)}));
+  const r={a:am.map(()=>0),r:0,g:0,evf:0,oe:0};
+  D.tarefas.filter(t=>t.proj===p.id).forEach(t=>{const e=t.etapa==='e9'?'evf':t.etapa==='e17'?'oe':null;let soma=0;
+    (Array.isArray(t.ses)?t.ses:[]).forEach(x=>{const h=(+x.s||0)/3600;soma+=+x.s||0;if(e){r[e]+=h;return}
+      const i=/^a\d+$/.test(x.a||'')?+x.a.slice(1):-1;if(i>=0&&i<am.length)r.a[i]+=h;else if(x.a==='r')r.r+=h;else r.g+=h});
+    const resto=Math.max(0,segGuardados(t)-soma)/3600;if(e)r[e]+=resto;else r.g+=resto});
+  const marc=r.a.reduce((x,y)=>x+y,0);
+  return{p,o,am,pac:p.pac||2,nr:+c.nr||o.reun.filter(x=>x.on).length,...r,marc,porAmb:marc>0&&marc>=(marc+r.g)/2,real:r.a.map(h=>marc?h+r.g*h/marc:0)}}
+function aprendizado(){
+  const c=OC(),fechados=D.projetos.filter(p=>p.orc&&pctP(p.id)>=100).map(medidoProj).filter(Boolean);
+  const tipos={};fechados.filter(m=>m.porAmb).forEach(m=>m.am.forEach((a,i)=>{const t=c.tipos.find(x=>x.id===a.t);if(!t)return;
+    const un=Math.min(1.8,Math.max(.6,Math.sqrt((+a.m2||0)/(+t.ref||1))))*(1+(+detAmb(a.det).p||0)/100);   /* o que 1 hora-base vira neste ambiente */
+    const x=tipos[t.id]||(tipos[t.id]={t,real:0,un:0,n:0,ps:new Set()});x.real+=m.real[i];x.un+=un;x.n++;x.ps.add(m.p.id)}));
+  const comR=fechados.filter(m=>m.r>0&&m.nr>0),reun=comR.length?comR.reduce((a,m)=>a+m.r,0)/comR.reduce((a,m)=>a+m.nr,0):null;
+  const evfL=fechados.filter(m=>!(m.p.sem||[]).includes('e9')&&m.evf>0),oeL=fechados.filter(m=>m.pac===2&&!(m.p.sem||[]).includes('e17')&&m.oe>0);
+  /* horas por semana: semanas inteiras já terminadas em que a pessoa registrou alguma hora */
+  const sem={};D.tarefas.forEach(t=>(Array.isArray(t.ses)?t.ses:[]).forEach(x=>{if(x.q!=='J'&&x.q!=='T')return;const w=segundaDe(x.d);if(soma(w,6)>=HOJE)return;
+    const k=x.q+w;sem[k]=(sem[k]||0)+(+x.s||0)/3600}));
+  const pess=['J','T'].map(q=>{const v=Object.entries(sem).filter(([k])=>k[0]===q).map(e=>e[1]);return{q,n:v.length,m:v.length?v.reduce((a,b)=>a+b,0)/v.length:0}});
+  return{fechados,tipos:Object.values(tipos),reun,nReunP:comR.length,evf:evfL.length?evfL.reduce((a,m)=>a+m.evf,0)/evfL.length:null,nEvf:evfL.length,
+    oe:oeL.length?oeL.reduce((a,m)=>a+m.oe,0)/oeL.length:null,nOe:oeL.length,pess}}
+function blocoApr(){
+  const c=OC(),A=aprendizado(),h1=x=>num(Math.round(x*10)/10)+'h',pouco=n=>n<2?' <span class="ap-pouco">pouco dado ainda</span>':'';
+  const lin=(nome,atual,sug,base,chave)=>{const d=Math.abs(sug-atual)<0.5;return `<li><span class="ap-n">${esc(nome)}</span><span>tabela ${h1(atual)}</span><span class="ap-m ${sug>atual+0.25?'mais':sug<atual-0.25?'menos':''}">medido ${h1(sug)}</span><span class="sub">${base}</span>
+    ${d?'<span class="sub">já está igual</span>':`<button class="btn sec mini" data-apr="${esc(chave)}">usar ${h1(meio(sug))}</button>`}</li>`};
+  const tm=c.reunioes.length?c.reunioes.reduce((a,r)=>a+(+r.h||0),0)/c.reunioes.length:0;
+  const pv=A.pess.filter(x=>x.n>=4),hs=pv.length?pv.reduce((a,x)=>a+x.m,0)/pv.length:null;
+  const linhas=[
+    ...A.tipos.map(x=>lin(x.t.n+' (horas-base)',+x.t.h||0,x.real/x.un,`${x.n} ambiente${x.n>1?'s':''} em ${x.ps.size} projeto${x.ps.size>1?'s':''}${pouco(x.ps.size)}`,'tipo:'+x.t.id+':'+meio(x.real/x.un))),
+    A.reun!=null&&tm?lin('cada reunião (média)',tm,A.reun,`${A.nReunP} projeto${A.nReunP>1?'s':''}${pouco(A.nReunP)} · ajusta todas na mesma proporção`,'reun:'+(A.reun/tm)):'',
+    A.evf!=null?lin('estudo de viabilidade',+c.v.evf||0,A.evf,`${A.nEvf} projeto${A.nEvf>1?'s':''}${pouco(A.nEvf)}`,'evf:'+meio(A.evf)):'',
+    A.oe!=null?lin('orçamento executivo',+c.v.oe||0,A.oe,`${A.nOe} projeto${A.nOe>1?'s':''}${pouco(A.nOe)}`,'oe:'+meio(A.oe)):'',
+    hs!=null?lin('horas por semana de cada sócia',+c.horasSemana||0,hs,pv.map(x=>`${P[x.q]} ${h1(x.m)} em ${x.n} semanas`).join(' · ')+' · muda o custo da hora','hs:'+Math.round(hs)):''].filter(Boolean);
+  const semAmb=A.fechados.filter(m=>!m.porAmb).length,semHs=A.pess.filter(x=>x.n<4);
+  return `<div class="bloco ap"><span class="rot">o que os projetos medidos mostram</span>
+    ${linhas.length?`<ul class="ap-l">${linhas.join('')}</ul>`:`<p class="nota">Ainda não há projeto concluído medido. Quando um projeto que veio de uma proposta chegar a 100%, as horas que o cronômetro registrou em cada ambiente aparecem aqui, comparadas com a tabela.</p>`}
+    ${semAmb?`<p class="nota">${semAmb} projeto${semAmb>1?'s':''} concluído${semAmb>1?'s':''} sem a maior parte das horas marcada por ambiente: entra${semAmb>1?'m':''} só no estudo de viabilidade e no orçamento executivo.</p>`:''}
+    ${semHs.length?`<p class="nota">Horas por semana: aparece depois de 4 semanas inteiras com cronômetro (${semHs.map(x=>`${P[x.q]}: ${x.n}`).join(', ')} até agora).</p>`:''}
+    <p class="nota">Medido = tempo do cronômetro. Ao ligar o cronômetro numa tarefa de projeto, escolham o ambiente na barra de baixo; o que fica em "geral do projeto" é dividido entre os ambientes na proporção do que foi marcado em cada um. Nada muda sozinho: só o botão "usar" troca o valor da tabela, e só nas propostas novas e nos rascunhos (as enviadas ficam com o preço do dia).</p></div>`}
+function aplicarApr(k){const c=OC(),[t,a,b]=k.split(':');
+  if(t==='tipo'){const x=c.tipos.find(y=>y.id===a);if(x)x.h=+b}
+  else if(t==='reun'){const f=+a;c.reunioes.forEach(r=>r.h=meio((+r.h||0)*f)||0.5)}
+  else if(t==='evf')c.v.evf=+a;else if(t==='oe')c.v.oe=+a;else if(t==='hs')c.horasSemana=+a;
+  guardar();render();toast('Tabela atualizada. Vale para as propostas novas e os rascunhos.')}
 function painelTabelas(g){
   const c=OC(),v=c.v;
   const lin=(k,campos)=>c[k].map((x,i)=>`<li>${campos.map(([f,tipo,lb])=>`<input ${tipo==='n'?'type="number" step="any" min="0"':''} data-cf="${k}:${i}:${f}" value="${esc(x[f])}" aria-label="${lb}" title="${lb}">`).join('')}
@@ -1568,6 +1636,7 @@ function painelTabelas(g){
   const vv=(k,lb)=>`<div class="campo"><label for="cv-${k}">${lb}</label><input id="cv-${k}" type="number" step="any" min="0" data-cv="${k}" value="${v[k]}"></div>`;
   g.innerHTML=`<button class="fechar" data-fecha aria-label="Fechar">×</button><span class="rot">orçamento</span><h2>tabelas e custo da hora</h2>
     <p class="nota">Mudar aqui muda o preço sugerido das propostas na hora. Café, prazos, parcelas e os outros valores de cada proposta começam com os daqui e depois podem ser mudados nela.</p>
+    ${blocoApr()}
     <div class="bloco"><span class="rot" id="cf-ch">custo da hora: ${R2(custoHora())}</span>
       <p class="nota" id="cf-conta">${R(custoFixo())} por mês ÷ ${Math.round(horasMes())} horas (${num(c.pessoas)} pessoas × ${num(c.horasSemana)} h por semana).</p>
       <div class="campos"><div class="campo"><label for="cf-p">pessoas que fazem projeto</label><input id="cf-p" type="number" min="1" data-cg="pessoas" value="${c.pessoas}"></div>
@@ -2194,6 +2263,8 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.msgCli){aberta='msg:'+d.msgCli;msgEdit=null;gaveta()}
   else if(d.hrs){aberta='hrs:'+d.hrs;gaveta()}
+  else if(d.amb){trocarAmb(d.amb)}
+  else if(d.apr){aplicarApr(d.apr)}
   else if('msgCopia' in d){const t=$('#msg-txt').value;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Mensagem copiada.'),()=>{$('#msg-txt').select();toast('Selecionei o texto: é só copiar.')})}
   else if(d.msgZap!==undefined){const tel=(d.msgZap||'').replace(/\D/g,''),fone=tel?(tel.length<=11?'55'+tel:tel):'';window.open(`https://wa.me/${fone}?text=${encodeURIComponent($('#msg-txt').value)}`,'_blank')}
 });
@@ -2226,18 +2297,29 @@ function alternarCronometro(id){
   if(rodando&&rodando.id===id){pararCronometro()}
   else{
     if(rodando)pararCronometro();
-    rodando={id,desde:Date.now(),q:D.eu};D.rodando=rodando;   /* q: quem ligou (se trocar o "quem" no meio, a sessão continua de quem ligou) */
+    rodando={id,desde:Date.now(),q:D.eu};D.rodando=rodando;
+    {const t0=D.tarefas.find(x=>x.id===id),am=ambsDe(t0);if(am)rodando.a=am.some(x=>x.k===t0.amb)?t0.amb:'g'}   /* começa no último ambiente desta tarefa; muda com um toque na barra de baixo */   /* q: quem ligou (se trocar o "quem" no meio, a sessão continua de quem ligou) */
     const t=D.tarefas.find(x=>x.id===id);
     if(t&&t.st==='prox')t.st='faz';
   }
   guardar();render();
 }
+/* ambientes que o cronômetro oferece numa tarefa: os da proposta do projeto + reunião + geral. Estudo de viabilidade e orçamento executivo não perguntam (a etapa já diz). */
+function ambsDe(t){const p=t&&D.projetos.find(x=>x.id===t.proj),o=p&&p.orc&&D.orcs.find(x=>x.id===p.orc);if(!o||t.etapa==='e9'||t.etapa==='e17')return null;
+  const am=o.cong&&Array.isArray(o.cong.am)?o.cong.am.map(x=>x.n):o.amb.map(nomeAmb);
+  return am.map((n,i)=>({k:'a'+i,n})).concat([{k:'r',n:'reunião com o cliente'},{k:'g',n:'geral do projeto'}])}
+function trocarAmb(k){if(!rodando)return;const t=D.tarefas.find(x=>x.id===rodando.id);if(!t)return;
+  const id=rodando.id,q=rodando.q;pararCronometro();rodando={id,desde:Date.now(),q,a:k};D.rodando=rodando;t.amb=k;guardar();render()}   /* fecha o pedaço que passou e continua contando no ambiente novo */
+function barraCrono(){const b=$('#crono');if(!b)return;const t=rodando&&D.tarefas.find(x=>x.id===rodando.id);document.body.classList.toggle('com-crono',!!t);if(!t){b.hidden=true;b.innerHTML='';return}
+  const am=ambsDe(t);b.hidden=false;
+  b.innerHTML=`<div class="cr-l"><span class="cr-pt"></span><div class="cr-t"><b>${esc(t.t)}</b><span>${esc(onde(t))}</span></div><span class="cr-s" data-seg="${t.id}">${hm(segundos(t))}</span><button class="btn rodando" data-tmr="${t.id}">parar</button></div>
+    ${am?`<div class="cr-a"><span class="rot">em quê?</span>${am.map(x=>`<button class="chip ${rodando.a===x.k?'on':''}" data-amb="${x.k}" aria-pressed="${rodando.a===x.k}">${esc(x.n)}</button>`).join('')}</div>`:''}`}
 function pararCronometro(){
   const t=D.tarefas.find(x=>x.id===rodando.id);
   if(t){const seg=(Date.now()-rodando.desde)/1000,sc=scDe(t);sc[DISP]=(+sc[DISP]||0)+seg;t.sc=sc;t.s=somaSc(sc);   /* a parte deste computador */
     /* cada vez que liga e desliga vira uma sessão com o dia, a hora e quem estava usando: é o que dá as horas de cada uma na semana e no mês */
     if(seg>=30){const ini=new Date(rodando.desde);
-      t.ses=[...(Array.isArray(t.ses)?t.ses:[]),{id:uid('s'),d:iso(ini),h:String(ini.getHours()).padStart(2,'0')+':'+String(ini.getMinutes()).padStart(2,'0'),q:rodando.q||D.eu,s:Math.round(seg)}]}}
+      t.ses=[...(Array.isArray(t.ses)?t.ses:[]),{id:uid('s'),d:iso(ini),h:String(ini.getHours()).padStart(2,'0')+':'+String(ini.getMinutes()).padStart(2,'0'),q:rodando.q||D.eu,s:Math.round(seg),...(rodando.a?{a:rodando.a}:{})}]}}
   rodando=null;D.rodando=null;
 }
 setInterval(()=>{if(!rodando)return;const t=D.tarefas.find(x=>x.id===rodando.id);if(!t)return;
