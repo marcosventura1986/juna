@@ -141,7 +141,7 @@ button{cursor:pointer}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .cal .dsem{font-size:12px;color:var(--vinho-sua);padding:0 6px 4px}
 .dia{background:var(--papel);border-radius:6px;min-height:104px;padding:6px;display:grid;gap:4px;align-content:start;min-width:0}
-.dia.fora{background:transparent;opacity:.45}
+.dia.fora{background:transparent}   /* dia de outro mês: só sem o fundo claro (com o apagado de antes o número e o feriado ficavam ilegíveis) */
 .dia.fds{background:var(--creme-3)}
 .dia .n{font-size:12px;color:var(--vinho-sua)}
 .dia.hoje .n{background:var(--vinho);color:var(--creme);border-radius:999px;justify-self:start;padding:0 7px}
@@ -149,7 +149,7 @@ button{cursor:pointer}
 .ent b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ent span{color:var(--vinho-sua);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
 .ent.J{box-shadow:inset 3px 0 0 var(--turquesa-esc)} .ent.T{box-shadow:inset 3px 0 0 var(--terracota)} .ent.JT{box-shadow:inset 3px 0 0 var(--turquesa-esc),inset 6px 0 0 var(--terracota)} .ent.E{box-shadow:inset 3px 0 0 var(--cinza)} .ent.C{box-shadow:inset 3px 0 0 var(--vinho)}
-.ent.ok{opacity:.5;text-decoration:line-through}
+.ent.ok{text-decoration:line-through;color:var(--cinza)} .ent.ok *{color:var(--cinza)}
 .ent.atr{background:#f6dcd8}
 .dia.folga{background:repeating-linear-gradient(135deg,var(--creme-3) 0 6px,var(--creme) 6px 12px)}
 .dia .fg{font-size:11px;color:var(--vinho-sua);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -519,7 +519,7 @@ body.com-crono .toast{bottom:calc(var(--crono-h,180px) + 28px)}
 <main class="wrap"><div class="in tela" id="tela"></div></main>
 
 <div class="veu" id="veu" hidden></div>
-<aside class="gaveta" id="gaveta" hidden aria-live="polite"></aside>
+<aside class="gaveta" id="gaveta" hidden role="dialog" aria-modal="true" aria-label="painel"></aside>
 <div class="crono" id="crono" hidden></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -531,7 +531,7 @@ const COL=[['prox','próximas'],['faz','fazendo agora'],['cli','esperando o clie
 const NCOL=Object.fromEntries(COL);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const av1=p=>`<span class="av ${p}" title="${P[p]}">${P[p][0]}</span>`;
+const av1=p=>Object.hasOwn(P,p)?`<span class="av ${p}" title="${P[p]}">${P[p][0]}</span>`:'';   /* pessoa que o app não conhece (vinda do banco): não mostra nada, nem vai crua para a tela */
 const av=p=>p==='JT'?`<span class="avs2" title="${PQ.JT}">${av1('J')}${av1('T')}</span>`:av1(p);
 const PQ={J:P.J,T:P.T,JT:'Julia e Thainá',E:P.E,C:P.C};   /* quem faz a tarefa: JT = as duas sócias juntas */
 const de=(t,k)=>t.q===k||(t.q==='JT'&&(k==='J'||k==='T'));   /* a tarefa é desta pessoa? */
@@ -731,12 +731,12 @@ function orcsExemplo(){
   const c=cfgPadrao(),mk=(x)=>Object.assign(novoOrc(c),x);
   const A=(l)=>l.map(([tipo,m2,det,nome])=>({tipo,m2,det,nome:nome||''}));
   return[
-    mk({cliente:'Gabriela e Uriel',tel:'',cond:'Condomínio Parque das Flores',local:'Mogi Moderno, Mogi das Cruzes | SP',origem:'Indicação',km:18,foto:500,
+    mk({cliente:'Fulano e Beltrana',tel:'',cond:'Condomínio Parque das Flores',local:'Mogi Moderno, Mogi das Cruzes | SP',origem:'Indicação',km:18,foto:500,
       amb:A([['cozinha',9,'extra'],['sala',28,'dificil'],['suite',14,'dificil'],['quarto',11,'medio'],['banheiro',4,'dificil','Banheiro da suíte'],['banheiro',3.5,'medio','Banheiro social'],['lavanderia',4,'medio']]),
       reun:c.reunioes.map((r,i)=>({n:r.n,h:r.h,on:i<5})),sit:'enviada',enviada:soma(HOJE,-3),data:soma(HOJE,-3)}),
-    mk({cliente:'Consultório Dra. Paula',tipoImovel:'Sala comercial',origem:'Lead Meta',km:6,amb:A([['atend',18,'medio'],['recep',10,'medio'],['lavabo',3,'facil']]),
+    mk({cliente:'Consultório Dra. Ciclana',tipoImovel:'Sala comercial',origem:'Lead Meta',km:6,amb:A([['atend',18,'medio'],['recep',10,'medio'],['lavabo',3,'facil']]),
       sit:'fechou',enviada:soma(HOJE,-40),fechada:soma(HOJE,-30),data:soma(HOJE,-40),pac:1}),
-    mk({cliente:'Casa Renata',tipoImovel:'Casa residencial',origem:'Facebook',km:25,amb:A([['cozinha',14,'dificil'],['sala',35,'medio']]),
+    mk({cliente:'Casa Sicrano',tipoImovel:'Casa residencial',origem:'Facebook',km:25,amb:A([['cozinha',14,'dificil'],['sala',35,'medio']]),
       sit:'nao',enviada:soma(HOJE,-20),fechada:soma(HOJE,-12),data:soma(HOJE,-20)}),
   ];
 }
@@ -801,7 +801,7 @@ const NSIT=Object.fromEntries(SIT);
    - nuvem (site publicado): cada tarefa, projeto e a lista de feriados vira uma linha no banco, e as duas veem a mesma coisa. */
 const SB_URL='https://xisxntlawrtmpkltfghx.supabase.co';
 const SB_CHAVE='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhpc3hudGxhd3J0bXBrbHRmZ2h4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTk4MzYsImV4cCI6MjExMjAzNTgzNn0.9ccPpdR2pOj4iZPaXRuONH5CozOH0cU3riQAltEB0AQ';   /* chave pública: sozinha não abre nada, o banco só responde a quem entrou com e-mail e senha */
-const VERSAO='2026-12-08g';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
+const VERSAO='2026-12-08h';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
 const NUVEM=!!(window.supabase&&(location.hostname.endsWith('github.io')||/[?&]nuvem/.test(location.search)));
 /* pedido ao banco que não responde em 20 s desiste (a trava de enviar/receber solta e tenta de novo) */
 function fetchLimite(u,o={}){const c=new AbortController();if(o.signal){if(o.signal.aborted)c.abort();else o.signal.addEventListener('abort',()=>c.abort())}
@@ -854,6 +854,11 @@ function scDe(t){const s=+t.s||0;if(!obj3(t.sc))return s?{antigo:s}:{};
   else if(f<-0.5)return s?{antigo:s}:{};   /* total menor que a soma: só uma versão antiga faz isso (ao copiar a tarefa que se repete); vale o total */
   return sc}
 const segGuardados=t=>somaSc(scDe(t));
+/* a outra pessoa marcou horas no cronômetro desta tarefa: total maior, alguma parte (sc) maior ou sessão nova.
+   Olha as três porque uma versão antiga do app pode mexer só numa delas. */
+function ganhouHoras(n,b){if(!obj3(n))return false;b=obj3(b)?b:{};if(segGuardados(n)>segGuardados(b)+0.5)return true;
+  const sn=obj3(n.sc)?n.sc:{},sb=obj3(b.sc)?b.sc:{};if(Object.keys(sn).some(k=>(+sn[k]||0)>(+sb[k]||0)+0.5))return true;
+  const ib=new Set((Array.isArray(b.ses)?b.ses:[]).map(x=>x&&x.id));return(Array.isArray(n.ses)?n.ses:[]).some(x=>x&&x.id&&!ib.has(x.id))}
 const chaveItem=x=>typeof x==='string'||typeof x==='number'?J3(x):obj3(x)?(v=>v==null||v===''?undefined:J3(v))(['id','desde','de','d','n','nome'].map(c=>x[c]).find(v=>v!=null&&v!=='')):undefined;
 function juntaLista(b,m,t){   /* null = sem chave única: fica como um campo só */
   const ix=l=>{const M=new Map();for(const x of l){const c=chaveItem(x);if(c===undefined||M.has(c))return null;M.set(c,x)}return M};
@@ -890,6 +895,11 @@ async function enviar(){
   if(enviando){deNovo=true;return}
   enviando=true;
   try{
+    /* fluxo padrão e feriados: o banco só aceita das sócias (ajustes-seguranca.sql). Mudança feita pela estagiária volta ao que está no banco */
+    if(membro.papel==='estagiaria'){let volta=false;
+      for(const k of ['c:folgas','c:modelo']){const b=espelho[k],ag=JSON.stringify(itensDe()[k]);if(ag===b||(b==null&&ag===JSON.stringify(PADRAO_CFG[k]())))continue;
+        aplicar(k,b!=null?JSON.parse(b):PADRAO_CFG[k](),false);volta=true}
+      if(volta){limparFolgas();redesenhar();toast('Só as sócias mudam o fluxo padrão e os feriados. A mudança foi desfeita.')}}
     const at=itensDe(),linhas=[];
     for(const k in at){const s=JSON.stringify(at[k]);if(espelho[k]!==s)linhas.push({l:{id:k,tipo:tipoDe(k),dados:JSON.parse(s),apagado:false},s})}
     for(const k in espelho)if(!(k in at)&&espelho[k]!==null&&/^[tpocf]:/.test(k)&&(!k.startsWith('c:')||k==='c:folgas'||k==='c:modelo'))linhas.push({l:{id:k,tipo:tipoDe(k),dados:{apagado:true},apagado:true},s:null});   /* apagar leva conteúdo: o banco recusa apagar sem conteúdo (é o que as versões antigas mandavam) */
@@ -899,12 +909,21 @@ async function enviar(){
       const{data,error}=await sb.from('itens').select('id,dados,apagado').in('id',ids.map(x=>x.l.id));
       if(error)throw error;
       for(const r of data){if(!linhaOk(r))continue;if(!r.apagado&&r.dados)idsCfg(r.id,r.dados);const x=ids.find(y=>y.l.id===r.id),s=r.apagado?null:JSON.stringify(r.dados);
-        if(!x||s===null||s===espelho[r.id]||s===x.s)continue;
+        if(!x||s===null||s===espelho[r.id]||s===x.s||!formaOk(r.id,r.dados))continue;   /* forma estranha no banco: não junta, vale a daqui */
         const meu=x.l.dados,m=mesclar(r.id,espelho[r.id]==null?undefined:JSON.parse(espelho[r.id]),meu,r.dados);
         x.l.dados=m;x.s=JSON.stringify(m);
         espelho[r.id]=s;   /* a base passa a ser a versão do banco usada na junção: se o envio falhar, a próxima junção não conta de novo */
         const agora=itensDe()[r.id];   /* o que foi mudado aqui enquanto a leitura voltava também fica */
         aplicar(r.id,agora?mesclar(r.id,meu,JSON.parse(JSON.stringify(agora)),JSON.parse(x.s)):JSON.parse(x.s),false);juntou=true}}
+    /* apagar tarefa: confere antes no banco. Se outra pessoa marcou horas nela depois da última leitura, não apaga: a tarefa volta com as horas */
+    const apg=linhas.filter(x=>x.s===null&&x.l.id.startsWith('t:'));
+    for(let i=0;i<apg.length;i+=100){
+      const{data,error}=await sb.from('itens').select('id,dados,apagado').in('id',apg.slice(i,i+100).map(x=>x.l.id));
+      if(error)throw error;
+      for(const r of data){if(!linhaOk(r)||r.apagado||!r.dados||!formaOk(r.id,r.dados))continue;const s=JSON.stringify(r.dados);
+        if(s===espelho[r.id]||r.id in itensDe()||!ganhouHoras(r.dados,espelho[r.id]==null?null:JSON.parse(espelho[r.id])))continue;
+        linhas.splice(linhas.findIndex(x=>x.l.id===r.id),1);espelho[r.id]=s;aplicar(r.id,r.dados,false);juntou=true;
+        toast(`"${r.dados.t}" foi apagada aqui, mas ganhou horas em outro computador: ela voltou.`)}}
     if(juntou){limparFolgas();redesenhar()}
     for(let i=0;i<linhas.length;i+=300){            /* em lotes, para um projeto novo de 70 tarefas ir de uma vez só */
       const lote=linhas.slice(i,i+300);
@@ -939,12 +958,15 @@ async function receber(){
   const primeira=!lido,at=itensDe();let mudou=false;
   for(const r of data){
     if(!ultimo||Date.parse(r.atualizado)>Date.parse(ultimo))ultimo=r.atualizado;
+    if(!r.apagado&&r.dados!=null&&!formaOk(r.id,r.dados)){console.warn('registro com forma estranha ignorado: fica o que já está aqui',r.id);continue}
     if(!r.apagado&&r.dados)idsCfg(r.id,r.dados);
     const s=r.apagado?null:JSON.stringify(r.dados);
     if(espelho[r.id]===s)continue;
     const local=r.id in at?JSON.stringify(at[r.id]):null,base=espelho[r.id];
     const mexidoAqui=!primeira&&local!==(base??null);   /* na primeira leitura nada foi mexido aqui ainda (a tela está em "carregando") */
     espelho[r.id]=s;
+    if(mexidoAqui&&local===null&&s!==null&&r.id.startsWith('t:')&&formaOk(r.id,r.dados)&&ganhouHoras(r.dados,base?JSON.parse(base):null)){   /* apagada aqui (ainda não subiu) e com horas novas lá: volta */
+      aplicar(r.id,r.dados,false);mudou=true;toast(`"${r.dados.t}" foi apagada aqui, mas ganhou horas em outro computador: ela voltou.`);continue}
     if(mexidoAqui&&local!==s){                  /* o que foi mudado aqui e ainda não subiu vale mais; sobe logo em seguida */
       if(local!==null&&s!==null&&juntavel(r.id)){aplicar(r.id,mesclar(r.id,base==null?undefined:JSON.parse(base),JSON.parse(local),r.dados),false);mudou=true}   /* só os campos mudados aqui; o resto vem do banco */
       continue}
@@ -965,11 +987,29 @@ async function receber(){
 /* campos que vão para a tela sem passar por esc() (ids, datas, códigos): recusa só o que quebraria o HTML
    (aspas, < > & e crase). Texto normal, com espaço e acento (prazo das fases, nome de projeto), passa. */
 const CRUS=new Set(['id','proj','etapa','q','st','k','data','enviada','fechada','brief','ini','fim','int','prazo','concl','venc','desde','ate','mes']);
-function limpo(v,k){if(Array.isArray(v))return v.every(x=>limpo(x));if(v&&typeof v==='object')return Object.entries(v).every(([a,b])=>limpo(b,a));
-  return !(k&&CRUS.has(k)&&typeof v==='string'&&PERIGO.test(v))}
+/* exc: campos que naquele tipo de registro são texto livre e passam por esc() (finanças: proj = nome do projeto; config: prazo das fases) */
+function limpo(v,k,exc){if(Array.isArray(v))return v.every(x=>limpo(x,undefined,exc));if(v&&typeof v==='object')return Object.entries(v).every(([a,b])=>limpo(b,a,exc));
+  return !(k&&CRUS.has(k)&&!(exc&&exc.has(k))&&typeof v==='string'&&PERIGO.test(v))}
+const EXC={'f:':new Set(['proj']),'c:':new Set(['prazo'])};
 const PERIGO=/[<>"'`&]/;
-const linhaOk=r=>{const ok=typeof r.id==='string'&&r.id.length>2&&!PERIGO.test(r.id)&&(r.apagado||!r.dados||limpo(r.dados));if(!ok)console.warn('registro recusado',r.id);return ok};
+const linhaOk=r=>{const ok=typeof r.id==='string'&&r.id.length>2&&!PERIGO.test(r.id)&&(r.apagado||!r.dados||limpo(r.dados,undefined,EXC[r.id.slice(0,2)]));if(!ok)console.warn('registro recusado',r.id);return ok};
+/* forma mínima que a tela precisa de cada registro. O que vier do banco fora disso (por erro de outra versão ou mexido à mão) é ignorado:
+   fica o que já está aqui, e a leitura não trava para todo mundo a cada 20 s. */
+const cadaObj=x=>Array.isArray(x)&&x.every(obj3),txtOu=x=>x==null||typeof x==='string';
+function formaOk(id,d){
+  if(id==='c:modelo')return Array.isArray(d)&&d.length>0&&d.every(f=>obj3(f)&&cadaObj(f.etapas)&&f.etapas.every(e=>typeof e.id==='string'&&typeof e.nome==='string'&&cadaObj(e.tk)));
+  if(!obj3(d))return false;
+  if(id==='c:folgas')return cadaObj(d.fixos)&&d.fixos.every(f=>typeof f.d==='string')&&obj3(d.moveis)&&cadaObj(d.recessos)&&d.recessos.every(r=>typeof r.de==='string'&&typeof r.ate==='string');
+  if(id==='o:cfg')return['fixos','tipos','dets','reunioes'].every(k=>cadaObj(d[k]))&&Array.isArray(d.origens)&&Array.isArray(d.imoveis)&&obj3(d.v);
+  if(id==='f:cfg')return cadaObj(d.reservas)&&cadaObj(d.cats)&&d.cats.every(c=>Array.isArray(c.subs))&&(d.fixas==null||cadaObj(d.fixas))&&(d.fechados==null||obj3(d.fechados));
+  if(/^[tpof]:/.test(id)&&d.id!==id.slice(2))return false;   /* tarefa, projeto, proposta e lançamento: o id de dentro é o da linha (senão vira outra linha ao subir) */
+  if(id.startsWith('o:'))return cadaObj(d.amb)&&cadaObj(d.reun)&&(d.semEt==null||Array.isArray(d.semEt))&&['enviada','fechada','data','cliente'].every(k=>txtOu(d[k]));
+  if(id.startsWith('f:'))return['data','venc','mes','desc','proj','cat','sub'].every(k=>txtOu(d[k]));
+  if(id.startsWith('t:'))return['t','proj','etapa','ini','fim','int','prazo','concl'].every(k=>txtOu(d[k]));
+  if(id.startsWith('p:'))return txtOu(d.nome)&&(d.sem==null||Array.isArray(d.sem));
+  return true}
 function aplicar(id,dados,apagado){
+  if(!apagado&&dados!=null&&!formaOk(id,dados)){console.warn('registro com forma estranha ignorado',id);return}
   const chave=id.slice(2);
   if(id.startsWith('t:')){D.tarefas=D.tarefas.filter(t=>t.id!==chave);if(!apagado&&dados)D.tarefas.push(dados)}
   else if(id.startsWith('p:')){const i=D.projetos.findIndex(p=>p.id===chave);
@@ -1378,10 +1418,8 @@ function moverTkModelo(de,alvoKt,alvoKe){
 /* tarefa de um projeto arrastada para outra etapa: entra no fim dela e pega as datas dela */
 function moverTkEtapa(id,eid){
   const t=D.tarefas.find(x=>x.id===id);if(!t||!eid||t.etapa===eid)return render();
-  const ts=tksEt(t.proj,eid).sort((a,b)=>(a.prazo||'').localeCompare(b.prazo||'')),base=ts[ts.length-1];
-  mudar(t,'etapa',eid);
-  const os=ts.map(x=>x.ord).filter(x=>x!=null);if(os.length)t.ord=Math.max(...os)+10;else delete t.ord;
-  if(base&&base.prazo){t.ini=base.ini||t.ini;t.fim=base.fim||t.fim;t.prazo=base.prazo;t.int=base.int||somaUteis(base.prazo,-3);t.intAuto=true}
+  const os=tksEt(t.proj,eid).map(x=>x.ord).filter(x=>x!=null);
+  trocaEtapa(t,eid);if(os.length)t.ord=Math.max(...os)+10;else delete t.ord;
   guardar();render();toast(`"${t.t}" foi para "${et(eid).nome}"${t.prazo?`, prazo ${curta(t.prazo)}`:''}.`);
 }
 function moverEntrega(id,dia){
@@ -1412,7 +1450,7 @@ function moverAntes(id,alvoId){
 function linha(t){
   const d=c=>`<input type="date" value="${t[c]||''}" data-cel="${t.id}:${c}" aria-label="${({ini:'início',fim:'fim',int:'entrega interna',prazo:'prazo final',concl:'concluída em'})[c]||c}: ${esc(t.t)}">`;
   return `<tr class="${atrasada(t)?'atr':''} ${t.st==='ok'?'ok':''}" data-linha="${t.id}">
-    <td class="arr" draggable="true" data-arr="${t.id}" title="Arraste para mudar a ordem ou a etapa" aria-label="Arrastar">⋮⋮</td>
+    <td class="arr" draggable="true" data-arr="${t.id}" tabindex="0" role="button" title="Arraste para mudar a ordem ou a etapa (no teclado: setas para cima e para baixo)" aria-label="Mover ${esc(t.t)}: setas para cima e para baixo">⋮⋮</td>
     <td><input type="text" value="${esc(t.t)}" data-cel="${t.id}:t" aria-label="Tarefa"></td>
     <td>${t.proj===ESCRITORIO?'<span class="sub">escritório</span>':`<select data-cel="${t.id}:etapa" aria-label="Etapa"><option value="">avulsa</option>${FLUXO.map(e=>`<option value="${e[0]}" ${t.etapa===e[0]?'selected':''}>${et(e[0]).n}. ${esc(e[1])}</option>`).join('')}</select>`}</td>
     <td><select data-cel="${t.id}:q" aria-label="Quem">${Object.keys(PQ).map(k=>`<option value="${k}" ${t.q===k?'selected':''}>${PQ[k]}</option>`).join('')}</select></td>
@@ -1443,7 +1481,25 @@ function calendario(){
 }
 
 /* ---------- gaveta (abrir, editar, criar) ---------- */
-function gaveta(){
+/* painel lateral como janela para leitor de tela e teclado: nome = o título do painel; ao abrir, o foco vai para o título;
+   Tab fica dentro dele; ao fechar, o foco volta para o botão que abriu (ou para o equivalente, se a tela foi redesenhada) */
+let gavDe=null,gavSel='',gavClique=null;
+const selDe=e=>{const d=Object.entries(e.dataset||{})[0];return e.id?'#'+CSS.escape(e.id):d?`[data-${d[0].replace(/[A-Z]/g,m=>'-'+m.toLowerCase())}="${CSS.escape(d[1])}"]`:''};
+/* o clique que abre o painel costuma redesenhar a tela antes: guarda já no clique quem foi */
+document.addEventListener('click',ev=>{const e=ev.target.closest&&ev.target.closest('button,a,[tabindex]');if(e&&$('#gaveta').hidden)gavClique={e,sel:selDe(e)}},true);
+function gaveta(){const g=$('#gaveta'),antes=!g.hidden,a=document.activeElement;
+  const c=!antes&&a&&a!==document.body&&!g.contains(a)?{e:a,sel:selDe(a)}:gavClique;
+  gaveta0();
+  if(g.hidden){if(antes){const f=gavDe&&gavDe.isConnected?gavDe:gavSel&&document.querySelector(gavSel);gavDe=null;if(f&&f.focus)f.focus({preventScroll:true})}return}
+  if(!antes){gavDe=c?c.e:null;gavSel=c?c.sel:'';gavClique=null}
+  const h=g.querySelector('h2');if(h){h.id='gav-tit';h.tabIndex=-1;g.removeAttribute('aria-label');g.setAttribute('aria-labelledby','gav-tit')}else{g.removeAttribute('aria-labelledby');g.setAttribute('aria-label','painel')}
+  if(!antes||!g.contains(document.activeElement))(h||g.querySelector(FOCAVEL)||g).focus({preventScroll:true})}
+const FOCAVEL='button:not([disabled]),[href],input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
+document.addEventListener('keydown',ev=>{const g=$('#gaveta');if(ev.key!=='Tab'||g.hidden)return;
+  const l=[...g.querySelectorAll(FOCAVEL)].filter(x=>x.offsetParent!==null||x===document.activeElement);if(!l.length){ev.preventDefault();return}
+  const a=document.activeElement,i=l.indexOf(a);
+  if(ev.shiftKey&&(i<=0)){ev.preventDefault();l[l.length-1].focus()}else if(!ev.shiftKey&&(i<0||i===l.length-1)){ev.preventDefault();l[0].focus()}});
+function gaveta0(){
   const g=$('#gaveta'),v=$('#veu');
   if(fNovo&&aberta!=='f:'+fNovo){const x=fNovo;fNovo=null;if(D.fin.some(l=>l.id===x&&lancVazio(l))){D.fin=D.fin.filter(l=>l.id!==x);guardar()}}
   if(!aberta){g.hidden=true;v.hidden=true;return}
@@ -1488,7 +1544,7 @@ function gaveta(){
 function painelFolgas(g){
   const F=D.folgas,ano=Number(D.mes.slice(0,4)),p=pascoa(ano);
   const fixos=[...F.fixos].sort((a,b)=>a.d.slice(-5).localeCompare(b.d.slice(-5)));
-  const dm=x=>x.length===5?x.slice(3)+'/'+x.slice(0,2)+' · todo ano':longa(x);
+  const dm=x=>esc(x.length===5?x.slice(3)+'/'+x.slice(0,2)+' · todo ano':longa(x));   /* d vem do banco: passa por esc() */
   g.innerHTML=`<button class="fechar" data-fecha aria-label="Fechar">×</button>
     <span class="rot">dias sem trabalho · Mogi das Cruzes</span><h2>feriados e recesso</h2>
     <p class="nota">Esses dias não contam como dia útil: a entrega interna e as tarefas que se repetem pulam eles. Confiram a lista e apaguem o que vocês não folgam.</p>
@@ -1509,7 +1565,7 @@ function painelProjetos(g){
     <span class="rot">projetos</span><h2>projetos</h2>
     <form id="form-proj" class="bloco" autocomplete="off"><span class="rot">novo projeto</span>
       <div class="campos">
-        <div class="campo l"><label for="np-nome">nome</label><input id="np-nome" placeholder="ex.: Apartamento Gabriela e Uriel 94 m²" required></div>
+        <div class="campo l"><label for="np-nome">nome</label><input id="np-nome" placeholder="ex.: Apartamento Fulano e Beltrana 94 m²" required></div>
         <div class="campo"><label for="np-ini">começa em</label><input type="date" id="np-ini" value="${HOJE}"></div>
         <div class="campo"><label for="np-dias">dias úteis por etapa</label><input type="number" id="np-dias" min="1" max="60" value="4"></div>
       </div>
@@ -1544,12 +1600,15 @@ function painelConta(g){
     <span class="rot">${esc(membro?membro.email:'')}</span><h2>${esc(nomeM())}</h2>
     <div class="bloco"><span class="rot">o app no celular, com ícone</span><p class="nota">iPhone: abram no Safari, toquem em compartilhar (o quadrado com a seta) e em "Adicionar à Tela de Início".<br>Android: abram no Chrome, toquem nos três pontinhos e em "Instalar app" ou "Adicionar à tela inicial".</p></div>
     <form id="form-senha" class="bloco" autocomplete="off"><span class="rot">trocar a senha</span>
+      <div class="campo"><label for="at-senha">senha atual</label><input type="password" id="at-senha" autocomplete="current-password" required></div>
       <div class="campo"><label for="nv-senha">senha nova (pelo menos 8 letras ou números)</label><input type="password" id="nv-senha" minlength="8" autocomplete="new-password" required></div>
       <div class="acoes"><button class="btn" type="submit">trocar</button></div></form>
     <div class="bloco acoes"><button class="btn sec" data-sair>sair deste computador</button></div>
     <div class="bloco privac"><span class="rot">privacidade</span>
       <p><b>Quem responde pelos dados:</b> Julia e Thainá, sócias da Juná Arquitetura.</p>
       <p><b>O que o app guarda:</b> dos clientes, nome, telefone, endereço e condomínio do imóvel, de onde o cliente veio, e os dados da proposta e do projeto; das pessoas que usam o app, nome, e-mail, as horas do cronômetro e quem mudou cada item e quando; e o financeiro do escritório.</p>
+      <p><b>Quem vê o quê:</b> as sócias veem tudo. A estagiária vê só as tarefas e os projetos, com os nomes deles, que podem ter o nome do cliente; não vê orçamento nem financeiro.</p>
+      <p><b>Entrada guardada:</b> depois de entrar, o navegador guarda a entrada até alguém tocar em "sair deste computador". Em computador que outras pessoas usam, toquem em "sair" ao terminar.</p>
       <p><b>Para quê:</b> orçar, montar a proposta, acompanhar os projetos e fechar o mês do escritório. Nada é vendido nem usado para propaganda.</p>
       <p><b>Onde fica e quem recebe:</b> no banco de dados Supabase (servidores na Irlanda), que só responde a quem entra com e-mail e senha. O site fica no GitHub Pages. Os programas do banco e do PDF vêm do jsDelivr e do cdnjs. Esses serviços recebem o endereço de internet de quem abre o app. A proposta e as mensagens para o cliente saem pelo WhatsApp de quem envia. O app não usa cookies de propaganda nem rastreadores.</p>
       <p><b>Por quanto tempo:</b> enquanto o escritório precisar deles para o projeto e para as obrigações fiscais. Depois, dá para apagar no próprio app.</p>
@@ -1580,7 +1639,7 @@ function listaOrc(){
     <div class="dir"><button class="btn sec" data-oc-tab>tabelas e custo da hora</button><button class="btn" data-oc-nova>+ nova proposta</button></div></div>
     <div class="tab-wrap"><table class="tab orc-l"><thead><tr><th>cliente</th><th>de onde veio</th><th>enviada em</th><th>pacote 1</th><th>pacote 2</th><th>situação</th><th></th></tr></thead><tbody>
     ${os.map(o=>`<tr><td><button class="lnk forte" data-oc-abre="${o.id}">${esc(o.cliente||'sem nome')}</button></td><td>${esc(o.origem)}</td><td>${o.enviada&&o.sit!=='rascunho'?longa(o.enviada):'<span class="sub">não enviada</span>'}</td>
-      <td>${R(precoOrc(o,1).final)}</td><td>${R(precoOrc(o,2).final)}</td><td><span class="sit ${o.sit}">${NSIT[o.sit]}${o.sit==='fechou'?' · pacote '+o.pac:''}</span></td>
+      <td>${R(precoOrc(o,1).final)}</td><td>${R(precoOrc(o,2).final)}</td><td><span class="sit ${esc(o.sit)}">${esc(NSIT[o.sit]||o.sit)}${o.sit==='fechou'?' · pacote '+esc(o.pac):''}</span></td>
       <td>${o.proj&&D.projetos.some(p=>p.id===o.proj)?`<button class="lnk" data-oc-proj="${o.proj}">ver projeto</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7" class="vazio">Nenhuma proposta ainda.</td></tr>'}
     </tbody></table></div>
     ${env.length?`<div class="conv"><section><h2>fechamento por mês</h2><div class="tab-wrap"><table class="tab"><thead><tr><th>mês do envio</th><th>enviadas</th><th>fecharam</th><th>taxa</th><th>valor fechado</th></tr></thead><tbody>
@@ -1599,16 +1658,16 @@ function editOrc(o){
       <div class="det">custo da hora ${R2(custoHora())} · <button class="lnk" data-oc-tab>tabelas e custo da hora</button></div></div></div>
     <div class="orc-grade"><div class="orc-form">
     <section class="grupo"><h3>cliente</h3><div class="campos">
-      ${t('cliente','nome do cliente','placeholder="ex.: Gabriela e Uriel"')}${t('tel','WhatsApp','inputmode="tel" placeholder="(11) 99999-9999"')}
+      ${t('cliente','nome do cliente','placeholder="ex.: Fulano e Beltrana"')}${t('tel','WhatsApp','inputmode="tel" placeholder="(11) 99999-9999"')}
       ${t('cond','condomínio ou endereço')}${t('local','bairro, cidade | UF','placeholder="Mogi Moderno, Mogi das Cruzes | SP"')}
       <div class="campo"><label for="o-tipoImovel">tipo de imóvel</label><input id="o-tipoImovel" data-o="tipoImovel" list="l-imoveis" value="${esc(o.tipoImovel)}"><datalist id="l-imoveis">${c.imoveis.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
       <div class="campo"><label for="o-origem">de onde veio</label><select id="o-origem" data-o="origem"><option value="">escolher</option>${c.origens.map(x=>`<option ${x===o.origem?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
       <div class="campo"><label for="o-data">data da proposta</label><input id="o-data" type="date" data-o="data" value="${o.data}"></div></div></section>
     <section class="grupo"><h3>ambientes · <span id="o-area">${num(areaOrc(o))}</span> m²</h3><div class="amb-cab"><span>tipo</span><span>nome na proposta</span><span>m²</span><span>detalhamento</span><span>horas</span><span></span></div>
-      ${o.amb.map((a,i)=>`<div class="amb"><select data-oa="${i}:tipo" aria-label="Tipo do ambiente ${i+1}">${opT(a.tipo)}</select><input data-oa="${i}:nome" value="${esc(a.nome)}" placeholder="${esc(tipoAmb(a.tipo).n)}" aria-label="Nome do ambiente ${i+1} na proposta"><input data-oa="${i}:m2" type="number" inputmode="decimal" step="0.5" min="0" value="${a.m2}" aria-label="Metragem do ambiente ${i+1}"><select data-oa="${i}:det" aria-label="Detalhamento do ambiente ${i+1}">${opD(a.det)}</select><span class="h" data-ha="${i}">${Math.round(hAmb(a))}h</span><button class="x" data-oc-del-a="${i}" aria-label="Tirar ambiente ${i+1}">×</button></div>`).join('')}
+      ${o.amb.map((a,i)=>`<div class="amb"><select data-oa="${i}:tipo" aria-label="Tipo do ambiente ${i+1}">${opT(a.tipo)}</select><input data-oa="${i}:nome" value="${esc(a.nome)}" placeholder="${esc(tipoAmb(a.tipo).n)}" aria-label="Nome do ambiente ${i+1} na proposta"><input data-oa="${i}:m2" type="number" inputmode="decimal" step="0.5" min="0" value="${esc(a.m2)}" aria-label="Metragem do ambiente ${i+1}"><select data-oa="${i}:det" aria-label="Detalhamento do ambiente ${i+1}">${opD(a.det)}</select><span class="h" data-ha="${i}">${Math.round(hAmb(a))}h</span><button class="x" data-oc-del-a="${i}" aria-label="Tirar ambiente ${i+1}">×</button></div>`).join('')}
       <button class="add" data-oc-add-a>+ ambiente</button><p class="nota">Faltou um tipo, como um ambiente comercial? Incluam em "tabelas e custo da hora". As horas de cada tipo são exemplo até o cronômetro medir.</p></section>
     <section class="grupo"><h3>reuniões · marquem as que vão acontecer</h3><div class="reun">
-      ${o.reun.map((r,i)=>`<label class="chk"><input type="checkbox" data-or="${i}" ${r.on?'checked':''}>${esc(r.n)}</label><span class="rh"><input type="number" step="0.5" min="0" data-orh="${i}" value="${r.h}" aria-label="Horas de ${esc(r.n)}">h</span>`).join('')}</div></section>
+      ${o.reun.map((r,i)=>`<label class="chk"><input type="checkbox" data-or="${i}" ${r.on?'checked':''}>${esc(r.n)}</label><span class="rh"><input type="number" step="0.5" min="0" data-orh="${i}" value="${esc(r.h)}" aria-label="Horas de ${esc(r.n)}">h</span>`).join('')}</div></section>
     <section class="grupo"><h3>deslocamento e gastos do projeto</h3><div class="campos">
       ${n('km','distância do escritório (km, só ida)')}${n('visitas','visitas ao imóvel')}${n('cafe','café por reunião (R$)')}${n('impr','impressões (R$)')}${n('rrt','RRT (R$)')}${n('foto','fotógrafo (R$)')}
       ${n('presente','presente de fim de ano (R$)','zero se não tiver')}${n('kit','kit de entrega do projeto (R$)','zero se não tiver')}</div>
@@ -1626,7 +1685,7 @@ function orcRes(o){
   if(g)g.textContent=`Gasolina: ${num(o.km)} km × 2 (ida e volta) × ${R2(OC().v.kmR)} por km × ${num(o.visitas)} visitas = ${R2(p2.gas)}`;
   if(ar)ar.textContent=num(areaOrc(o));
   o.amb.forEach((a,i)=>{const h=document.querySelector(`[data-ha="${i}"]`);if(h)h.textContent=Math.round(hAmb(a))+'h'});
-  const card=(pac,h)=>{const r=precoOrc(o,pac);return `<div class="pcard-o"><span class="rot">pacote ${pac}${pac===2?' · com orçamento executivo':''}</span><span class="v">${R(r.final)}</span><span class="parc">${o['parc'+pac]}× de ${R2(r.final/(+o['parc'+pac]||1))} · ${Math.round(r.hT)} horas</span>
+  const card=(pac,h)=>{const r=precoOrc(o,pac);return `<div class="pcard-o"><span class="rot">pacote ${pac}${pac===2?' · com orçamento executivo':''}</span><span class="v">${R(r.final)}</span><span class="parc">${esc(o['parc'+pac])}× de ${R2(r.final/(+o['parc'+pac]||1))} · ${Math.round(r.hT)} horas</span>
     ${r.final!==h.final?`<span class="parc">preço guardado quando foi enviada · pelas tabelas de hoje seria ${R(h.final)} <button class="lnk" data-oc-hoje style="color:inherit">usar o preço de hoje</button></span>`:''}
     ${o.esp&&+o['esp'+pac]?`<span class="mg ${r.margem>=10?'boa':'ruim'}">${Math.round(r.margem)}% de lucro real (${r.real<0?`prejuízo de ${R(-r.real)}`:`${R(r.real)} de lucro`}) · o sugerido era ${R(o.sit!=='rascunho'&&o.cong&&o.cong['p'+pac]!=null?+o.cong['p'+pac]||0:r.sug)}</span>`:''}</div>`};
   const prj=o.proj&&D.projetos.find(p=>p.id===o.proj);
@@ -1724,15 +1783,15 @@ function painelTabelas(g){
   const c=OC(),v=c.v;
   const lin=(k,campos)=>c[k].map((x,i)=>`<li>${campos.map(([f,tipo,lb])=>`<input ${tipo==='n'?'type="number" step="any" min="0"':''} data-cf="${k}:${i}:${f}" value="${esc(x[f])}" aria-label="${lb}" title="${lb}">`).join('')}
     ${k==='fixos'?`<label class="chk mini" title="Entra na conta do 13º"><input type="checkbox" data-cf="fixos:${i}:pl" ${x.pl?'checked':''}>pró-labore</label>`:''}<button class="x" data-cf-del="${k}:${i}" aria-label="Tirar">×</button></li>`).join('');
-  const vv=(k,lb)=>`<div class="campo"><label for="cv-${k}">${lb}</label><input id="cv-${k}" type="number" step="any" min="0" data-cv="${k}" value="${v[k]}"></div>`;
+  const vv=(k,lb)=>`<div class="campo"><label for="cv-${k}">${lb}</label><input id="cv-${k}" type="number" step="any" min="0" data-cv="${k}" value="${esc(v[k])}"></div>`;
   g.innerHTML=`<button class="fechar" data-fecha aria-label="Fechar">×</button><span class="rot">orçamento</span><h2>tabelas e custo da hora</h2>
     <p class="nota">Mudar aqui muda o preço sugerido das propostas na hora. Café, prazos, parcelas e os outros valores de cada proposta começam com os daqui e depois podem ser mudados nela.</p>
     ${blocoApr()}
     <div class="bloco"><span class="rot" id="cf-ch">custo da hora: ${R2(custoHora())}</span>
       <p class="nota" id="cf-conta">${R(custoFixo())} por mês ÷ ${Math.round(horasMes())} horas (${num(c.pessoas)} pessoas × ${num(c.horasSemana)} h por semana).</p>
-      <div class="campos"><div class="campo"><label for="cf-p">pessoas que fazem projeto</label><input id="cf-p" type="number" min="1" data-cg="pessoas" value="${c.pessoas}"></div>
-        <div class="campo"><label for="cf-h">horas por semana de cada uma</label><input id="cf-h" type="number" min="1" data-cg="horasSemana" value="${c.horasSemana}"></div>
-        <div class="campo"><label for="cf-d">13º (% dos pró-labores)</label><input id="cf-d" type="number" min="0" data-cg="decimo" value="${c.decimo}"></div></div>
+      <div class="campos"><div class="campo"><label for="cf-p">pessoas que fazem projeto</label><input id="cf-p" type="number" min="1" data-cg="pessoas" value="${esc(c.pessoas)}"></div>
+        <div class="campo"><label for="cf-h">horas por semana de cada uma</label><input id="cf-h" type="number" min="1" data-cg="horasSemana" value="${esc(c.horasSemana)}"></div>
+        <div class="campo"><label for="cf-d">13º (% dos pró-labores)</label><input id="cf-d" type="number" min="0" data-cg="decimo" value="${esc(c.decimo)}"></div></div>
       <span class="rot">custos fixos por mês (R$)</span><ul class="tbl-l fixos">${lin('fixos',[['n','t','Nome'],['v','n','Valor por mês']])}</ul><button class="add" data-cf-add="fixos">+ custo</button></div>
     <div class="bloco"><span class="rot">tipos de ambiente · horas-base · m² de referência</span>
       <p class="nota">Um ambiente maior ou menor que a referência ganha ou perde horas (entre 0,6 e 1,8 vez).</p>
@@ -2165,7 +2224,7 @@ function painelFin(g,id){
     <h2>${esc(l.desc||(l.k==='r'?'repasse':'novo '+tit))}</h2>
     ${tr?'<p class="nota">Este mês foi fechado. Para mudar, reabram o mês.</p>':''}
     ${fNovo===l.id?`<p class="nota">${lancVazio(l)?'Fica registrado assim que preencherem um valor ou a descrição.':'Já está registrado. Para desistir, use apagar.'}</p>`:''}
-    ${l.virt?`<p class="nota">${l.dasDe?`Imposto calculado sozinho: ${num(c.das)}% da parcela, vence dia ${c.diaDas} do mês seguinte.`:'Conta fixa que aparece sozinha todo mês.'} Mudar aqui muda só este mês.</p>`:''}
+    ${l.virt?`<p class="nota">${l.dasDe?`Imposto calculado sozinho: ${num(c.das)}% da parcela, vence dia ${esc(c.diaDas)} do mês seguinte.`:'Conta fixa que aparece sozinha todo mês.'} Mudar aqui muda só este mês.</p>`:''}
     ${!l.virt&&!tr&&(parcelaDe(l)||fixaDe(l)[0])?`<p class="nota">${parcelaDe(l)?'Veio do DAS automático da parcela. Se apagarem, o DAS desta parcela não volta.':'Veio da conta fixa: mudar aqui muda só este mês. Se apagarem, a conta fixa não volta neste mês.'}</p>`:''}
     <form class="campos" autocomplete="off" onsubmit="return false">
     ${l.k==='r'?`<div class="campo"><label for="fl-por">quem repassa</label><select id="fl-por" data-fl="por" ${dis}><option value="T" ${l.por!=='J'?'selected':''}>Thainá → Julia</option><option value="J" ${l.por==='J'?'selected':''}>Julia → Thainá</option></select></div>
@@ -2467,7 +2526,7 @@ function toast(msg){const el=$('#toast');el.textContent=msg;el.hidden=false;clea
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;
   const d=b.dataset;
-  if(d.apagaTk===undefined)apagandoTk=null;   /* o "apagar?" vale só para o clique seguinte */
+  if(d.apagaTk===undefined&&d.apaga===undefined)apagandoTk=null;   /* o "apagar?" vale só para o clique seguinte */
   if(d.vista){D.vista=d.vista;guardar();render()}
   else if(d.pes){D.fPes=d.pes;guardar();render()}
   else if('nova' in d){novaTarefa.r=null;aberta='nova';gaveta();$('#g-t').focus()}
@@ -2559,7 +2618,10 @@ document.addEventListener('click',ev=>{
     const chave=$('#fx-todo').checked?s.slice(5):s;
     const ja=D.folgas.fixos.find(f=>f.d===chave);D.folgas.fixos=D.folgas.fixos.filter(f=>f.d!==chave);D.folgas.fixos.push({id:ja&&ja.id||uid('h'),d:chave,nome});folgasMudaram()}
   else if(d.apaga){
-    const t=D.tarefas.find(x=>x.id===d.apaga);
+    const t=D.tarefas.find(x=>x.id===d.apaga);if(!t)return;
+    if(segundos(t)>=60){apagandoTk=null;toast(`"${t.t}" tem ${hm(segundos(t))} no cronômetro. Para não perder as horas, marquem como pronta em vez de apagar.`);return}
+    if(apagandoTk!==t.id){apagandoTk=t.id;b.textContent='certeza? apagar a tarefa';return}
+    apagandoTk=null;
     if(rodando&&rodando.id===d.apaga){rodando=null;D.rodando=null}
     D.tarefas=D.tarefas.filter(x=>x.id!==d.apaga);aberta=null;guardar();render();
     toast(`Tarefa apagada: "${t.t}".`);
@@ -2570,12 +2632,13 @@ const fecharGaveta=()=>{const a=document.activeElement;if(a&&a!==document.body&&
   aberta=null;novaTarefa.r=null;gaveta();if(D.aba==='financeiro')telaFin()};
 $('#veu').addEventListener('click',fecharGaveta);
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&aberta)fecharGaveta()});
-/* alça da tarefa no teclado: seta para cima/baixo troca de lugar com a vizinha da mesma etapa */
-document.addEventListener('keydown',ev=>{const el=ev.target;if(!el.dataset||el.dataset.arrg===undefined||(ev.key!=='ArrowUp'&&ev.key!=='ArrowDown'))return;ev.preventDefault();
-  const t=D.tarefas.find(x=>x.id===el.dataset.arrg);if(!t)return;
+/* alça da tarefa no teclado (na janela da etapa e na linha da tabela): seta para cima/baixo troca de lugar com a vizinha do mesmo projeto e etapa */
+document.addEventListener('keydown',ev=>{const el=ev.target;if(!el.dataset||(ev.key!=='ArrowUp'&&ev.key!=='ArrowDown'))return;
+  const at=el.dataset.arrg!==undefined?'arrg':el.dataset.arr!==undefined?'arr':null;if(!at)return;ev.preventDefault();
+  const t=D.tarefas.find(x=>x.id===el.dataset[at]);if(!t)return;
   const g=D.tarefas.filter(x=>x.proj===t.proj&&x.etapa===t.etapa).sort(ordemTabela),i=g.indexOf(t),j=ev.key==='ArrowUp'?i-1:i+1;if(j<0||j>=g.length)return;
   [g[i],g[j]]=[g[j],g[i]];g.forEach((x,k)=>x.ord=k*10);guardar();render();
-  const h=document.querySelector(`[data-arrg="${t.id}"]`);if(h)h.focus()});
+  const h=document.querySelector(`[data-${at}="${t.id}"]`);if(h)h.focus()});
 document.addEventListener('keydown',ev=>{const el=ev.target;if(!el.dataset||el.dataset.arrmt===undefined||(ev.key!=='ArrowUp'&&ev.key!=='ArrowDown'))return;ev.preventDefault();
   const[fi,ei,ti]=el.dataset.arrmt.split(':').map(Number),tk=D.modelo[fi]&&D.modelo[fi].etapas[ei]&&D.modelo[fi].etapas[ei].tk;if(!tk)return;
   const tj=ev.key==='ArrowUp'?ti-1:ti+1;if(tj<0||tj>=tk.length)return;[tk[ti],tk[tj]]=[tk[tj],tk[ti]];modeloMudou();
@@ -2643,7 +2706,13 @@ document.addEventListener('submit',async ev=>{
     const id=criarProjeto(nome,$('#np-ini').value||HOJE,dias,sem);
     D.fProj=id;aberta=null;guardar();render();toast(`Projeto criado: "${nome}", com ${n} etapa${n>1?'s':''}.`);return}
   if(ev.target.id==='form-senha'){ev.preventDefault();
-    const s=$('#nv-senha').value;if(s.length<8){toast('A senha precisa de pelo menos 8 letras ou números.');return}
+    /* pede a senha atual antes: em computador deixado aberto, outra pessoa não troca a senha de ninguém */
+    const atual=$('#at-senha').value,s=$('#nv-senha').value,erro=m=>{toast(m);const c=$('#at-senha');if(c&&/atual/.test(m))c.focus()};
+    if(!atual){erro('Digite a senha atual.');return}
+    if(s.length<8){toast('A senha nova precisa de pelo menos 8 letras ou números.');return}
+    if(s===atual){toast('A senha nova é igual à atual. Escolha outra.');return}
+    const ent=await sb.auth.signInWithPassword({email:membro.email,password:atual});
+    if(ent.error){erro(/invalid|credentials/i.test(ent.error.message||'')?'A senha atual não confere. A senha não foi trocada.':'Não deu para conferir a senha atual (sem conexão?). Tente de novo.');return}
     const{error}=await sb.auth.updateUser({password:s});
     if(error){toast('Não deu para trocar a senha. Tente de novo.');return}
     aberta=null;gaveta();toast('Senha trocada.');return}
