@@ -510,7 +510,7 @@ body.com-crono .toast{bottom:calc(var(--crono-h,180px) + 28px)}
   </nav>
   <div class="eu"><span id="estado-nuvem" class="estado"></span>
     <label id="eu-rot">quem está usando
-    <select id="eu"><option value="J">Júlia</option><option value="T">Thainá</option><option value="E">Estagiária</option></select></label>
+    <select id="eu"><option value="J">Julia</option><option value="T">Thainá</option><option value="E">Estagiária</option></select></label>
     <button class="conta" id="btn-conta" hidden></button>
   </div>
 </div></div>
@@ -525,14 +525,14 @@ body.com-crono .toast{bottom:calc(var(--crono-h,180px) + 28px)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" integrity="sha384-YieCqqg9gQufX7+5HcFvCEg/n3KUEdl8/Jb+A6J0npf1mB740VayvwKjTrtCeUoy" crossorigin="anonymous"></script>
 <script>
 /* =============== base =============== */
-const P={J:'Júlia',T:'Thainá',E:'Estagiária',C:'Cliente'};
+const P={J:'Julia',T:'Thainá',E:'Estagiária',C:'Cliente'};
 const COL=[['prox','próximas'],['faz','fazendo agora'],['cli','esperando o cliente'],['ok','pronto']];
 const NCOL=Object.fromEntries(COL);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const av1=p=>`<span class="av ${p}" title="${P[p]}">${P[p][0]}</span>`;
 const av=p=>p==='JT'?`<span class="avs2" title="${PQ.JT}">${av1('J')}${av1('T')}</span>`:av1(p);
-const PQ={J:P.J,T:P.T,JT:'Júlia e Thainá',E:P.E,C:P.C};   /* quem faz a tarefa: JT = as duas sócias juntas */
+const PQ={J:P.J,T:P.T,JT:'Julia e Thainá',E:P.E,C:P.C};   /* quem faz a tarefa: JT = as duas sócias juntas */
 const de=(t,k)=>t.q===k||(t.q==='JT'&&(k==='J'||k==='T'));   /* a tarefa é desta pessoa? */
 const hm=s=>{s=Math.floor(s||0);return Math.floor(s/3600)+'h'+String(Math.floor(s%3600/60)).padStart(2,'0')};
 /* identificador único mesmo com as duas mexendo ao mesmo tempo em computadores diferentes */
@@ -709,7 +709,7 @@ function repetir(t){
 /* Tudo aqui é editável por elas em "tabelas do orçamento". As horas por ambiente são VALORES DE EXEMPLO até o cronômetro medir 2 ou 3 projetos. */
 function cfgPadrao(){return{
   pessoas:2,horasSemana:40,decimo:60,
-  fixos:[['Pró-labore Júlia',6000,1],['Pró-labore Thainá',6000,1],['Agência de marketing',1200],['Estagiária',1000],['Crédito Meta',1000],
+  fixos:[['Pró-labore Julia',6000,1],['Pró-labore Thainá',6000,1],['Agência de marketing',1200],['Estagiária',1000],['Crédito Meta',1000],
     ['Gastos gerais (média)',500],['Vobi e Google',253],['CAU das duas',127],['Site',39]].map(([n,v,pl])=>({n,v,pl:!!pl})),
   tipos:[['cozinha','Cozinha',30,10],['sala','Sala de estar e jantar',28,28],['suite','Suíte',24,14],['quarto','Quarto',20,11],['banheiro','Banheiro',14,4.5],
     ['lavabo','Lavabo',10,3],['lavanderia','Lavanderia',12,4],['closet','Closet',12,6],['varanda','Varanda',12,8],['office','Home office',18,9],
@@ -771,6 +771,15 @@ function precoOrc(o,pac){const r=calcOrc(o,pac),c=o.sit!=='rascunho'&&o.cong;ret
 const DISP=(()=>{try{let x=localStorage.getItem('juna-disp');if(!x){x=uid('d');localStorage.setItem('juna-disp',x)}return x}catch(e){return'd'}})();
 /* parte das horas do cronômetro: uma por ABA (duas abas no mesmo computador não se sobrescrevem) */
 const DISP_SC=(()=>{try{let x=sessionStorage.getItem('juna-aba');if(!x){x=uid('b');sessionStorage.setItem('juna-aba',x)}return DISP+'.'+x}catch(e){return DISP}})();
+/* o nome é Julia, sem acento: corrige uma vez o que foi guardado com acento (valores iniciais e textos antigos) */
+function semAcentoJulia(){let m=false;const fx=s=>{if(typeof s==='string'&&s.includes('Júlia')){m=true;return s.replace(/Júlia/g,'Julia')}return s};
+  (D.ocfg&&D.ocfg.fixos||[]).forEach(f=>f.n=fx(f.n));
+  const c=D.fcfg;if(c){(c.cats||[]).forEach(x=>{if(Array.isArray(x.subs))x.subs=x.subs.map(fx)});(c.fixas||[]).forEach(f=>{f.desc=fx(f.desc);f.sub=fx(f.sub)});
+    Object.values(c.fechados||{}).forEach(f=>{if(f)f.por=fx(f.por)})}
+  D.fin.forEach(l=>{l.desc=fx(l.desc);l.sub=fx(l.sub)});
+  D.tarefas.forEach(t=>t.t=fx(t.t));
+  return m}
+const nomeM=()=>membro?String(membro.nome||'').replace(/Júlia/g,'Julia'):'';
 function arrumarOrcs(){let m=false;
   const velho=x=>Date.now()-(+x.criadoEm||0)>600000;   /* deste computador: só se nasceu há mais de 10 minutos (outra aba pode ter acabado de criar) */
   D.orcs=D.orcs.filter(o=>{const x=o.vazia&&o.sit==='rascunho'&&!o.cliente&&(!NUVEM||(o.vazia===DISP&&velho(o))||(o.data||'')<HOJE);if(x)m=true;return!x});
@@ -791,7 +800,7 @@ const NSIT=Object.fromEntries(SIT);
    - nuvem (site publicado): cada tarefa, projeto e a lista de feriados vira uma linha no banco, e as duas veem a mesma coisa. */
 const SB_URL='https://xisxntlawrtmpkltfghx.supabase.co';
 const SB_CHAVE='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhpc3hudGxhd3J0bXBrbHRmZ2h4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTk4MzYsImV4cCI6MjExMjAzNTgzNn0.9ccPpdR2pOj4iZPaXRuONH5CozOH0cU3riQAltEB0AQ';   /* chave pública: sozinha não abre nada, o banco só responde a quem entrou com e-mail e senha */
-const VERSAO='2026-12-08d';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
+const VERSAO='2026-12-08e';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
 const NUVEM=!!(window.supabase&&(location.hostname.endsWith('github.io')||/[?&]nuvem/.test(location.search)));
 /* pedido ao banco que não responde em 20 s desiste (a trava de enviar/receber solta e tenta de novo) */
 function fetchLimite(u,o={}){const c=new AbortController();if(o.signal){if(o.signal.aborted)c.abort();else o.signal.addEventListener('abort',()=>c.abort())}
@@ -991,14 +1000,15 @@ async function comecarSessao(){
   membro=data;
   if(membro.pessoa)D.eu=membro.pessoa;
   $('#eu-rot').hidden=!!membro.pessoa;
-  $('#btn-conta').hidden=false;$('#btn-conta').textContent=membro.nome+' · conta';
+  $('#btn-conta').hidden=false;$('#btn-conta').textContent=nomeM()+' · conta';
   if(membro.papel==='estagiaria')document.querySelectorAll('.nav span:not(.on),.nav [data-aba=orcamento],.nav [data-aba=financeiro]').forEach(s=>s.hidden=true);
   $('#tela').innerHTML='<p class="nota">carregando…</p>';estadoNuvem('lendo');
   if(membro.papel==='estagiaria'&&(D.aba==='orcamento'||D.aba==='financeiro')){D.aba='tarefas';guardarLocal()}   /* aba guardada que ela não vê */
   D.tarefas=[];D.projetos=[];D.orcs=[];D.fin=[];espelho={};ultimo='';lido=false;
   const ok=await receber();
   if(ok===false){telaEntrar('Não consegui carregar os dados. Confira a internet e tente de novo.');return}
-  if(membro.papel!=='estagiaria'&&arrumarOrcs())guardar();   /* vai para o banco como qualquer mudança */
+  if(membro.papel!=='estagiaria'&&arrumarOrcs())guardar();
+  if(membro.papel!=='estagiaria'&&semAcentoJulia())guardar();   /* vai para o banco como qualquer mudança */
   if(rodando&&membro.pessoa&&rodando.q&&rodando.q!==membro.pessoa){pararCronometro();guardar();toast('Havia um cronômetro de outra pessoa ligado neste computador: parei e guardei no nome dela.')}
   limparFolgas();$('#eu').value=D.eu;render();
   setInterval(receber,20000);
@@ -1509,19 +1519,19 @@ function criarProjeto(nome,inicio,dias,sem=[]){
 }
 function painelConta(g){
   g.innerHTML=`<button class="fechar" data-fecha aria-label="Fechar">×</button>
-    <span class="rot">${esc(membro?membro.email:'')}</span><h2>${esc(membro?membro.nome:'')}</h2>
+    <span class="rot">${esc(membro?membro.email:'')}</span><h2>${esc(nomeM())}</h2>
     <div class="bloco"><span class="rot">o app no celular, com ícone</span><p class="nota">iPhone: abram no Safari, toquem em compartilhar (o quadrado com a seta) e em "Adicionar à Tela de Início".<br>Android: abram no Chrome, toquem nos três pontinhos e em "Instalar app" ou "Adicionar à tela inicial".</p></div>
     <form id="form-senha" class="bloco" autocomplete="off"><span class="rot">trocar a senha</span>
       <div class="campo"><label for="nv-senha">senha nova (pelo menos 8 letras ou números)</label><input type="password" id="nv-senha" minlength="8" autocomplete="new-password" required></div>
       <div class="acoes"><button class="btn" type="submit">trocar</button></div></form>
     <div class="bloco acoes"><button class="btn sec" data-sair>sair deste computador</button></div>
     <div class="bloco privac"><span class="rot">privacidade</span>
-      <p><b>Quem responde pelos dados:</b> Júlia e Thainá, sócias da Juná Arquitetura.</p>
+      <p><b>Quem responde pelos dados:</b> Julia e Thainá, sócias da Juná Arquitetura.</p>
       <p><b>O que o app guarda:</b> dos clientes, nome, telefone, endereço e condomínio do imóvel, de onde o cliente veio, e os dados da proposta e do projeto; das pessoas que usam o app, nome, e-mail e as horas do cronômetro; e o financeiro do escritório.</p>
       <p><b>Para quê:</b> orçar, montar a proposta, acompanhar os projetos e fechar o mês do escritório. Nada é vendido nem usado para propaganda.</p>
       <p><b>Onde fica e quem recebe:</b> no banco de dados Supabase (servidores na Irlanda), que só responde a quem entra com e-mail e senha. O site fica no GitHub Pages. Os programas do banco e do PDF vêm do jsDelivr e do cdnjs. Esses serviços recebem o endereço de internet de quem abre o app. A proposta e as mensagens para o cliente saem pelo WhatsApp de quem envia. O app não usa cookies de propaganda nem rastreadores.</p>
       <p><b>Por quanto tempo:</b> enquanto o escritório precisar deles para o projeto e para as obrigações fiscais. Depois, dá para apagar no próprio app.</p>
-      <p><b>Ver, corrigir ou apagar:</b> tudo se corrige no próprio app. O que é apagado sai do banco: fica só a marca de que existiu. Se um cliente pedir os dados dele, ou que sejam apagados, a Júlia ou a Thainá respondem.</p></div>`;
+      <p><b>Ver, corrigir ou apagar:</b> tudo se corrige no próprio app. O que é apagado sai do banco: fica só a marca de que existiu. Se um cliente pedir os dados dele, ou que sejam apagados, a Julia ou a Thainá respondem.</p></div>`;
 }
 function novaTarefa(){
   if(!novaTarefa.r)novaTarefa.r={t:'',proj:D.fProj!=='todos'?D.fProj:ESCRITORIO,etapa:'',q:D.eu,st:'prox',ini:paraUtil(HOJE),fim:'',int:'',prazo:'',concl:'',principal:false,rep:''};
@@ -1899,7 +1909,7 @@ function atualizaTab(){
 /* Cada lançamento é uma linha no banco (f:<id>): recebimento (k 'e'), despesa (k 'd') ou repasse entre as sócias (k 'r').
    Previsto = tem vencimento e valor previsto, ainda sem data. Pago ou recebido = tem data e valor.
    Contas fixas e o DAS de cada parcela com nota aparecem sozinhos como previstos e só viram lançamento quando alguém mexe neles.
-   Regras tiradas da planilha da Thainá: o dinheiro entra na conta da Thainá; no fim do mês, a Júlia recebe a parte dela do que sobrou
+   Regras tiradas da planilha da Thainá: o dinheiro entra na conta da Thainá; no fim do mês, a Julia recebe a parte dela do que sobrou
    (depois da reserva) mais o que ela pagou do escritório, menos o que ela recebeu direto. Prejuízo também é dividido. */
 function catsPadrao(){return[
   ['Marketing',['Impulsionamento','Google Ads','Instagram Ads','Mídias sociais','Agência de marketing','Fotografia','Vídeos','Outros']],
@@ -1910,7 +1920,7 @@ function catsPadrao(){return[
   ['Impostos',['DAS','DARF','Outros']],['Contabilidade',['Honorários contábeis','Manutenção CNPJ','Outros']],
   ['Serviços terceirizados',['Fotógrafo','Outros']],['Equipe',['Estagiária','Outros']],['Estrutura do escritório',['Aluguel','Outros']],
   ['Materiais de escritório',['Impressões','Outros']],['Equipamentos e mobiliário',['Outros']],['Capacitação',['Cursos','Outros']],
-  ['Tarifas bancárias',['Outros']],['Pró-labore',['Júlia','Thainá']],['Registros profissionais',['CAU','RRT','Outros']],['A classificar',['Outros']]
+  ['Tarifas bancárias',['Outros']],['Pró-labore',['Julia','Thainá']],['Registros profissionais',['CAU','RRT','Outros']],['A classificar',['Outros']]
 ].map(([n,subs])=>({n,subs}))}
 function finCfgPadrao(){return idsCfg('f:cfg',{julia:50,reservas:[{desde:'2026-09',p:0},{desde:'2027-01',p:10}],das:6,diaDas:20,conta:'T',
   metaCom:20000,metaRet:8000,metaRes:1500,cats:catsPadrao(),fixas:[],fechados:{}})}
@@ -2011,7 +2021,7 @@ function finMes(){
   const atras=m===MES_HOJE?L.filter(l=>l.k!=='r'&&!pago(l)&&l.venc&&l.venc<m+'-01').sort((a,b)=>a.venc.localeCompare(b.venc)):[];
   const reps=D.fin.filter(l=>l.k==='r'&&l.mes===m).sort((a,b)=>quando(a).localeCompare(quando(b)));
   const card=(rot,v,sub,cl='')=>`<div class="fcard ${cl}"><span class="rot">${rot}</span><span class="v">${v}</span>${sub?`<span class="s">${sub}</span>`:''}</div>`;
-  /* acerto negativo = a Júlia deve à Thainá. "a mais" só quando repassaram mais que o devido, no sentido do acerto */
+  /* acerto negativo = a Julia deve à Thainá. "a mais" só quando repassaram mais que o devido, no sentido do acerto */
   const falta=k.falta,sentido=k.acerto<-0.009?-1:k.acerto>0.009?1:(k.rep<0?-1:1),fl=falta*sentido;
   const txtFalta=Math.abs(falta)<0.01?'acertado':fl>0?`falta repassar ${R2(fl)}`:`repassado a mais ${R2(-fl)}`;
   const resto=!fut&&(r2(kp.rec)!==r2(k.rec)||r2(kp.pag)!==r2(k.pag))?`Ainda previsto neste mês: entra ${R2(kp.rec-k.rec)}, sai ${R2(kp.pag-k.pag)}.`:'';
@@ -2030,9 +2040,9 @@ function finMes(){
           <p class="nota">${R2(custoFixo())} por mês ÷ ${num(Math.round(horasMes()))} horas das sócias. É a base de todos os orçamentos.</p>
           <button class="lnk" data-oc-tab>ver e mudar os custos</button></div></section>
       <section class="facerto"><h2>acerto do mês</h2>
-        <p class="frase">${Math.abs(k.acerto)<0.01?'Ninguém precisa repassar nada.':k.acerto>0?`A Thainá ${fut?'vai repassar':'repassa'} <b>${R2(k.acerto)}</b> para a Júlia.`:`A Júlia ${fut?'vai repassar':'repassa'} <b>${R2(-k.acerto)}</b> para a Thainá.`}</p>
+        <p class="frase">${Math.abs(k.acerto)<0.01?'Ninguém precisa repassar nada.':k.acerto>0?`A Thainá ${fut?'vai repassar':'repassa'} <b>${R2(k.acerto)}</b> para a Julia.`:`A Julia ${fut?'vai repassar':'repassa'} <b>${R2(-k.acerto)}</b> para a Thainá.`}</p>
         <table class="fa-tab"><thead><tr><th></th><th>recebeu</th><th>pagou</th><th>parte (${num(j)}% / ${num(100-j)}%)</th></tr></thead><tbody>
-          <tr><td><span class="av J">J</span> Júlia</td><td>${R2(k.recJ)}</td><td>${R2(k.pagJ)}</td><td>${R2(k.parteJ)}</td></tr>
+          <tr><td><span class="av J">J</span> Julia</td><td>${R2(k.recJ)}</td><td>${R2(k.pagJ)}</td><td>${R2(k.parteJ)}</td></tr>
           <tr><td><span class="av T">T</span> Thainá</td><td>${R2(k.rec-k.recJ)}</td><td>${R2(k.pag-k.pagJ)}</td><td>${R2(k.parteT)}</td></tr>
           ${k.reserva>0?`<tr><td>reserva</td><td></td><td></td><td>${R2(k.reserva)}</td></tr>`:''}</tbody></table>
         <p class="fa-sit">${Math.abs(k.acerto)<0.01&&Math.abs(k.rep)<0.01?'':`já repassado: ${R2(Math.abs(k.rep))} · ${txtFalta}`}
@@ -2043,7 +2053,7 @@ function finMes(){
     ${tabelaFin('recebimentos',doMes.filter(l=>l.k==='e'),'Nada para receber neste mês.')}
     ${tabelaFin('despesas',doMes.filter(l=>l.k==='d'),'Nenhuma despesa neste mês.')}
     <section class="fsec"><h2>repasses entre as sócias <span class="sub">do acerto de ${mesDe(m+'-01')}</span></h2><div class="tab-wrap"><table class="tab ftab"><tbody>
-      ${reps.map(l=>`<tr><td class="dt">${curta(l.data)}</td><td><button class="lnk forte" data-fab="${l.id}">${l.por==='J'?'Júlia → Thainá':'Thainá → Júlia'}</button>${l.desc?` <span class="sub">${esc(l.desc)}</span>`:''}</td><td class="num">${R2(l.valor)}</td></tr>`).join('')||'<tr><td class="vazio">Nenhum repasse registrado para este mês.</td></tr>'}
+      ${reps.map(l=>`<tr><td class="dt">${curta(l.data)}</td><td><button class="lnk forte" data-fab="${l.id}">${l.por==='J'?'Julia → Thainá':'Thainá → Julia'}</button>${l.desc?` <span class="sub">${esc(l.desc)}</span>`:''}</td><td class="num">${R2(l.valor)}</td></tr>`).join('')||'<tr><td class="vazio">Nenhum repasse registrado para este mês.</td></tr>'}
     </tbody></table></div></section>
     <p class="nota">Marquem a caixinha quando pagarem ou receberem: vale o valor previsto, na data do vencimento (ou hoje, se ainda não venceu). Para mudar valor ou data, cliquem no nome.</p>`;
 }
@@ -2059,11 +2069,11 @@ function finAno(){
   const a=D.fmes.slice(0,4),ms=Array.from({length:12},(_,i)=>a+'-'+String(i+1).padStart(2,'0')),L=todos(a+'-12'),c=FC();
   const ks=ms.map(m=>({m,prev:m>MES_HOJE,...contas(L,m,m>MES_HOJE)}));   /* este mês: igual à tela do mês (só o que já foi pago e recebido) */
   const t=ks.reduce((s,k)=>{['rec','pag','res','reserva','parteJ','parteT','acerto','rep'].forEach(x=>s[x]=(s[x]||0)+k[x]);return s},{});
-  const duas=k=>Math.abs(k.parteJ-k.parteT)<0.5?R(k.parteJ):`Júlia ${R(k.parteJ)} <span class="sub">· Thainá ${R(k.parteT)}</span>`;   /* divisão diferente de 50/50: mostra as duas partes */
+  const duas=k=>Math.abs(k.parteJ-k.parteT)<0.5?R(k.parteJ):`Julia ${R(k.parteJ)} <span class="sub">· Thainá ${R(k.parteT)}</span>`;   /* divisão diferente de 50/50: mostra as duas partes */
   const bar=(v,meta)=>meta?`<span class="fbar"><i style="width:${Math.max(0,Math.min(100,v/meta*100))}%"></i></span> ${Math.round(v/meta*100)}%`:'';
   $('#fin').innerHTML=`<div class="fmes-cab"><button class="btn sec" data-fano="-1" aria-label="Ano anterior">‹</button><h2>${a}</h2><button class="btn sec" data-fano="1" aria-label="Próximo ano">›</button>
       <span class="dir"><span class="seg" role="group" aria-label="Ver como">${[['tabela','tabela'],['grafico','gráfico']].map(([v,l])=>`<button data-fanovis="${v}" aria-pressed="${(D.fanoVis||'tabela')===v}">${l}</button>`).join('')}</span></span></div>
-    ${D.fanoVis==='grafico'?graficoAno(ks,t,c):`<div class="tab-wrap"><table class="tab fano"><thead><tr><th>mês</th><th>entrou</th><th>saiu</th><th>resultado</th><th>reserva</th><th>cada sócia</th><th>acerto da Júlia</th><th>repassado</th><th>meta de vendas</th></tr></thead><tbody>
+    ${D.fanoVis==='grafico'?graficoAno(ks,t,c):`<div class="tab-wrap"><table class="tab fano"><thead><tr><th>mês</th><th>entrou</th><th>saiu</th><th>resultado</th><th>reserva</th><th>cada sócia</th><th>acerto da Julia</th><th>repassado</th><th>meta de vendas</th></tr></thead><tbody>
     ${ks.map(k=>`<tr class="${k.prev?'prev':''}"><td><button class="lnk forte" data-fir="${k.m}">${MESES[+k.m.slice(5)-1]}</button>${k.prev?' <span class="sub">previsto</span>':k.m===MES_HOJE?' <span class="sub">até hoje</span>':''}${c.fechados[k.m]?' <span class="sub">fechado</span>':''}</td>
       <td class="num">${R(k.rec)}</td><td class="num">${R(k.pag)}</td><td class="num ${k.res<0?'neg':''}">${R(k.res)}</td><td class="num">${R(k.reserva)}</td>
       <td class="num ${c.metaRet&&k.parteJ>=c.metaRet?'bom':''}">${duas(k)}</td><td class="num">${R(k.acerto)}</td><td class="num">${R(k.rep)}</td><td class="fmeta">${bar(k.rec,c.metaCom)}</td></tr>`).join('')}
@@ -2136,7 +2146,7 @@ function painelFin(g,id){
     ${l.virt?`<p class="nota">${l.dasDe?`Imposto calculado sozinho: ${num(c.das)}% da parcela, vence dia ${c.diaDas} do mês seguinte.`:'Conta fixa que aparece sozinha todo mês.'} Mudar aqui muda só este mês.</p>`:''}
     ${!l.virt&&!tr&&(parcelaDe(l)||fixaDe(l)[0])?`<p class="nota">${parcelaDe(l)?'Veio do DAS automático da parcela. Se apagarem, o DAS desta parcela não volta.':'Veio da conta fixa: mudar aqui muda só este mês. Se apagarem, a conta fixa não volta neste mês.'}</p>`:''}
     <form class="campos" autocomplete="off" onsubmit="return false">
-    ${l.k==='r'?`<div class="campo"><label for="fl-por">quem repassa</label><select id="fl-por" data-fl="por" ${dis}><option value="T" ${l.por!=='J'?'selected':''}>Thainá → Júlia</option><option value="J" ${l.por==='J'?'selected':''}>Júlia → Thainá</option></select></div>
+    ${l.k==='r'?`<div class="campo"><label for="fl-por">quem repassa</label><select id="fl-por" data-fl="por" ${dis}><option value="T" ${l.por!=='J'?'selected':''}>Thainá → Julia</option><option value="J" ${l.por==='J'?'selected':''}>Julia → Thainá</option></select></div>
       <div class="campo"><label for="fl-mes">acerto de qual mês</label><input id="fl-mes" type="month" data-fl="mes" value="${esc(l.mes)}" ${dis}></div>
       ${cp('data','data do repasse','date')}${cp('valor','valor (R$)','number')}${cp('desc','observação')}`
     :`${cp('desc','descrição')}
@@ -2162,7 +2172,7 @@ function painelRegrasFin(g){
   g.innerHTML=`<button class="fechar" data-fecha aria-label="Fechar">×</button>
     <div class="gav-cab"><span class="ic">${ICO.regras}</span><div><h2>regras do financeiro</h2><p>As contas do app seguem estas regras. Dá para mudar quando quiserem.</p></div></div>
     <section class="rg"><h3>${ICO.divide}divisão entre as sócias</h3><p class="exp">Quanto do que sobra no mês fica com cada uma. Mudando uma, a outra completa os 100%.</p>
-      <div class="duas"><div class="socia J"><label for="fr-julia">Júlia</label><span class="pc"><input id="fr-julia" type="number" min="0" max="100" step="any" data-fr="julia" value="${esc(j)}"> %</span></div>
+      <div class="duas"><div class="socia J"><label for="fr-julia">Julia</label><span class="pc"><input id="fr-julia" type="number" min="0" max="100" step="any" data-fr="julia" value="${esc(j)}"> %</span></div>
         <div class="socia T"><label for="fr-thaina">Thainá</label><span class="pc"><input id="fr-thaina" type="number" min="0" max="100" step="any" data-fr-t value="${esc(Math.round((100-j)*100)/100)}"> %</span></div></div>
       <div class="campo"><label for="fr-conta">em que conta entra o dinheiro dos clientes</label><select id="fr-conta" data-fr="conta">${opQuem(c.conta)}</select></div></section>
     <section class="rg"><h3>${ICO.cofre}reserva do escritório</h3><p class="exp">Parte do resultado positivo que fica guardada antes da divisão.</p>
@@ -2200,7 +2210,7 @@ document.addEventListener('click',ev=>{
     if(l0){const[fid,fm]=fixaDe(l0),f=fid&&FC().fixas.find(x=>x.id===fid);if(f&&fm){f.pula=[...new Set([...(f.pula||[]),fm])];volta=' A conta fixa não volta neste mês.'}
       const pa=parcelaDe(l0)&&D.fin.find(x=>x.id===parcelaDe(l0));if(pa){pa.semDas=true;volta=' O DAS desta parcela não volta neste mês.'}}
     D.fin=D.fin.filter(l=>l.id!==d.fapaga&&!(l.dasDe===d.fapaga&&!pago(l)));fApaga=null;aberta=null;guardar();render();toast((ficou?'Lançamento apagado. O DAS já pago dele continua lançado.':'Lançamento apagado.')+volta)}
-  else if('ffecha' in d){FC().fechados[D.fmes]={por:membro?membro.nome:P[D.eu],em:HOJE,julia:+FC().julia||0,res:pctRes(D.fmes)};guardar();render();toast('Mês fechado. O que foi pago nele fica travado.')}
+  else if('ffecha' in d){FC().fechados[D.fmes]={por:membro?nomeM():P[D.eu],em:HOJE,julia:+FC().julia||0,res:pctRes(D.fmes)};guardar();render();toast('Mês fechado. O que foi pago nele fica travado.')}
   else if('freabre' in d){if(fReabre!==D.fmes){fReabre=D.fmes;render();return}delete FC().fechados[D.fmes];fReabre=null;guardar();render();toast('Mês reaberto.')}
   else if('ffAdd' in d){FC().fixas.push({id:uid('x'),desc:'Nova conta',cat:'',sub:'',valor:0,dia:10,por:FC().conta,desde:MES_HOJE,ate:''});guardar();render()}
   else if(d.ffDel!==undefined){FC().fixas.splice(+d.ffDel,1);guardar();render()}
@@ -2240,7 +2250,7 @@ document.addEventListener('change',ev=>{
   if(d.ff){const[i,k]=d.ff.split(':'),f=c.fixas[+i];if(!f)return;
     if(k==='catsub'){const[a,b]=el.value.split('|');f.cat=a||'';f.sub=b||''}else if(k==='valor')valorFixa(f,+el.value||0);else if(k==='dia')f[k]=+el.value||0;else f[k]=el.value.trim();
     guardar();return}
-  if(d.fr==='julia'&&(+el.value<0||+el.value>100)){el.value=Math.min(100,Math.max(0,+el.value||0));toast('A parte da Júlia vai de 0 a 100%. Ficou '+el.value+'%.')}
+  if(d.fr==='julia'&&(+el.value<0||+el.value>100)){el.value=Math.min(100,Math.max(0,+el.value||0));toast('A parte da Julia vai de 0 a 100%. Ficou '+el.value+'%.')}
   if(d.fr){c[d.fr]=d.fr==='conta'?el.value:+el.value||0;guardar();if(d.fr==='julia'){const t=$('#fr-thaina');if(t)t.value=Math.round((100-c.julia)*100)/100}if(D.aba==='financeiro')telaFin();return}
   if(d.frr){const[i,k]=d.frr.split(':');c.reservas[+i][k]=k==='p'?+el.value||0:el.value;guardar();if(D.aba==='financeiro')telaFin();return}
   if('frT' in d){const v=Math.min(100,Math.max(0,+el.value||0));c.julia=Math.round((100-v)*100)/100;guardar();gaveta();if(D.aba==='financeiro')telaFin();return}
