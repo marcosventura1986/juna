@@ -14,8 +14,8 @@
 /* Mesmo visual do protótipo que elas aprovaram: faixa vinho no topo, creme no fundo, cartões em papel. */
 :root{
   --creme:#e2e1d7; --creme-2:#d4cebf; --creme-3:#ebeae2; --papel:#f4f3ec;
-  --vinho:#4b0e0c; --vinho-sua:#7a4a44; --terracota:#ad573b; --turquesa:#57c4bf; --turquesa-esc:#2f8f8a;
-  --rosado:#d9bfb4; --cinza:#8f8580; --atraso:#b3261e;
+  --vinho:#4b0e0c; --vinho-sua:#7a4a44; --terracota:#ad573b; --turquesa:#57c4bf; --turquesa-esc:#1f6f6b;
+  --rosado:#d9bfb4; --cinza:#655c57; --atraso:#b3261e;
   --marca:"Rammetto One","Arial Rounded MT Bold",system-ui,sans-serif;
   --texto:"Jost","Futura","Century Gothic",system-ui,sans-serif;
   color-scheme:light;
@@ -31,7 +31,7 @@ button{cursor:pointer}
 .rot{font-size:12.5px;color:var(--vinho-sua);letter-spacing:.02em}
 .nota{font-size:13px;color:var(--vinho-sua);margin:0}
 .av{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:10.5px;font-weight:600;flex:none;color:var(--papel)}
-.av.J{background:var(--turquesa-esc)} .av.T{background:var(--terracota)} .av.E{background:var(--cinza)} .av.C{background:var(--vinho)}
+.avs2{display:inline-flex;flex:none} .tcard .meta .avs2,.stk .avs2{margin-left:auto} .avs2 .av{margin-left:0!important} .avs2 .av+.av{margin-left:-5px!important;box-shadow:0 0 0 1.5px var(--papel)} .av.J{background:var(--turquesa-esc)} .av.T{background:var(--terracota)} .av.E{background:var(--cinza)} .av.C{background:var(--vinho)}
 .btn{border:1px solid var(--vinho);background:var(--vinho);color:var(--creme);border-radius:999px;padding:6px 16px;font-size:14px;white-space:nowrap}
 .btn.sec{background:transparent;color:var(--vinho)}
 .btn.rodando{background:var(--terracota);border-color:var(--terracota)}
@@ -143,7 +143,7 @@ button{cursor:pointer}
 .ent{border:0;text-align:left;border-radius:4px;padding:3px 6px;font-size:12px;line-height:1.25;background:var(--creme-3);display:grid;gap:1px;min-width:0}
 .ent b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ent span{color:var(--vinho-sua);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
-.ent.J{box-shadow:inset 3px 0 0 var(--turquesa-esc)} .ent.T{box-shadow:inset 3px 0 0 var(--terracota)} .ent.E{box-shadow:inset 3px 0 0 var(--cinza)} .ent.C{box-shadow:inset 3px 0 0 var(--vinho)}
+.ent.J{box-shadow:inset 3px 0 0 var(--turquesa-esc)} .ent.T{box-shadow:inset 3px 0 0 var(--terracota)} .ent.JT{box-shadow:inset 3px 0 0 var(--turquesa-esc),inset 6px 0 0 var(--terracota)} .ent.E{box-shadow:inset 3px 0 0 var(--cinza)} .ent.C{box-shadow:inset 3px 0 0 var(--vinho)}
 .ent.ok{opacity:.5;text-decoration:line-through}
 .ent.atr{background:#f6dcd8}
 .dia.folga{background:repeating-linear-gradient(135deg,var(--creme-3) 0 6px,var(--creme) 6px 12px)}
@@ -522,7 +522,10 @@ const COL=[['prox','próximas'],['faz','fazendo agora'],['cli','esperando o clie
 const NCOL=Object.fromEntries(COL);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const av=p=>`<span class="av ${p}" title="${P[p]}">${P[p][0]}</span>`;
+const av1=p=>`<span class="av ${p}" title="${P[p]}">${P[p][0]}</span>`;
+const av=p=>p==='JT'?`<span class="avs2" title="${PQ.JT}">${av1('J')}${av1('T')}</span>`:av1(p);
+const PQ={J:P.J,T:P.T,JT:'Júlia e Thainá',E:P.E,C:P.C};   /* quem faz a tarefa: JT = as duas sócias juntas */
+const de=(t,k)=>t.q===k||(t.q==='JT'&&(k==='J'||k==='T'));   /* a tarefa é desta pessoa? */
 const hm=s=>{s=Math.floor(s||0);return Math.floor(s/3600)+'h'+String(Math.floor(s%3600/60)).padStart(2,'0')};
 /* identificador único mesmo com as duas mexendo ao mesmo tempo em computadores diferentes */
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -780,7 +783,7 @@ const NSIT=Object.fromEntries(SIT);
    - nuvem (site publicado): cada tarefa, projeto e a lista de feriados vira uma linha no banco, e as duas veem a mesma coisa. */
 const SB_URL='https://xisxntlawrtmpkltfghx.supabase.co';
 const SB_CHAVE='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhpc3hudGxhd3J0bXBrbHRmZ2h4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTk4MzYsImV4cCI6MjExMjAzNTgzNn0.9ccPpdR2pOj4iZPaXRuONH5CozOH0cU3riQAltEB0AQ';   /* chave pública: sozinha não abre nada, o banco só responde a quem entrou com e-mail e senha */
-const VERSAO='2026-12-06i';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
+const VERSAO='2026-12-08a';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
 const NUVEM=!!(window.supabase&&(location.hostname.endsWith('github.io')||/[?&]nuvem/.test(location.search)));
 /* pedido ao banco que não responde em 20 s desiste (a trava de enviar/receber solta e tenta de novo) */
 function fetchLimite(u,o={}){const c=new AbortController();if(o.signal){if(o.signal.aborted)c.abort();else o.signal.addEventListener('abort',()=>c.abort())}
@@ -1021,7 +1024,7 @@ function noQuadro(t){
   return t.etapa===etapaAtual(t.proj);
 }
 function filtradas(lista){
-  return lista.filter(t=>(D.fPes==='todas'||t.q===D.fPes)&&(D.fProj==='todos'||t.proj===D.fProj));
+  return lista.filter(t=>(D.fPes==='todas'||de(t,D.fPes))&&(D.fProj==='todos'||t.proj===D.fProj));
 }
 const segundos=t=>segGuardados(t)+(rodando&&rodando.id===t.id?(Date.now()-rodando.desde)/1000:0);
 
@@ -1077,7 +1080,7 @@ function semana(){
   const q=D.fPes!=='todas'?D.fPes:D.eu;
   const dow=dt(HOJE).getDay(),base=dow===6?soma(HOJE,2):dow===0?soma(HOJE,1):HOJE;   /* no fim de semana já mostra a semana que vem */
   const ini=segundaDe(soma(base,semDesl*7)),fimS=soma(ini,6);
-  const delas=D.tarefas.filter(t=>t.q===q&&(D.fProj==='todos'||t.proj===D.fProj));
+  const delas=D.tarefas.filter(t=>de(t,q)&&(D.fProj==='todos'||t.proj===D.fProj));
   const porPrazo=(a,b)=>(a.prazo||'9').localeCompare(b.prazo||'9');
   const atr=delas.filter(atrasada).sort(porPrazo);
   /* no sábado e no domingo: o que tem prazo hoje ou neste fim de semana (a semana mostrada já é a seguinte) */
@@ -1110,7 +1113,7 @@ function stk(t){
     ${atr?`<span class="pz atr">venceu ${curta(t.prazo)}</span>`:!ok&&t.int&&t.int!==t.prazo?`<span class="onde">entrega interna ${curta(t.int)}</span>`:''}</div></div>`;
 }
 function frase(){
-  const minhas=D.tarefas.filter(t=>t.q===D.eu&&t.st!=='ok');
+  const minhas=D.tarefas.filter(t=>de(t,D.eu)&&t.st!=='ok');
   const atr=minhas.filter(atrasada).length;
   const semana=minhas.filter(t=>t.prazo>=HOJE&&t.prazo<=soma(HOJE,7)).length;
   if(!minhas.length)return'nada aberto com você.';
@@ -1124,7 +1127,7 @@ function estE(pid,eid){const ts=tksEt(pid,eid),f=ts.filter(t=>t.st==='ok').lengt
   return ts.length&&f===ts.length?'feito':(f>0||ts.some(t=>t.st==='faz'||t.st==='cli'&&t.q!=='C'))?'and':''}
 function pctP(pid){const ts=D.tarefas.filter(t=>t.proj===pid&&t.fluxo);return ts.length?Math.round(ts.filter(t=>t.st==='ok').length/ts.length*100):0}
 function faseDe(pid){const a=etapaAtual(pid);if(!a)return'concluído';const f=D.modelo.find(f=>f.etapas.some(e=>e.id===a));return f?f.nome:''}
-const pessoasE=(pid,eid,e)=>{const ts=tksEt(pid,eid);return[...new Set((ts.length?ts:e.tk).map(t=>t.q))]};
+const pessoasE=(pid,eid,e)=>{const ts=tksEt(pid,eid);return[...new Set((ts.length?ts:e.tk).flatMap(t=>t.q==='JT'?['J','T']:[t.q]))]};
 function telaProjetos(){
   const ps=D.projetos;
   if(!ps.length){$('#tela').innerHTML=`<div class="cab"><div><h1>projetos</h1><div class="det">Nenhum projeto ainda.</div></div></div>
@@ -1175,7 +1178,7 @@ function etapaVer(e,n,p,a){
     ${corpo}${dec}${x.nota&&mostra?`<p class="e-nota">${esc(x.nota)}</p>`:''}</div>`;
 }
 function etapaEd(e,n,fi,ei){
-  const op=v=>Object.keys(P).map(k=>`<option value="${k}" ${k===v?'selected':''}>${P[k]}</option>`).join('');
+  const op=v=>Object.keys(PQ).map(k=>`<option value="${k}" ${k===v?'selected':''}>${PQ[k]}</option>`).join('');
   const k=fi+':'+ei;
   const l=listaDe(e);
   return `<div class="etapa" data-ke="${k}"><div class="ed-cab"><span class="alca" draggable="true" data-arrm="${k}" title="Arraste para mudar a etapa de lugar" aria-label="Arrastar etapa">⋮⋮</span><input class="ed-tit" data-me="${k}" value="${esc(e.nome)}" aria-label="Nome da etapa ${n}"></div>
@@ -1193,9 +1196,9 @@ function painelEtapa(g,eid){
     <span class="rot">${esc(p.nome)} · etapa ${et(eid).n}</span><h2>${esc(e.nome)}</h2>
     <div class="quem">${pessoasE(p.id,eid,e).map(q=>`<span>${av(q)}${P[q]}</span>`).join('')}</div>
     ${x.nota?`<p class="nota">${esc(x.nota)}</p>`:''}${x.marco?`<p class="marco">${esc(x.marco)}</p>`:''}
-    <div class="tarefas">${ts.map(t=>`<div class="tk-ed ${t.st==='ok'?'ok':''}"><input type="checkbox" data-tk-ok="${t.id}" ${t.st==='ok'?'checked':''} aria-label="Pronta: ${esc(t.t)}"><input type="text" value="${esc(t.t)}" data-cel="${t.id}:t" aria-label="Nome da tarefa"><select data-cel="${t.id}:q" aria-label="Quem faz">${Object.keys(P).map(k=>`<option value="${k}" ${t.q===k?'selected':''}>${P[k]}</option>`).join('')}</select><button class="x" data-apaga-tk="${t.id}" aria-label="Apagar ${esc(t.t)}" title="Apagar">×</button>
+    <div class="tarefas">${ts.map(t=>`<div class="tk-ed ${t.st==='ok'?'ok':''}"><input type="checkbox" data-tk-ok="${t.id}" ${t.st==='ok'?'checked':''} aria-label="Pronta: ${esc(t.t)}"><input type="text" value="${esc(t.t)}" data-cel="${t.id}:t" aria-label="Nome da tarefa"><select data-cel="${t.id}:q" aria-label="Quem faz">${Object.keys(PQ).map(k=>`<option value="${k}" ${t.q===k?'selected':''}>${PQ[k]}</option>`).join('')}</select><button class="x" data-apaga-tk="${t.id}" aria-label="Apagar ${esc(t.t)}" title="Apagar">×</button>
       <span class="pz">${t.st==='ok'?'feita '+curta(t.concl):t.prazo?'prazo '+curta(t.prazo):''}${atrasada(t)?' · <b style="color:var(--atraso)">atrasada</b>':''} · <button class="lnk" data-abre="${t.id}">datas e detalhes</button></span></div>`).join('')||'<p class="nota">Nenhuma tarefa nesta etapa.</p>'}</div>
-    <div class="linha-add"><input id="et-nova" aria-label="Nova tarefa nesta etapa" placeholder="nova tarefa nesta etapa" style="flex:1"><select id="et-q" aria-label="Quem faz">${Object.keys(P).map(k=>`<option value="${k}" ${k===D.eu?'selected':''}>${P[k]}</option>`).join('')}</select><button class="btn sec" data-add-tk="${eid}">incluir</button></div>
+    <div class="linha-add"><input id="et-nova" aria-label="Nova tarefa nesta etapa" placeholder="nova tarefa nesta etapa" style="flex:1"><select id="et-q" aria-label="Quem faz">${Object.keys(PQ).map(k=>`<option value="${k}" ${k===D.eu?'selected':''}>${PQ[k]}</option>`).join('')}</select><button class="btn sec" data-add-tk="${eid}">incluir</button></div>
     ${modo==='2'?`<div class="bloco"><span class="rot">fornecedores · E = enviado, R = recebido</span>
       ${fo.length?`<div class="forn"><span class="h">fornecedor</span><span class="h">E</span><span class="h">R</span><span></span>
         ${fo.map((f,i)=>`<span>${esc(f.n)}</span><input type="checkbox" data-forn="${eid}:${i}:e" ${f.e?'checked':''} aria-label="Enviado para ${esc(f.n)}"><input type="checkbox" data-forn="${eid}:${i}:r" ${f.r?'checked':''} aria-label="Recebido de ${esc(f.n)}"><button class="x" data-del-forn="${eid}:${i}" aria-label="Tirar ${esc(f.n)}">×</button>`).join('')}</div>`:''}
@@ -1351,7 +1354,7 @@ function linha(t){
     <td class="arr" draggable="true" data-arr="${t.id}" title="Arraste para mudar a ordem ou a etapa" aria-label="Arrastar">⋮⋮</td>
     <td><input type="text" value="${esc(t.t)}" data-cel="${t.id}:t" aria-label="Tarefa"></td>
     <td>${t.proj===ESCRITORIO?'<span class="sub">escritório</span>':`<select data-cel="${t.id}:etapa" aria-label="Etapa"><option value="">avulsa</option>${FLUXO.map(e=>`<option value="${e[0]}" ${t.etapa===e[0]?'selected':''}>${et(e[0]).n}. ${esc(e[1])}</option>`).join('')}</select>`}</td>
-    <td><select data-cel="${t.id}:q" aria-label="Quem">${Object.keys(P).map(k=>`<option value="${k}" ${t.q===k?'selected':''}>${P[k]}</option>`).join('')}</select></td>
+    <td><select data-cel="${t.id}:q" aria-label="Quem">${Object.keys(PQ).map(k=>`<option value="${k}" ${t.q===k?'selected':''}>${PQ[k]}</option>`).join('')}</select></td>
     <td>${d('ini')}</td><td>${d('fim')}</td><td>${d('int')}</td>
     <td class="${atrasada(t)?'atr-d':''}">${d('prazo')}</td><td>${d('concl')}</td>
     <td><select data-cel="${t.id}:st" aria-label="Situação">${COL.map(([k,l])=>`<option value="${k}" ${t.st===k?'selected':''}>${l}</option>`).join('')}</select></td>
@@ -1406,7 +1409,7 @@ function gaveta(){
       <div class="campo l"><label for="g-t">tarefa</label><input id="g-t" name="t" value="${esc(t.t)}" required></div>
       <div class="campo"><label for="g-proj">projeto</label><select id="g-proj" name="proj">${opcProj.map(([k,l])=>`<option value="${k}" ${t.proj===k?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
       <div class="campo"><label for="g-etapa">etapa do fluxo</label><select id="g-etapa" name="etapa" ${t.proj===ESCRITORIO?'disabled':''}><option value="">${t.proj===ESCRITORIO?'tarefa do escritório':'avulsa (fora do fluxo)'}</option>${opcEtapa.map(e=>`<option value="${e[0]}" ${t.etapa===e[0]?'selected':''}>${et(e[0]).n}. ${esc(e[1])}</option>`).join('')}</select></div>
-      <div class="campo"><label for="g-q">quem faz</label><select id="g-q" name="q">${Object.keys(P).map(k=>`<option value="${k}" ${t.q===k?'selected':''}>${P[k]}</option>`).join('')}</select></div>
+      <div class="campo"><label for="g-q">quem faz</label><select id="g-q" name="q">${Object.keys(PQ).map(k=>`<option value="${k}" ${t.q===k?'selected':''}>${PQ[k]}</option>`).join('')}</select></div>
       <div class="campo"><label for="g-st">situação</label><select id="g-st" name="st">${COL.map(([k,l])=>`<option value="${k}" ${t.st===k?'selected':''}>${l}</option>`).join('')}</select></div>
       <div class="campo"><label for="g-ini">início</label><input type="date" id="g-ini" name="ini" value="${t.ini||''}"></div>
       <div class="campo"><label for="g-fim">fim</label><input type="date" id="g-fim" name="fim" value="${t.fim||''}"></div>
