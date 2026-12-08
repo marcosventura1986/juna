@@ -801,7 +801,7 @@ const NSIT=Object.fromEntries(SIT);
    - nuvem (site publicado): cada tarefa, projeto e a lista de feriados vira uma linha no banco, e as duas veem a mesma coisa. */
 const SB_URL='https://xisxntlawrtmpkltfghx.supabase.co';
 const SB_CHAVE='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhpc3hudGxhd3J0bXBrbHRmZ2h4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTk4MzYsImV4cCI6MjExMjAzNTgzNn0.9ccPpdR2pOj4iZPaXRuONH5CozOH0cU3riQAltEB0AQ';   /* chave pública: sozinha não abre nada, o banco só responde a quem entrou com e-mail e senha */
-const VERSAO='2026-12-08f';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
+const VERSAO='2026-12-08g';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
 const NUVEM=!!(window.supabase&&(location.hostname.endsWith('github.io')||/[?&]nuvem/.test(location.search)));
 /* pedido ao banco que não responde em 20 s desiste (a trava de enviar/receber solta e tenta de novo) */
 function fetchLimite(u,o={}){const c=new AbortController();if(o.signal){if(o.signal.aborted)c.abort();else o.signal.addEventListener('abort',()=>c.abort())}
@@ -962,11 +962,13 @@ async function receber(){
   if(pendentes())agendarEnvio();else estadoNuvem('salvo');
   return true;
 }
-/* campos que vão para a tela sem passar por esc() (ids, datas, códigos): só letras, números, - _ : . */
+/* campos que vão para a tela sem passar por esc() (ids, datas, códigos): recusa só o que quebraria o HTML
+   (aspas, < > & e crase). Texto normal, com espaço e acento (prazo das fases, nome de projeto), passa. */
 const CRUS=new Set(['id','proj','etapa','q','st','k','data','enviada','fechada','brief','ini','fim','int','prazo','concl','venc','desde','ate','mes']);
 function limpo(v,k){if(Array.isArray(v))return v.every(x=>limpo(x));if(v&&typeof v==='object')return Object.entries(v).every(([a,b])=>limpo(b,a));
-  return !(k&&CRUS.has(k)&&typeof v==='string'&&/[^\w.:-]/.test(v))}
-const linhaOk=r=>{const ok=typeof r.id==='string'&&/^[\w.:-]+$/.test(r.id)&&(r.apagado||!r.dados||limpo(r.dados));if(!ok)console.warn('registro recusado',r.id);return ok};
+  return !(k&&CRUS.has(k)&&typeof v==='string'&&PERIGO.test(v))}
+const PERIGO=/[<>"'`&]/;
+const linhaOk=r=>{const ok=typeof r.id==='string'&&r.id.length>2&&!PERIGO.test(r.id)&&(r.apagado||!r.dados||limpo(r.dados));if(!ok)console.warn('registro recusado',r.id);return ok};
 function aplicar(id,dados,apagado){
   const chave=id.slice(2);
   if(id.startsWith('t:')){D.tarefas=D.tarefas.filter(t=>t.id!==chave);if(!apagado&&dados)D.tarefas.push(dados)}
@@ -1397,7 +1399,8 @@ function moverFim(id,eid){const t=D.tarefas.find(x=>x.id===id);if(!t)return rend
 function datasNaEtapa(pid,eid,sem){const ts=tksEt(pid,eid).filter(x=>x.id!==sem&&x.prazo).sort((a,b)=>a.prazo.localeCompare(b.prazo)),b=ts[ts.length-1];
   if(b&&b.prazo>=HOJE){const ini=b.ini&&b.ini<=b.prazo?b.ini:paraUtil(HOJE);return{ini,fim:b.prazo,prazo:b.prazo,int:b.int||somaUteis(b.prazo,-3)}}
   const ini=paraUtil(HOJE),prazo=somaUteis(ini,3);return{ini,fim:prazo,prazo,int:somaUteis(prazo,-3)}}
-function trocaEtapa(t,eid){if(t.etapa===eid)return;const dt=t.st==='ok'?null:datasNaEtapa(t.proj,eid,t.id);mudar(t,'etapa',eid);if(dt){Object.assign(t,dt);t.intAuto=true}}
+function trocaEtapa(t,eid){if(t.etapa===eid)return;const dt=t.st==='ok'?null:datasNaEtapa(t.proj,eid,t.id);mudar(t,'etapa',eid);
+  if(dt){t.intAuto=true;mudar(t,'ini',dt.ini);mudar(t,'prazo',dt.prazo);if(t.int!==dt.int)mudar(t,'int',dt.int);t.intAuto=true;t.fim=dt.fim}}   /* por mudar: limpa o que depende das datas (repetição etc.) */
 function moverAntes(id,alvoId){
   if(id===alvoId)return;
   const t=D.tarefas.find(x=>x.id===id),alvo=D.tarefas.find(x=>x.id===alvoId);if(!t||!alvo)return;
@@ -1802,7 +1805,7 @@ async function zapPDF(o){
   const tel=(o.tel||'').replace(/\D/g,''),fone=tel?(tel.length<=11?'55'+tel:tel):'';
   const msg=`Olá, ${o.cliente||''}! Segue a proposta da Juná Arquitetura.`;
   const celular=/Android|iPhone|iPad/i.test(navigator.userAgent)&&!!navigator.share;
-  const jan=celular?null:window.open('about:blank','_blank');     /* abre já, para o navegador não bloquear */
+  const jan=celular?null:window.open('about:blank','_blank');if(jan)jan.opener=null;     /* abre já, para o navegador não bloquear */
   toast('Montando a proposta…');
   try{
     const doc=await gerarPDF(o),arq=new File([doc.output('blob')],nomePDF(o),{type:'application/pdf'});
@@ -2372,7 +2375,7 @@ document.addEventListener('click',ev=>{
     crAte='';pararCronometro(z);guardar();render();toast('Cronômetro parado nesse horário.')}
   else if(d.apr){aplicarApr(d.apr)}
   else if('msgCopia' in d){const t=$('#msg-txt').value;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Mensagem copiada.'),()=>{$('#msg-txt').select();toast('Selecionei o texto: é só copiar.')})}
-  else if(d.msgZap!==undefined){const tel=(d.msgZap||'').replace(/\D/g,''),fone=tel?(tel.length<=11?'55'+tel:tel):'';window.open(`https://wa.me/${fone}?text=${encodeURIComponent($('#msg-txt').value)}`,'_blank')}
+  else if(d.msgZap!==undefined){const tel=(d.msgZap||'').replace(/\D/g,''),fone=tel?(tel.length<=11?'55'+tel:tel):'';{const w=window.open(`https://wa.me/${fone}?text=${encodeURIComponent($('#msg-txt').value)}`,'_blank');if(w)w.opener=null}}
 });
 document.addEventListener('input',ev=>{if(ev.target.id==='msg-txt'&&typeof aberta==='string'&&aberta.startsWith('msg:'))msgEdit={pid:aberta.slice(4),txt:ev.target.value}});
 
@@ -2464,6 +2467,7 @@ function toast(msg){const el=$('#toast');el.textContent=msg;el.hidden=false;clea
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;
   const d=b.dataset;
+  if(d.apagaTk===undefined)apagandoTk=null;   /* o "apagar?" vale só para o clique seguinte */
   if(d.vista){D.vista=d.vista;guardar();render()}
   else if(d.pes){D.fPes=d.pes;guardar();render()}
   else if('nova' in d){novaTarefa.r=null;aberta='nova';gaveta();$('#g-t').focus()}
@@ -2497,7 +2501,7 @@ document.addEventListener('click',ev=>{
     const nome=inp.value.trim();if(!nome){inp.focus();return}
     const ts=tksEt(D.sel,d.addTk).sort(ordemTabela);ts.forEach((x,i)=>x.ord=i*10);   /* a nova entra no fim da lista */
     const dt=datasNaEtapa(D.sel,d.addTk);
-    D.tarefas.push({id:uid('t'),proj:D.sel,etapa:d.addTk,t:nome,q:sq.value,st:sq.value==='C'?'cli':'prox',...dt,concl:'',s:0,principal:false,fluxo:true,ord:ts.length*10});
+    D.tarefas.push({id:uid('t'),proj:D.sel,etapa:d.addTk,t:nome,q:sq.value,st:sq.value==='C'?'cli':'prox',...dt,intAuto:true,concl:'',s:0,principal:false,fluxo:true,ord:ts.length*10});
     guardar();render();toast(`Tarefa incluída em "${et(d.addTk).nome}".`);const ni=document.querySelector(`[data-nova="${d.addTk}"]`);if(ni)ni.focus()}
   else if(d.sem!==undefined){semDesl=d.sem==='0'?0:semDesl+Number(d.sem);render()}
   else if(d.addSug){const[eid,nome]=d.addSug.split('|');const p=D.projetos.find(x=>x.id===D.sel);if(!p)return;
