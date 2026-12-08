@@ -19,7 +19,7 @@
 /* Mesmo visual do protótipo que elas aprovaram: faixa vinho no topo, creme no fundo, cartões em papel. */
 :root{
   --creme:#e2e1d7; --creme-2:#d4cebf; --creme-3:#ebeae2; --papel:#f4f3ec;
-  --vinho:#4b0e0c; --vinho-sua:#7a4a44; --terracota:#ad573b; --turquesa:#57c4bf; --turquesa-esc:#1f6f6b;
+  --vinho:#4b0e0c; --vinho-sua:#7a4a44; --terracota:#9a4a30; --turquesa:#57c4bf; --turquesa-esc:#1f6f6b;
   --rosado:#d9bfb4; --cinza:#655c57; --atraso:#b3261e;
   --marca:"Rammetto One","Arial Rounded MT Bold",system-ui,sans-serif;
   --texto:"Jost","Futura","Century Gothic",system-ui,sans-serif;
@@ -213,6 +213,7 @@ button{cursor:pointer}
 .chave i.f{background:var(--vinho)} .chave i.a{background:repeating-linear-gradient(135deg,var(--terracota) 0 2px,transparent 2px 6px);border-color:var(--terracota)}
 .fases{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:22px;align-items:start}
 .fase{display:grid;gap:12px;align-content:start;min-width:0}
+.tk-ed .x.conf{width:auto;font-size:12px;color:var(--atraso);white-space:nowrap}
 .privac p{font-size:13px;margin:6px 0;max-width:60ch}
 .fases.edp{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
 .ed-proj .linha-add{display:flex;gap:6px;margin-top:6px}.ed-proj .linha-add input{min-width:0}.ed-proj>.lnk{justify-self:start;margin-top:4px;font-size:12.5px}
@@ -252,7 +253,7 @@ button{cursor:pointer}
 .etapa.sem .t{color:var(--cinza);font-weight:400}
 .forn.um{grid-template-columns:1fr auto auto}
 .sugs{display:flex;flex-wrap:wrap;gap:6px}
-.tk-ed{display:grid;grid-template-columns:auto auto 1fr auto 22px;gap:6px;align-items:center;padding:3px 0;border-bottom:1px dotted var(--creme-2)}
+.tk-ed{display:grid;grid-template-columns:auto auto 1fr auto minmax(22px,auto);gap:6px;align-items:center;padding:3px 0;border-bottom:1px dotted var(--creme-2)}
 .tk-ed input[type=checkbox]{accent-color:var(--turquesa-esc);width:16px;height:16px}
 .tk-ed input[type=text]{font-size:14px;border:1px solid transparent;background:transparent;border-radius:4px;padding:3px 5px;min-width:0}
 .tk-ed input[type=text]:hover{border-color:var(--creme-2)}
@@ -800,7 +801,7 @@ const NSIT=Object.fromEntries(SIT);
    - nuvem (site publicado): cada tarefa, projeto e a lista de feriados vira uma linha no banco, e as duas veem a mesma coisa. */
 const SB_URL='https://xisxntlawrtmpkltfghx.supabase.co';
 const SB_CHAVE='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhpc3hudGxhd3J0bXBrbHRmZ2h4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTk4MzYsImV4cCI6MjExMjAzNTgzNn0.9ccPpdR2pOj4iZPaXRuONH5CozOH0cU3riQAltEB0AQ';   /* chave pública: sozinha não abre nada, o banco só responde a quem entrou com e-mail e senha */
-const VERSAO='2026-12-08e';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
+const VERSAO='2026-12-08f';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
 const NUVEM=!!(window.supabase&&(location.hostname.endsWith('github.io')||/[?&]nuvem/.test(location.search)));
 /* pedido ao banco que não responde em 20 s desiste (a trava de enviar/receber solta e tenta de novo) */
 function fetchLimite(u,o={}){const c=new AbortController();if(o.signal){if(o.signal.aborted)c.abort();else o.signal.addEventListener('abort',()=>c.abort())}
@@ -821,6 +822,7 @@ window.addEventListener('storage',e=>{if(e.key!==CHAVE||!e.newValue)return;try{c
 function guardarLocal(){try{localStorage.setItem(CHAVE,JSON.stringify(NUVEM?Object.fromEntries(PREFS.map(k=>[k,D[k]])):D))}catch(e){}}
 function guardar(){guardarLocal();if(NUVEM)agendarEnvio()}
 var D=carregar();if(!D.modelo)D.modelo=modeloPadrao();if(!NUVEM){idsCfg('c:modelo',D.modelo);idsCfg('c:folgas',D.folgas);if(D.fcfg)idsCfg('f:cfg',D.fcfg)}if(!D.ocfg)D.ocfg=cfgPadrao();if(!D.orcs)D.orcs=NUVEM?[]:orcsExemplo();if(!D.aba)D.aba='tarefas';aplicarModelo(D.modelo);limparFolgas();if(!NUVEM&&arrumarOrcs())guardarLocal();
+let apagandoTk=null;      /* × de tarefa pede um segundo clique */
 let editFluxo=false,editProj=false;   /* editFluxo: fluxo padrão do escritório; editProj: tarefas só do projeto aberto */
 
 /* ---------- nuvem: enviar e receber ---------- */
@@ -896,7 +898,7 @@ async function enviar(){
     for(let i=0;i<jun.length;i+=100){const ids=jun.slice(i,i+100);
       const{data,error}=await sb.from('itens').select('id,dados,apagado').in('id',ids.map(x=>x.l.id));
       if(error)throw error;
-      for(const r of data){if(!r.apagado&&r.dados)idsCfg(r.id,r.dados);const x=ids.find(y=>y.l.id===r.id),s=r.apagado?null:JSON.stringify(r.dados);
+      for(const r of data){if(!linhaOk(r))continue;if(!r.apagado&&r.dados)idsCfg(r.id,r.dados);const x=ids.find(y=>y.l.id===r.id),s=r.apagado?null:JSON.stringify(r.dados);
         if(!x||s===null||s===espelho[r.id]||s===x.s)continue;
         const meu=x.l.dados,m=mesclar(r.id,espelho[r.id]==null?undefined:JSON.parse(espelho[r.id]),meu,r.dados);
         x.l.dados=m;x.s=JSON.stringify(m);
@@ -921,13 +923,13 @@ async function lerTudo(){
   if(!ultimo){let ult=null;
     for(;;){let q=sb.from('itens').select(cols).order('id').limit(1000);if(ult!==null)q=q.gt('id',ult);
       const{data,error}=await q;if(error)throw error;if(!data.length)break;ls.push(...data);ult=data[data.length-1].id}
-    return ls}
+    return ls.filter(linhaOk)}
   const vistos=new Set();let desde=new Date(Date.parse(ultimo)-15000).toISOString(),igual=false;
   for(;;){let q=sb.from('itens').select(cols).order('atualizado').order('id').limit(1000);q=igual?q.gte('atualizado',desde):q.gt('atualizado',desde);
     const{data,error}=await q;if(error)throw error;
     const novos=data.filter(r=>!vistos.has(r.id+'|'+r.atualizado));if(!novos.length)break;
     novos.forEach(r=>vistos.add(r.id+'|'+r.atualizado));ls.push(...novos);desde=data[data.length-1].atualizado;igual=true}
-  return ls}
+  return ls.filter(linhaOk)}
 async function receber(){
   if(!membro||enviando||recebendo)return;
   recebendo=true;let data;
@@ -960,6 +962,11 @@ async function receber(){
   if(pendentes())agendarEnvio();else estadoNuvem('salvo');
   return true;
 }
+/* campos que vão para a tela sem passar por esc() (ids, datas, códigos): só letras, números, - _ : . */
+const CRUS=new Set(['id','proj','etapa','q','st','k','data','enviada','fechada','brief','ini','fim','int','prazo','concl','venc','desde','ate','mes']);
+function limpo(v,k){if(Array.isArray(v))return v.every(x=>limpo(x));if(v&&typeof v==='object')return Object.entries(v).every(([a,b])=>limpo(b,a));
+  return !(k&&CRUS.has(k)&&typeof v==='string'&&/[^\w.:-]/.test(v))}
+const linhaOk=r=>{const ok=typeof r.id==='string'&&/^[\w.:-]+$/.test(r.id)&&(r.apagado||!r.dados||limpo(r.dados));if(!ok)console.warn('registro recusado',r.id);return ok};
 function aplicar(id,dados,apagado){
   const chave=id.slice(2);
   if(id.startsWith('t:')){D.tarefas=D.tarefas.filter(t=>t.id!==chave);if(!apagado&&dados)D.tarefas.push(dados)}
@@ -1103,10 +1110,11 @@ function semana(){
   const atr=delas.filter(atrasada).sort(porPrazo);
   /* no sábado e no domingo: o que tem prazo hoje ou neste fim de semana (a semana mostrada já é a seguinte) */
   const fds=!semDesl&&(dow===6||dow===0)?delas.filter(t=>t.st!=='ok'&&!atrasada(t)&&t.prazo&&t.prazo<segundaDe(base)).sort(porPrazo):[];
-  const agora=delas.filter(t=>t.st==='faz'&&!atrasada(t)&&(!t.prazo||t.prazo>fimS)).sort(porPrazo);
+  const comecaNa=t=>t.st!=='ok'&&t.ini&&t.ini>=ini&&t.ini<=fimS&&(!t.prazo||t.ini<t.prazo);   /* aparece no dia em que começa */
+  const agora=delas.filter(t=>t.st==='faz'&&!atrasada(t)&&(!t.prazo||t.prazo>fimS)&&!comecaNa(t)).sort(porPrazo);
   const dias=[];
   for(let i=0;i<7;i++){
-    const s=soma(ini,i),ts=delas.filter(t=>!atrasada(t)&&(t.prazo===s||(t.st!=='ok'&&t.ini===s&&t.prazo!==s))).sort((a,b)=>(a.st==='ok')-(b.st==='ok')||(a.prazo===s)-(b.prazo===s));
+    const s=soma(ini,i),ts=delas.filter(t=>!atrasada(t)&&(t.prazo===s||(t.ini===s&&comecaNa(t)))).sort((a,b)=>(a.st==='ok')-(b.st==='ok')||(a.prazo===s)-(b.prazo===s));
     if(i>=5&&!ts.length)continue;              /* sábado e domingo só aparecem se tiver tarefa */
     const fg=folgaDe(s),fer=fg&&fg!=='fim de semana';
     dias.push(`<div class="sem-dia ${s===HOJE?'hoje':''} ${fer?'folga':''}"><h4>${['seg','ter','qua','qui','sex','sáb','dom'][i]} ${curta(s)}${fer?` <i>· ${esc(fg)}</i>`:''}</h4>
@@ -1126,7 +1134,7 @@ function semana(){
 }
 /* dia: na minha semana, o dia da coluna; se a tarefa começa nele (e vence depois), diz isso */
 function stk(t,dia){
-  const ok=t.st==='ok',atr=atrasada(t),comeca=!ok&&!atr&&dia&&t.ini===dia&&t.prazo!==dia;
+  const ok=t.st==='ok',atr=atrasada(t),comeca=!ok&&!atr&&dia&&t.ini===dia&&(!t.prazo||t.ini<t.prazo);
   return `<div class="stk ${atr?'atr':''} ${ok?'ok':''}"><button class="ck ${ok?'on':''}" ${ok?`data-volta="${t.id}" aria-label="Desmarcar: ${esc(t.t)}" title="Desmarcar"`:`data-ok="${t.id}" aria-label="Concluir: ${esc(t.t)}" title="Marcar como pronta"`}></button>
     <div><button class="tx" data-abre="${t.id}">${esc(t.t)}</button><span class="onde">${esc(onde(t))}</span>
     ${atr?`<span class="pz atr">venceu ${curta(t.prazo)}</span>`:comeca?`<span class="onde"><b>começa</b>${t.prazo?' · prazo '+curta(t.prazo):''}</span>`:!ok&&t.int&&t.int!==t.prazo?`<span class="onde">entrega interna ${curta(t.int)}</span>`:''}</div></div>`;
@@ -1201,13 +1209,13 @@ function etapaEd(e,n,fi,ei){
   const k=fi+':'+ei;
   const l=listaDe(e);
   return `<div class="etapa" data-ke="${k}"><div class="ed-cab"><span class="alca" draggable="true" data-arrm="${k}" title="Arraste para mudar a etapa de lugar" aria-label="Arrastar etapa">⋮⋮</span><input class="ed-tit" data-me="${k}" value="${esc(e.nome)}" aria-label="Nome da etapa ${n}"></div>
-    ${e.tk.map((t,ti)=>`<div class="ed-tk" data-kt="${k}:${ti}"><span class="alca" draggable="true" data-arrmt="${k}:${ti}" title="Arraste para outra posição ou etapa" aria-label="Arrastar tarefa">⋮⋮</span><input data-mt="${k}:${ti}" value="${esc(t.t)}" aria-label="Tarefa"><select data-mq="${k}:${ti}" aria-label="Quem faz">${op(t.q)}</select><button class="x" data-del-mt="${k}:${ti}" aria-label="Tirar tarefa">×</button></div>`).join('')}
+    ${e.tk.map((t,ti)=>`<div class="ed-tk" data-kt="${k}:${ti}"><span class="alca" draggable="true" data-arrmt="${k}:${ti}" tabindex="0" role="button" title="Arraste para outra posição ou etapa (no teclado: setas para cima e para baixo)" aria-label="Mover ${esc(t.t)}: setas para cima e para baixo">⋮⋮</span><input data-mt="${k}:${ti}" value="${esc(t.t)}" aria-label="Tarefa"><select data-mq="${k}:${ti}" aria-label="Quem faz">${op(t.q)}</select><button class="x" data-del-mt="${k}:${ti}" aria-label="Tirar tarefa">×</button></div>`).join('')}
     <label class="ed-lista">lista<select data-ml="${k}" aria-label="Lista de marcação da etapa"><option value="" ${l===''?'selected':''}>nenhuma</option><option value="1" ${l==='1'?'selected':''}>itens com ✓</option><option value="2" ${l==='2'?'selected':''}>fornecedores com E e R</option></select></label>
     <div class="ed-acoes"><button class="lnk" data-add-mt="${k}">+ tarefa</button>${ei>0?`<button class="lnk" data-sobe-me="${k}">↑ subir</button>`:''}<button class="lnk perigo" data-del-me="${k}">tirar etapa</button></div></div>`;
 }
 /* lista de tarefas de uma etapa de um projeto, editável: usada na janela da etapa e no "editar fluxo deste projeto".
    Arrastar pelo ⋮⋮: solta em cima de uma tarefa entra antes dela; no espaço vazio da lista vai para o fim desta etapa. */
-const tkLinhaEd=t=>`<div class="tk-ed ${t.st==='ok'?'ok':''}" data-tkg="${t.id}"><span class="alca" draggable="true" data-arrg="${t.id}" tabindex="0" role="button" title="Arraste para mudar a ordem ou a etapa (no teclado: setas para cima e para baixo)" aria-label="Mover ${esc(t.t)}: setas para cima e para baixo">⋮⋮</span><input type="checkbox" data-tk-ok="${t.id}" ${t.st==='ok'?'checked':''} aria-label="Pronta: ${esc(t.t)}"><input type="text" value="${esc(t.t)}" data-cel="${t.id}:t" aria-label="Nome da tarefa"><select data-cel="${t.id}:q" aria-label="Quem faz">${Object.keys(PQ).map(k=>`<option value="${k}" ${t.q===k?'selected':''}>${PQ[k]}</option>`).join('')}</select><button class="x" data-apaga-tk="${t.id}" aria-label="Apagar ${esc(t.t)}" title="Apagar">×</button>
+const tkLinhaEd=t=>`<div class="tk-ed ${t.st==='ok'?'ok':''}" data-tkg="${t.id}"><span class="alca" draggable="true" data-arrg="${t.id}" tabindex="0" role="button" title="Arraste para mudar a ordem ou a etapa (no teclado: setas para cima e para baixo)" aria-label="Mover ${esc(t.t)}: setas para cima e para baixo">⋮⋮</span><input type="checkbox" data-tk-ok="${t.id}" ${t.st==='ok'?'checked':''} aria-label="Pronta: ${esc(t.t)}"><input type="text" value="${esc(t.t)}" data-cel="${t.id}:t" aria-label="Nome da tarefa"><select data-cel="${t.id}:q" aria-label="Quem faz">${Object.keys(PQ).map(k=>`<option value="${k}" ${t.q===k?'selected':''}>${PQ[k]}</option>`).join('')}</select>${apagandoTk===t.id?`<button class="x conf" data-apaga-tk="${t.id}" aria-label="Confirmar: apagar ${esc(t.t)}">apagar?</button>`:`<button class="x" data-apaga-tk="${t.id}" aria-label="Apagar ${esc(t.t)}" title="Apagar">×</button>`}
       <span class="pz">${t.st==='ok'?'feita '+curta(t.concl):t.prazo?'prazo '+curta(t.prazo):''}${atrasada(t)?' · <b style="color:var(--atraso)">atrasada</b>':''} · <button class="lnk" data-abre="${t.id}">datas e detalhes</button></span></div>`;
 const listaTkEd=(ts,eid)=>`<div class="tarefas" data-tkfim="${eid}">${ts.map(tkLinhaEd).join('')||'<p class="nota">Nenhuma tarefa nesta etapa.</p>'}</div>
     <div class="linha-add"><input data-nova="${eid}" aria-label="Nova tarefa em ${esc(et(eid).nome)}" placeholder="nova tarefa nesta etapa" style="flex:1"><select data-nova-q="${eid}" aria-label="Quem faz a nova tarefa">${Object.keys(PQ).map(k=>`<option value="${k}" ${k===D.eu?'selected':''}>${PQ[k]}</option>`).join('')}</select><button class="btn sec" data-add-tk="${eid}">incluir</button></div>`;
@@ -1258,7 +1266,13 @@ function conferirFornecedores(p,eid){
 function quadro(){
   const lista=filtradas(D.tarefas.filter(noQuadro));
   /* quadro: pela data de início (quem começa primeiro fica em cima), depois pelo prazo */
-const ordem=(a,b)=>(a.ini||a.prazo||'9').localeCompare(b.ini||b.prazo||'9')||(a.prazo||'9').localeCompare(b.prazo||'9');
+/* quadro: primeiro o que vence em até 3 dias úteis (ou já venceu), pelo prazo; depois pela data de início
+   (quem já devia ter começado conta como hoje), desempatando pelo prazo. Assim nada urgente fica escondido. */
+const chaveIni=t=>{const i=t.ini||t.prazo||'9';return i<HOJE?HOJE:i};
+const urgente=t=>{const d=t.int||t.prazo;if(!d)return false;if(urgente.dia!==HOJE){urgente.dia=HOJE;urgente.lim=somaUteis(HOJE,3)}return d<=urgente.lim};
+const ordem=(a,b)=>{const ua=urgente(a),ub=urgente(b);if(ua!==ub)return ua?-1:1;
+  if(ua)return (a.int||a.prazo).localeCompare(b.int||b.prazo)||(a.prazo||'9').localeCompare(b.prazo||'9');
+  return chaveIni(a).localeCompare(chaveIni(b))||(a.prazo||'9').localeCompare(b.prazo||'9')};
   $('#vista').innerHTML=`<div class="raias">${COL.map(([k,l])=>{
     let ts=lista.filter(t=>t.st===k).sort(k==='ok'?(a,b)=>b.concl.localeCompare(a.concl):ordem);
     const total=ts.length,lim=k==='ok'?6:40;ts=ts.slice(0,lim);
@@ -1278,7 +1292,7 @@ function cartao(t){
     </div>
     <div class="onde">${esc(onde(t))}${t.rep?` · <span class="rep">↻ ${NREP[t.rep]}</span>`:''}</div>
     <div class="meta">
-      ${t.st==='ok'?`<span class="pz">feita ${curta(t.concl)}</span>`:`<span class="pz ${atr?'atr':''}">${atr?'atrasada · ':''}${!atr&&t.ini&&t.ini>HOJE&&t.ini!==t.prazo?`começa ${curta(t.ini)}${t.prazo?' · ':''}`:''}${t.prazo?`prazo ${curta(t.prazo)}`:''}</span>`}
+      ${t.st==='ok'?`<span class="pz">feita ${curta(t.concl)}</span>`:`<span class="pz ${atr?'atr':''}">${atr?'atrasada · ':''}${!atr&&t.ini&&t.ini>HOJE&&(!t.prazo||t.ini<t.prazo)?`começa ${curta(t.ini)}${t.prazo?' · ':''}`:''}${t.prazo?`prazo ${curta(t.prazo)}`:''}</span>`}
       ${t.q!=='C'&&t.st!=='ok'?`<button class="tmr ${on?'on':''}" data-tmr="${t.id}" title="${on?'Parar':'Começar'} o cronômetro">${on?'■ ':'▶ '}<span data-seg="${t.id}">${hm(seg)}</span></button>`:''}
       ${av(t.q)}
     </div></article>`;
@@ -1376,13 +1390,18 @@ function moverEntrega(id,dia){
 }
 /* na janela da etapa: solta no espaço vazio da lista vai para o fim da etapa */
 function moverFim(id,eid){const t=D.tarefas.find(x=>x.id===id);if(!t)return render();
-  if(eid&&eid!==t.etapa)mudar(t,'etapa',eid);
+  if(eid&&eid!==t.etapa)trocaEtapa(t,eid);
   const grupo=D.tarefas.filter(x=>x.proj===t.proj&&x.etapa===t.etapa&&x.id!==id).sort(ordemTabela);grupo.push(t);grupo.forEach((x,i)=>x.ord=i*10);
   guardar();render();toast(`"${t.t}" foi para o fim de "${et(t.etapa).nome}".`)}
+/* datas de uma tarefa que entra numa etapa: as da etapa (a última a vencer); se a etapa já venceu ou está vazia, começa hoje e vence em 3 dias úteis */
+function datasNaEtapa(pid,eid,sem){const ts=tksEt(pid,eid).filter(x=>x.id!==sem&&x.prazo).sort((a,b)=>a.prazo.localeCompare(b.prazo)),b=ts[ts.length-1];
+  if(b&&b.prazo>=HOJE){const ini=b.ini&&b.ini<=b.prazo?b.ini:paraUtil(HOJE);return{ini,fim:b.prazo,prazo:b.prazo,int:b.int||somaUteis(b.prazo,-3)}}
+  const ini=paraUtil(HOJE),prazo=somaUteis(ini,3);return{ini,fim:prazo,prazo,int:somaUteis(prazo,-3)}}
+function trocaEtapa(t,eid){if(t.etapa===eid)return;const dt=t.st==='ok'?null:datasNaEtapa(t.proj,eid,t.id);mudar(t,'etapa',eid);if(dt){Object.assign(t,dt);t.intAuto=true}}
 function moverAntes(id,alvoId){
   if(id===alvoId)return;
   const t=D.tarefas.find(x=>x.id===id),alvo=D.tarefas.find(x=>x.id===alvoId);if(!t||!alvo)return;
-  t.proj=alvo.proj;mudar(t,'etapa',alvo.etapa);
+  if(t.proj===alvo.proj)trocaEtapa(t,alvo.etapa);else{t.proj=alvo.proj;mudar(t,'etapa',alvo.etapa)}
   const grupo=D.tarefas.filter(x=>x.proj===alvo.proj&&x.etapa===alvo.etapa&&x.id!==id).sort(ordemTabela);
   grupo.splice(grupo.indexOf(alvo),0,t);grupo.forEach((x,i)=>x.ord=i*10);
   guardar();render();toast(`"${t.t}" mudou de lugar${alvo.etapa?' · '+et(alvo.etapa).nome:''}.`);
@@ -1527,11 +1546,11 @@ function painelConta(g){
     <div class="bloco acoes"><button class="btn sec" data-sair>sair deste computador</button></div>
     <div class="bloco privac"><span class="rot">privacidade</span>
       <p><b>Quem responde pelos dados:</b> Julia e Thainá, sócias da Juná Arquitetura.</p>
-      <p><b>O que o app guarda:</b> dos clientes, nome, telefone, endereço e condomínio do imóvel, de onde o cliente veio, e os dados da proposta e do projeto; das pessoas que usam o app, nome, e-mail e as horas do cronômetro; e o financeiro do escritório.</p>
+      <p><b>O que o app guarda:</b> dos clientes, nome, telefone, endereço e condomínio do imóvel, de onde o cliente veio, e os dados da proposta e do projeto; das pessoas que usam o app, nome, e-mail, as horas do cronômetro e quem mudou cada item e quando; e o financeiro do escritório.</p>
       <p><b>Para quê:</b> orçar, montar a proposta, acompanhar os projetos e fechar o mês do escritório. Nada é vendido nem usado para propaganda.</p>
       <p><b>Onde fica e quem recebe:</b> no banco de dados Supabase (servidores na Irlanda), que só responde a quem entra com e-mail e senha. O site fica no GitHub Pages. Os programas do banco e do PDF vêm do jsDelivr e do cdnjs. Esses serviços recebem o endereço de internet de quem abre o app. A proposta e as mensagens para o cliente saem pelo WhatsApp de quem envia. O app não usa cookies de propaganda nem rastreadores.</p>
       <p><b>Por quanto tempo:</b> enquanto o escritório precisar deles para o projeto e para as obrigações fiscais. Depois, dá para apagar no próprio app.</p>
-      <p><b>Ver, corrigir ou apagar:</b> tudo se corrige no próprio app. O que é apagado sai do banco: fica só a marca de que existiu. Se um cliente pedir os dados dele, ou que sejam apagados, a Julia ou a Thainá respondem.</p></div>`;
+      <p><b>Ver, corrigir ou apagar:</b> tudo se corrige no próprio app. O que é apagado sai do banco: fica só a marca de que existiu, com quem apagou e quando. Cópias de segurança que o Supabase faça podem guardar a versão antiga por um tempo, pelas regras dele. Se um cliente pedir os dados dele, ou que sejam apagados, a Julia ou a Thainá respondem.</p></div>`;
 }
 function novaTarefa(){
   if(!novaTarefa.r)novaTarefa.r={t:'',proj:D.fProj!=='todos'?D.fProj:ESCRITORIO,etapa:'',q:D.eu,st:'prox',ini:paraUtil(HOJE),fim:'',int:'',prazo:'',concl:'',principal:false,rep:''};
@@ -1788,7 +1807,7 @@ async function zapPDF(o){
   try{
     const doc=await gerarPDF(o),arq=new File([doc.output('blob')],nomePDF(o),{type:'application/pdf'});
     if(celular&&navigator.canShare&&navigator.canShare({files:[arq]})){await navigator.share({files:[arq],text:msg})}
-    else{doc.save(nomePDF(o));const url=`https://wa.me/${fone}?text=${encodeURIComponent(msg)}`;if(jan)jan.location=url;else window.open(url,'_blank');
+    else{doc.save(nomePDF(o));const url=`https://wa.me/${fone}?text=${encodeURIComponent(msg)}`;if(jan)jan.location=url;else {const w=window.open(url,'_blank');if(w)w.opener=null}
       toast('O PDF foi baixado: é só anexar na conversa do WhatsApp que abriu.')}
     if(o.sit==='rascunho'){o.sit='enviada';o.enviada=HOJE;delete o.vazia;congelar(o);guardar();render()}
   }catch(e){if(jan)jan.close();if(e&&e.name==='AbortError')return;console.warn(e);erroPDF()}
@@ -2476,13 +2495,17 @@ document.addEventListener('click',ev=>{
   else if(d.delMt){const[fi,ei,ti]=d.delMt.split(':').map(Number);D.modelo[fi].etapas[ei].tk.splice(ti,1);modeloMudou()}
   else if(d.addTk){const inp=document.querySelector(`[data-nova="${d.addTk}"]`),sq=document.querySelector(`[data-nova-q="${d.addTk}"]`);if(!inp||!sq)return;
     const nome=inp.value.trim();if(!nome){inp.focus();return}
-    const ts=tksEt(D.sel,d.addTk).sort(ordemTabela),base=ts[ts.length-1]||{};
-    D.tarefas.push({id:uid('t'),proj:D.sel,etapa:d.addTk,t:nome,q:sq.value,st:'prox',ini:base.ini||paraUtil(HOJE),fim:base.fim||'',int:base.int||'',prazo:base.prazo||'',concl:'',s:0,principal:false,fluxo:true,ord:(base.ord??ts.length*10)+5});
+    const ts=tksEt(D.sel,d.addTk).sort(ordemTabela);ts.forEach((x,i)=>x.ord=i*10);   /* a nova entra no fim da lista */
+    const dt=datasNaEtapa(D.sel,d.addTk);
+    D.tarefas.push({id:uid('t'),proj:D.sel,etapa:d.addTk,t:nome,q:sq.value,st:sq.value==='C'?'cli':'prox',...dt,concl:'',s:0,principal:false,fluxo:true,ord:ts.length*10});
     guardar();render();toast(`Tarefa incluída em "${et(d.addTk).nome}".`);const ni=document.querySelector(`[data-nova="${d.addTk}"]`);if(ni)ni.focus()}
   else if(d.sem!==undefined){semDesl=d.sem==='0'?0:semDesl+Number(d.sem);render()}
   else if(d.addSug){const[eid,nome]=d.addSug.split('|');const p=D.projetos.find(x=>x.id===D.sel);if(!p)return;
     p.forn=p.forn||{};(p.forn[eid]=p.forn[eid]||[]).push({n:nome});guardar();render()}
   else if(d.apagaTk){const t=D.tarefas.find(x=>x.id===d.apagaTk);if(!t)return;
+    if(segundos(t)>=60){apagandoTk=null;toast(`"${t.t}" tem ${hm(segundos(t))} no cronômetro. Para não perder as horas, marquem como pronta em vez de apagar.`);return}
+    if(apagandoTk!==t.id){apagandoTk=t.id;render();return}
+    apagandoTk=null;
     if(rodando&&rodando.id===t.id){rodando=null;D.rodando=null}
     D.tarefas=D.tarefas.filter(x=>x.id!==t.id);guardar();render();toast(`Tarefa apagada: "${t.t}".`)}
   else if(d.semEt){
@@ -2549,6 +2572,10 @@ document.addEventListener('keydown',ev=>{const el=ev.target;if(!el.dataset||el.d
   const g=D.tarefas.filter(x=>x.proj===t.proj&&x.etapa===t.etapa).sort(ordemTabela),i=g.indexOf(t),j=ev.key==='ArrowUp'?i-1:i+1;if(j<0||j>=g.length)return;
   [g[i],g[j]]=[g[j],g[i]];g.forEach((x,k)=>x.ord=k*10);guardar();render();
   const h=document.querySelector(`[data-arrg="${t.id}"]`);if(h)h.focus()});
+document.addEventListener('keydown',ev=>{const el=ev.target;if(!el.dataset||el.dataset.arrmt===undefined||(ev.key!=='ArrowUp'&&ev.key!=='ArrowDown'))return;ev.preventDefault();
+  const[fi,ei,ti]=el.dataset.arrmt.split(':').map(Number),tk=D.modelo[fi]&&D.modelo[fi].etapas[ei]&&D.modelo[fi].etapas[ei].tk;if(!tk)return;
+  const tj=ev.key==='ArrowUp'?ti-1:ti+1;if(tj<0||tj>=tk.length)return;[tk[ti],tk[tj]]=[tk[tj],tk[ti]];modeloMudou();
+  const h=document.querySelector(`[data-arrmt="${fi}:${ei}:${tj}"]`);if(h)h.focus()});
 /* Enter no campo de tarefa nova da etapa = incluir */
 document.addEventListener('keydown',ev=>{const el=ev.target;if(ev.key!=='Enter'||!el.dataset||el.dataset.nova===undefined)return;ev.preventDefault();
   const b=el.parentElement&&el.parentElement.querySelector('[data-add-tk]');if(b)b.click()});
