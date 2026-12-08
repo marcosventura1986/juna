@@ -801,7 +801,7 @@ const NSIT=Object.fromEntries(SIT);
    - nuvem (site publicado): cada tarefa, projeto e a lista de feriados vira uma linha no banco, e as duas veem a mesma coisa. */
 const SB_URL='https://xisxntlawrtmpkltfghx.supabase.co';
 const SB_CHAVE='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhpc3hudGxhd3J0bXBrbHRmZ2h4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTk4MzYsImV4cCI6MjExMjAzNTgzNn0.9ccPpdR2pOj4iZPaXRuONH5CozOH0cU3riQAltEB0AQ';   /* chave pública: sozinha não abre nada, o banco só responde a quem entrou com e-mail e senha */
-const VERSAO='2026-12-08i';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
+const VERSAO='2026-12-08k';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
 const NUVEM=!!(window.supabase&&(location.hostname.endsWith('github.io')||/[?&]nuvem/.test(location.search)));
 /* pedido ao banco que não responde em 20 s desiste (a trava de enviar/receber solta e tenta de novo) */
 function fetchLimite(u,o={}){const c=new AbortController();if(o.signal){if(o.signal.aborted)c.abort();else o.signal.addEventListener('abort',()=>c.abort())}
@@ -1022,6 +1022,10 @@ function aplicar(id,dados,apagado){
   else if(id.startsWith('f:')){D.fin=D.fin.filter(l=>l.id!==chave);if(!apagado&&dados)D.fin.push(dados)}
 }
 /* não redesenha a tela no meio de algo sendo digitado ou arrastado: espera a pessoa sair do campo */
+let apertado=false,depoisSoltar=null;
+addEventListener('pointerdown',()=>{apertado=true},true);
+addEventListener('pointerup',()=>{setTimeout(()=>{apertado=false;const f=depoisSoltar;depoisSoltar=null;if(f)f()},30)},true);
+addEventListener('pointercancel',()=>{apertado=false;const f=depoisSoltar;depoisSoltar=null;if(f)f()},true);
 function redesenhar(){const a=document.activeElement;
   if(arrastada||(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))){pendDesenho=true;return}
   pendDesenho=false;render()}
@@ -1487,21 +1491,27 @@ let gavDe=null,gavSel='',gavClique=null;
 const selDe=e=>{const d=Object.entries(e.dataset||{})[0];return e.id?'#'+CSS.escape(e.id):d?`[data-${d[0].replace(/[A-Z]/g,m=>'-'+m.toLowerCase())}="${CSS.escape(d[1])}"]`:''};
 /* o clique que abre o painel costuma redesenhar a tela antes: guarda já no clique quem foi */
 document.addEventListener('click',ev=>{const e=ev.target.closest&&ev.target.closest('button,a,[tabindex]');if(e&&$('#gaveta').hidden)gavClique={e,sel:selDe(e)}},true);
-/* o mesmo elemento depois de redesenhar: pelo id ou por todos os data-* (o selDe usa só o primeiro, que pode repetir dentro do painel) */
-const selTodos=e=>e.id?'#'+CSS.escape(e.id):e.tagName.toLowerCase()+[...e.attributes].filter(x=>x.name.startsWith('data-')).map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join('');
+/* o mesmo elemento depois de redesenhar: pelo id ou por todos os data-* e o name (o selDe usa só o primeiro, que pode repetir dentro do painel).
+   Sem id, data-* nem name não dá para achar de novo: devolve '' e o foco não volta (antes virava só "input" e caía no nome da tarefa) */
+const umSo=(r,s)=>{try{const l=s?r.querySelectorAll(s):[];return l.length===1?l[0]:null}catch(x){return null}};   /* só serve se apontar para um único: nunca para outro campo */
+const selTodos=(e,r=document)=>{const d=[...e.attributes].filter(x=>x.name.startsWith('data-')||x.name==='name'||(x.name==='value'&&(e.type==='radio'||e.type==='checkbox'))).map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join('');
+  const s=e.id?'#'+CSS.escape(e.id):d?e.tagName.toLowerCase()+d:'';return umSo(r,s)===e?s:''};
 function gaveta(){const g=$('#gaveta'),antes=!g.hidden,a=document.activeElement;
   const c=!antes&&a&&a!==document.body&&!g.contains(a)?{e:a,sel:selDe(a)}:gavClique;
-  const dentro=antes&&a&&a!==g&&g.contains(a)?selTodos(a):'';   /* redesenho com o painel aberto: o foco volta para o mesmo botão, não para o título */
+  const dentro=antes&&a&&a!==g&&g.contains(a)?selTodos(a,g):'';   /* redesenho com o painel aberto: o foco volta para o mesmo botão, não para o título */
   gaveta0();
   if(g.hidden){if(antes){const f=gavDe&&gavDe.isConnected?gavDe:gavSel&&document.querySelector(gavSel);gavDe=null;if(f&&f.focus)f.focus({preventScroll:true})}return}
   if(!antes){gavDe=c?c.e:null;gavSel=c?c.sel:'';gavClique=null}
   const h=g.querySelector('h2');if(h){h.id='gav-tit';h.tabIndex=-1;g.removeAttribute('aria-label');g.setAttribute('aria-labelledby','gav-tit')}else{g.removeAttribute('aria-labelledby');g.setAttribute('aria-label','painel')}
-  if(!antes||!(g.contains(document.activeElement)||$('#crono').contains(document.activeElement))){let f=null;   /* foco na barra do cronômetro (que está na volta do Tab) fica onde está */try{f=dentro&&g.querySelector(dentro)}catch(e){}(f||h||g.querySelector(FOCAVEL)||g).focus({preventScroll:true})}}
+  if(!antes||!(g.contains(document.activeElement)||$('#crono').contains(document.activeElement))){let f=null;   /* foco na barra do cronômetro (que está na volta do Tab) fica onde está */f=umSo(g,dentro);(f||h||g.querySelector(FOCAVEL)||g).focus({preventScroll:true})}}
 const FOCAVEL='button:not([disabled]),[href],input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
 /* a barra do cronômetro fica por cima do painel (dá para clicar), então entra na volta do Tab também: painel e depois a barra */
 document.addEventListener('keydown',ev=>{const g=$('#gaveta'),cr=$('#crono');if(ev.key!=='Tab'||g.hidden)return;
-  const l=[...g.querySelectorAll(FOCAVEL),...(cr&&!cr.hidden?cr.querySelectorAll(FOCAVEL):[])].filter(x=>x.offsetParent!==null||x===document.activeElement);ev.preventDefault();if(!l.length)return;
-  const a=document.activeElement,i=l.indexOf(a),n=l.length,p=ev.shiftKey?-1:1;   /* o que não aceita o foco (ex.: dentro de um "escolher" fechado) é pulado */
+  const vis=x=>x.offsetParent!==null||x===document.activeElement,lg=[...g.querySelectorAll(FOCAVEL)].filter(vis),lc=cr&&!cr.hidden?[...cr.querySelectorAll(FOCAVEL)].filter(vis):[],l=[...lg,...lc];
+  const a=document.activeElement,i=l.indexOf(a),n=l.length,p=ev.shiftKey?-1:1;
+  /* no meio da lista quem cuida é o navegador (o Tab anda entre dia, mês e ano da data); só as pontas e a passagem painel↔barra são desviadas */
+  if(!(i<0||(p>0?i===n-1||(lc.length&&i===lg.length-1):i===0||(lc.length&&i===lg.length))))return;
+  ev.preventDefault();if(!n)return;   /* o que não aceita o foco (ex.: dentro de um "escolher" fechado) é pulado */
   for(let k=0,j=i<0?(p>0?0:n-1):(i+p+n)%n;k<n;k++,j=(j+p+n)%n){l[j].focus();if(document.activeElement!==a)break}});
 function gaveta0(){
   const g=$('#gaveta'),v=$('#veu');
@@ -2502,8 +2512,8 @@ function barraCrono(){const b=$('#crono');if(!b)return;vigiarCrono();const t=rod
     <input type="datetime-local" id="cr-ate" min="${loc(ini)}" value="${crAte||loc(ate)}" aria-label="Até quando trabalhou"><button class="btn mini" data-crono-ate>parar nesse horário</button></div>`:'';
   const h=`${av}<div class="cr-l"><span class="cr-pt"></span><div class="cr-t"><b>${esc(t.t)}</b><span>${esc(onde(t))}</span></div><span class="cr-s" data-seg="${t.id}"></span><button class="btn rodando" data-tmr="${t.id}">parar</button></div>
     ${am?`<div class="cr-a"><span class="rot">em quê?</span>${am.map(x=>`<button class="chip ${rodando.a===x.k?'on':''}" data-amb="${x.k}" aria-pressed="${rodando.a===x.k}">${esc(x.n)}</button>`).join('')}</div>`:''}`;
-  if(b._h!==h&&document.activeElement!==$('#cr-ate')){const fa=b.contains(document.activeElement)?selTodos(document.activeElement):'';b._h=h;b.innerHTML=h;   /* só troca quando muda e nunca com o horário sendo digitado */
-    const f=fa&&b.querySelector(fa);if(f)f.focus({preventScroll:true})}   /* quem estava com o foco na barra (pelo Tab do painel) continua nela */
+  if(b._h!==h&&document.activeElement!==$('#cr-ate')){const fa=b.contains(document.activeElement)?selTodos(document.activeElement,b):'';b._h=h;b.innerHTML=h;   /* só troca quando muda e nunca com o horário sendo digitado */
+    const f=umSo(b,fa);if(f)f.focus({preventScroll:true})}   /* quem estava com o foco na barra (pelo Tab do painel) continua nela */
   const cs=b.querySelector('.cr-s');if(cs)cs.textContent=hm(segundos(t));const ca=$('#cr-ate');if(ca)ca.max=loc(new Date());
   document.body.style.setProperty('--crono-h',b.offsetHeight+'px')}
 function pararCronometro(fim){
@@ -2637,7 +2647,9 @@ document.addEventListener('click',ev=>{
 });
 /* clique fora e Esc fazem o mesmo que o × (inclusive tirar da lista o lançamento que ficou vazio) */
 const fecharGaveta=()=>{const a=document.activeElement;if(a&&a!==document.body&&$('#gaveta').contains(a)&&a.blur)a.blur();   /* sai do campo antes: o que foi digitado é salvo */
-  aberta=null;novaTarefa.r=null;gaveta();if(D.aba==='financeiro')telaFin()};
+  const s=gavSel;aberta=null;novaTarefa.r=null;gaveta();
+  if(pendDesenho){pendDesenho=false;render()}else if(D.aba==='financeiro')telaFin();   /* o redesenho adiado (chegou coisa da nuvem enquanto digitava) acontece já, não 50 ms depois */
+  const f=(document.activeElement===document.body||!document.activeElement)&&umSo(document,s);if(f)f.focus({preventScroll:true})};   /* a tela foi redesenhada depois que o foco já tinha voltado: devolve de novo para quem abriu */
 $('#veu').addEventListener('click',fecharGaveta);
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&aberta)fecharGaveta()});
 /* alça da tarefa no teclado (na janela da etapa e na linha da tabela): seta para cima/baixo troca de lugar com a vizinha do mesmo projeto e etapa */
@@ -2703,6 +2715,7 @@ function campoTarefa(el,saiu){
       if(saiu){if(!nova||['proj','prazo','st','concl'].includes(el.name))setTimeout(redesenhar,0);return}
       const foco=el.id;
       if(nova){if(['proj','prazo','st','concl'].includes(el.name))gaveta()}
+      else if(apertado){depoisSoltar=()=>render();return}   /* saiu do campo clicando em outro (ex.: caixinha): redesenha só depois do clique, senão o clique se perde */
       else render();
       const x=foco&&document.getElementById(foco);if(x&&!el.isConnected)x.focus();   /* volta ao campo só se ele foi redesenhado (não tira de onde a pessoa clicou) */
     }
