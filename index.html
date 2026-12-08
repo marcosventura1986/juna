@@ -521,7 +521,7 @@ body.com-crono .toast{bottom:calc(var(--crono-h,180px) + 28px)}
 <div class="veu" id="veu" hidden></div>
 <aside class="gaveta" id="gaveta" hidden role="dialog" aria-modal="true" aria-label="painel"></aside>
 <div class="crono" id="crono" hidden></div>
-<div class="toast" id="toast" hidden></div>
+<div id="avisos" role="status" aria-live="polite" aria-atomic="true"><div class="toast" id="toast" hidden></div></div>   <!-- a região que avisa o leitor de tela fica sempre na página: se ela mesma sumisse e voltasse (hidden), o aviso podia não ser lido -->
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" integrity="sha384-YieCqqg9gQufX7+5HcFvCEg/n3KUEdl8/Jb+A6J0npf1mB740VayvwKjTrtCeUoy" crossorigin="anonymous"></script>
 <script>
@@ -801,7 +801,7 @@ const NSIT=Object.fromEntries(SIT);
    - nuvem (site publicado): cada tarefa, projeto e a lista de feriados vira uma linha no banco, e as duas veem a mesma coisa. */
 const SB_URL='https://xisxntlawrtmpkltfghx.supabase.co';
 const SB_CHAVE='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhpc3hudGxhd3J0bXBrbHRmZ2h4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTk4MzYsImV4cCI6MjExMjAzNTgzNn0.9ccPpdR2pOj4iZPaXRuONH5CozOH0cU3riQAltEB0AQ';   /* chave pública: sozinha não abre nada, o banco só responde a quem entrou com e-mail e senha */
-const VERSAO='2026-12-08h';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
+const VERSAO='2026-12-08i';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
 const NUVEM=!!(window.supabase&&(location.hostname.endsWith('github.io')||/[?&]nuvem/.test(location.search)));
 /* pedido ao banco que não responde em 20 s desiste (a trava de enviar/receber solta e tenta de novo) */
 function fetchLimite(u,o={}){const c=new AbortController();if(o.signal){if(o.signal.aborted)c.abort();else o.signal.addEventListener('abort',()=>c.abort())}
@@ -1487,18 +1487,22 @@ let gavDe=null,gavSel='',gavClique=null;
 const selDe=e=>{const d=Object.entries(e.dataset||{})[0];return e.id?'#'+CSS.escape(e.id):d?`[data-${d[0].replace(/[A-Z]/g,m=>'-'+m.toLowerCase())}="${CSS.escape(d[1])}"]`:''};
 /* o clique que abre o painel costuma redesenhar a tela antes: guarda já no clique quem foi */
 document.addEventListener('click',ev=>{const e=ev.target.closest&&ev.target.closest('button,a,[tabindex]');if(e&&$('#gaveta').hidden)gavClique={e,sel:selDe(e)}},true);
+/* o mesmo elemento depois de redesenhar: pelo id ou por todos os data-* (o selDe usa só o primeiro, que pode repetir dentro do painel) */
+const selTodos=e=>e.id?'#'+CSS.escape(e.id):e.tagName.toLowerCase()+[...e.attributes].filter(x=>x.name.startsWith('data-')).map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join('');
 function gaveta(){const g=$('#gaveta'),antes=!g.hidden,a=document.activeElement;
   const c=!antes&&a&&a!==document.body&&!g.contains(a)?{e:a,sel:selDe(a)}:gavClique;
+  const dentro=antes&&a&&a!==g&&g.contains(a)?selTodos(a):'';   /* redesenho com o painel aberto: o foco volta para o mesmo botão, não para o título */
   gaveta0();
   if(g.hidden){if(antes){const f=gavDe&&gavDe.isConnected?gavDe:gavSel&&document.querySelector(gavSel);gavDe=null;if(f&&f.focus)f.focus({preventScroll:true})}return}
   if(!antes){gavDe=c?c.e:null;gavSel=c?c.sel:'';gavClique=null}
   const h=g.querySelector('h2');if(h){h.id='gav-tit';h.tabIndex=-1;g.removeAttribute('aria-label');g.setAttribute('aria-labelledby','gav-tit')}else{g.removeAttribute('aria-labelledby');g.setAttribute('aria-label','painel')}
-  if(!antes||!g.contains(document.activeElement))(h||g.querySelector(FOCAVEL)||g).focus({preventScroll:true})}
+  if(!antes||!(g.contains(document.activeElement)||$('#crono').contains(document.activeElement))){let f=null;   /* foco na barra do cronômetro (que está na volta do Tab) fica onde está */try{f=dentro&&g.querySelector(dentro)}catch(e){}(f||h||g.querySelector(FOCAVEL)||g).focus({preventScroll:true})}}
 const FOCAVEL='button:not([disabled]),[href],input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
-document.addEventListener('keydown',ev=>{const g=$('#gaveta');if(ev.key!=='Tab'||g.hidden)return;
-  const l=[...g.querySelectorAll(FOCAVEL)].filter(x=>x.offsetParent!==null||x===document.activeElement);if(!l.length){ev.preventDefault();return}
-  const a=document.activeElement,i=l.indexOf(a);
-  if(ev.shiftKey&&(i<=0)){ev.preventDefault();l[l.length-1].focus()}else if(!ev.shiftKey&&(i<0||i===l.length-1)){ev.preventDefault();l[0].focus()}});
+/* a barra do cronômetro fica por cima do painel (dá para clicar), então entra na volta do Tab também: painel e depois a barra */
+document.addEventListener('keydown',ev=>{const g=$('#gaveta'),cr=$('#crono');if(ev.key!=='Tab'||g.hidden)return;
+  const l=[...g.querySelectorAll(FOCAVEL),...(cr&&!cr.hidden?cr.querySelectorAll(FOCAVEL):[])].filter(x=>x.offsetParent!==null||x===document.activeElement);ev.preventDefault();if(!l.length)return;
+  const a=document.activeElement,i=l.indexOf(a),n=l.length,p=ev.shiftKey?-1:1;   /* o que não aceita o foco (ex.: dentro de um "escolher" fechado) é pulado */
+  for(let k=0,j=i<0?(p>0?0:n-1):(i+p+n)%n;k<n;k++,j=(j+p+n)%n){l[j].focus();if(document.activeElement!==a)break}});
 function gaveta0(){
   const g=$('#gaveta'),v=$('#veu');
   if(fNovo&&aberta!=='f:'+fNovo){const x=fNovo;fNovo=null;if(D.fin.some(l=>l.id===x&&lancVazio(l))){D.fin=D.fin.filter(l=>l.id!==x);guardar()}}
@@ -2498,7 +2502,8 @@ function barraCrono(){const b=$('#crono');if(!b)return;vigiarCrono();const t=rod
     <input type="datetime-local" id="cr-ate" min="${loc(ini)}" value="${crAte||loc(ate)}" aria-label="Até quando trabalhou"><button class="btn mini" data-crono-ate>parar nesse horário</button></div>`:'';
   const h=`${av}<div class="cr-l"><span class="cr-pt"></span><div class="cr-t"><b>${esc(t.t)}</b><span>${esc(onde(t))}</span></div><span class="cr-s" data-seg="${t.id}"></span><button class="btn rodando" data-tmr="${t.id}">parar</button></div>
     ${am?`<div class="cr-a"><span class="rot">em quê?</span>${am.map(x=>`<button class="chip ${rodando.a===x.k?'on':''}" data-amb="${x.k}" aria-pressed="${rodando.a===x.k}">${esc(x.n)}</button>`).join('')}</div>`:''}`;
-  if(b._h!==h&&document.activeElement!==$('#cr-ate')){b._h=h;b.innerHTML=h}   /* só troca quando muda e nunca com o horário sendo digitado */
+  if(b._h!==h&&document.activeElement!==$('#cr-ate')){const fa=b.contains(document.activeElement)?selTodos(document.activeElement):'';b._h=h;b.innerHTML=h;   /* só troca quando muda e nunca com o horário sendo digitado */
+    const f=fa&&b.querySelector(fa);if(f)f.focus({preventScroll:true})}   /* quem estava com o foco na barra (pelo Tab do painel) continua nela */
   const cs=b.querySelector('.cr-s');if(cs)cs.textContent=hm(segundos(t));const ca=$('#cr-ate');if(ca)ca.max=loc(new Date());
   document.body.style.setProperty('--crono-h',b.offsetHeight+'px')}
 function pararCronometro(fim){
@@ -2600,9 +2605,12 @@ document.addEventListener('click',ev=>{
     if(pendentes()){toast('Ainda salvando, espere um instante.');return}
     sb.auth.signOut().then(()=>location.reload())}
   else if(d.apagaProj){
+    /* como na tarefa e na etapa: apagar o projeto apagaria as horas das tarefas dele, então confere antes de pedir a confirmação */
+    {const pp=D.projetos.find(x=>x.id===d.apagaProj),ts=D.tarefas.filter(t=>t.proj===d.apagaProj),hs=ts.reduce((a,t)=>a+segundos(t),0);
+      if(pp&&hs>=60){apagandoProj=null;gaveta();toast(`"${pp.nome}" tem ${hm(hs)} registradas no cronômetro. Para não perder as horas, ele não pode ser apagado: marquem as tarefas como prontas.`);return}
+      if(rodando&&ts.some(t=>t.id===rodando.id)){apagandoProj=null;gaveta();toast(`O cronômetro está ligado numa tarefa de "${pp?pp.nome:'este projeto'}". Parem o cronômetro antes de apagar o projeto.`);return}}
     if(apagandoProj!==d.apagaProj){apagandoProj=d.apagaProj;gaveta();return}
     const p=D.projetos.find(x=>x.id===d.apagaProj);
-    if(rodando&&D.tarefas.some(t=>t.id===rodando.id&&t.proj===d.apagaProj)){rodando=null;D.rodando=null}
     D.tarefas=D.tarefas.filter(t=>t.proj!==d.apagaProj);D.projetos=D.projetos.filter(x=>x.id!==d.apagaProj);
     if(D.fProj===d.apagaProj)D.fProj='todos';
     apagandoProj=null;guardar();render();toast(`Projeto apagado: "${p.nome}".`)}
@@ -2636,7 +2644,10 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&aberta)fecharGave
 document.addEventListener('keydown',ev=>{const el=ev.target;if(!el.dataset||(ev.key!=='ArrowUp'&&ev.key!=='ArrowDown'))return;
   const at=el.dataset.arrg!==undefined?'arrg':el.dataset.arr!==undefined?'arr':null;if(!at)return;ev.preventDefault();
   const t=D.tarefas.find(x=>x.id===el.dataset[at]);if(!t)return;
-  const g=D.tarefas.filter(x=>x.proj===t.proj&&x.etapa===t.etapa).sort(ordemTabela),i=g.indexOf(t),j=ev.key==='ArrowUp'?i-1:i+1;if(j<0||j>=g.length)return;
+  const g=D.tarefas.filter(x=>x.proj===t.proj&&x.etapa===t.etapa).sort(ordemTabela);
+  /* na tabela, a vizinha é a que aparece na tela (mesmo filtro da tabela); senão trocaria com uma linha escondida e nada mudaria à vista */
+  const v=at==='arr'?filtradas(g).filter(x=>D.tudo||noQuadro(x)):g,iv=v.indexOf(t),jv=ev.key==='ArrowUp'?iv-1:iv+1;if(iv<0||jv<0||jv>=v.length)return;
+  const i=g.indexOf(t),j=g.indexOf(v[jv]);
   [g[i],g[j]]=[g[j],g[i]];g.forEach((x,k)=>x.ord=k*10);guardar();render();
   const h=document.querySelector(`[data-${at}="${t.id}"]`);if(h)h.focus()});
 document.addEventListener('keydown',ev=>{const el=ev.target;if(!el.dataset||el.dataset.arrmt===undefined||(ev.key!=='ArrowUp'&&ev.key!=='ArrowDown'))return;ev.preventDefault();
