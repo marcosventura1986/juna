@@ -196,6 +196,10 @@ button{cursor:pointer}
 .sel-proj{display:none}
 .area{display:grid;gap:18px;min-width:0}
 .editar-on{background:var(--terracota)!important;border-color:var(--terracota)!important;color:var(--papel)!important}
+.conf-apaga{background:var(--terracota);color:var(--papel);border-radius:8px;padding:12px 14px;font-size:13.5px;margin:8px 0}
+.conf-apaga p{margin:0 0 10px}.conf-apaga .acoes{display:flex;gap:10px;flex-wrap:wrap}
+.conf-apaga .btn.sec{background:transparent;color:var(--papel);border-color:var(--papel)}
+.proj-l li .conf-apaga{grid-column:1/-1}
 .aviso-ed{background:var(--terracota);color:var(--papel);border-radius:8px;padding:10px 14px;font-size:13.5px}
 .escala{display:grid;gap:8px}
 .regua{display:flex;gap:10px;align-items:stretch}
@@ -801,7 +805,7 @@ const NSIT=Object.fromEntries(SIT);
    - nuvem (site publicado): cada tarefa, projeto e a lista de feriados vira uma linha no banco, e as duas veem a mesma coisa. */
 const SB_URL='https://xisxntlawrtmpkltfghx.supabase.co';
 const SB_CHAVE='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhpc3hudGxhd3J0bXBrbHRmZ2h4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTk4MzYsImV4cCI6MjExMjAzNTgzNn0.9ccPpdR2pOj4iZPaXRuONH5CozOH0cU3riQAltEB0AQ';   /* chave pública: sozinha não abre nada, o banco só responde a quem entrou com e-mail e senha */
-const VERSAO='2026-12-08k';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
+const VERSAO='2026-12-11a';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
 const NUVEM=!!(window.supabase&&(location.hostname.endsWith('github.io')||/[?&]nuvem/.test(location.search)));
 /* pedido ao banco que não responde em 20 s desiste (a trava de enviar/receber solta e tenta de novo) */
 function fetchLimite(u,o={}){const c=new AbortController();if(o.signal){if(o.signal.aborted)c.abort();else o.signal.addEventListener('abort',()=>c.abort())}
@@ -1221,7 +1225,8 @@ function telaProjetos(){
         <div class="dir"><button class="btn tom1 com-ico" data-msg-cli="${p.id}">${ICO.msg}mensagem para o cliente</button><button class="btn tom2 com-ico" data-no-quadro="${p.id}">${ICO.lista}ver as tarefas deste projeto</button></div></div>
       <div class="ferr"><span class="rot">quem</span>
         ${[['todas','todas'],['J',P.J],['T',P.T],['E',P.E],['C',P.C]].map(([k,l])=>`<button class="chip ${k==='todas'?'s':''}" data-pes="${k}" aria-pressed="${D.fPes===k}">${k==='todas'?'':av(k)}${l}</button>`).join('')}
-        ${editFluxo||editProj?`<button class="chip s com-ico editar-on" data-fim-edicao aria-pressed="true">${ICO.ok}concluir edição</button>`:`<button class="chip s com-ico editar" data-edit-proj>${ICO.lapis}editar fluxo deste projeto</button><button class="chip s com-ico editar" data-edit-fluxo>${ICO.lapis}fluxo padrão do escritório</button>`}</div>
+        ${editFluxo||editProj?`<button class="chip s com-ico editar-on" data-fim-edicao aria-pressed="true">${ICO.ok}concluir edição</button>`:`<button class="chip s com-ico editar" data-edit-proj>${ICO.lapis}editar fluxo deste projeto</button><button class="chip s com-ico editar" data-edit-fluxo>${ICO.lapis}fluxo padrão do escritório</button><button class="lnk perigo" data-apaga-proj="${p.id}">apagar projeto</button>`}</div>
+      ${apagandoProj===p.id&&aberta!=='projetos'&&!editFluxo&&!editProj?confApaga(p):''}
       ${editFluxo?`<div class="aviso-ed"><b>Fluxo padrão do escritório.</b> É o modelo dos projetos novos: as tarefas daqui entram só nos projetos criados daqui para a frente. O nome e a ordem das etapas mudam em todos os projetos. Para mexer num projeto que já existe, usem "editar fluxo deste projeto". Arrastem pelo ⋮⋮ para mudar etapas e tarefas de lugar.</div>`:editProj?`<div class="aviso-ed"><b>Editando só "${esc(p.nome)}".</b> Incluam, renomeiem, apaguem ou arrastem tarefas pelo ⋮⋮ (para outra posição ou outra etapa). Os outros projetos e o fluxo padrão não mudam.</div>`:regua(p,a)+'<p class="nota">Dá para arrastar uma tarefa pendente para outra etapa. Para incluir, renomear ou apagar tarefas deste projeto, usem "editar fluxo deste projeto".</p>'}
       <div class="fases ${editProj?'edp':''}" style="--n:${D.modelo.length}">${fases}</div>
     </section></div>`;
@@ -1572,7 +1577,18 @@ function painelFolgas(g){
       <ul class="lista-f">${fixos.map(f=>`<li><span>${dm(f.d)}</span><span>${esc(f.nome)}</span><button class="x" data-tira-fixo="${esc(f.d)}" aria-label="Apagar ${esc(f.nome)}">×</button></li>`).join('')}</ul>
       <div class="linha-add"><input type="date" id="fx-d" aria-label="Data do feriado"><input id="fx-nome" aria-label="Nome do feriado" placeholder="nome do feriado" style="flex:1"><label class="chk"><input type="checkbox" id="fx-todo" checked>todo ano</label><button class="btn sec" data-add-fixo>incluir</button></div></div>`;
 }
-let apagandoProj=null;   /* apagar projeto pede um segundo clique */
+let apagandoProj=null;   /* apagar projeto pede confirmação, com o que vai junto */
+const horasProjeto=id=>D.tarefas.filter(t=>t.proj===id).reduce((a,t)=>a+segundos(t),0);
+const travaApagar=p=>membro&&membro.papel==='estagiaria'&&horasProjeto(p.id)>=60?`"${p.nome}" tem horas no cronômetro: só a Julia ou a Thainá podem apagar.`:rodando&&D.tarefas.some(t=>t.proj===p.id&&t.id===rodando.id)?`O cronômetro está ligado numa tarefa de "${p.nome}". Parem o cronômetro antes de apagar.`:'';
+function confApaga(p){
+  const nt=D.tarefas.filter(t=>t.proj===p.id).length,hs=horasProjeto(p.id),nm=(p.nome||'').trim();
+  const nf=D.fin.filter(l=>l.pid?l.pid===p.id:nm&&(l.proj||'').trim()===nm).length,or=D.orcs.some(o=>o.proj===p.id);
+  return `<div class="conf-apaga" role="alert"><p><b>Apagar "${esc(p.nome)}" de vez?</b> ${nt?`${nt===1?'Vai':'Vão'} junto ${nt} tarefa${nt===1?'':'s'}${hs>=60?` e <b>${hm(hs)} registradas no cronômetro</b>`:''}. `:''}Não dá para desfazer.${nf?` ${nf===1?'O lançamento dele no financeiro continua':`Os ${nf} lançamentos dele no financeiro continuam`} lá: se for teste, apaguem por lá também.`:''}${or?' A proposta dele continua no orçamento.':''}</p>
+    <div class="acoes"><button class="btn sec" data-apaga-proj-nao>não apagar</button><button class="btn" data-apaga-proj-ok="${p.id}">apagar de vez</button></div></div>`}
+/* o pedido de confirmação vale até o próximo clique em outro botão */
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('button');if(!b)return;const d=b.dataset;
+  if(apagandoProj&&!d.apagaProj&&!d.apagaProjOk)apagandoProj=null;
+  if(apagandoOrc&&!d.ocApaga&&!d.ocApagaLista)apagandoOrc=null},true);
 function painelProjetos(g){
   const n=id=>D.tarefas.filter(t=>t.proj===id).length;
   g.innerHTML=`<button class="fechar" data-fecha aria-label="Fechar">×</button>
@@ -1588,7 +1604,7 @@ function painelProjetos(g){
       <div class="acoes"><button class="btn" type="submit">criar projeto</button></div></form>
     <div class="bloco"><span class="rot">projetos que já existem</span>
       <ul class="proj-l">${D.projetos.map(p=>`<li><input value="${esc(p.nome)}" data-proj-nome="${p.id}" aria-label="Nome do projeto"><span class="sub">${n(p.id)} tarefas</span>
-        <button class="lnk perigo" data-apaga-proj="${p.id}">${apagandoProj===p.id?'certeza? apaga tudo':'apagar'}</button></li>`).join('')||'<li><span class="nota">nenhum projeto ainda</span></li>'}</ul></div>`;
+        <button class="lnk perigo" data-apaga-proj="${p.id}">apagar</button>${apagandoProj===p.id?confApaga(p):''}</li>`).join('')||'<li><span class="nota">nenhum projeto ainda</span></li>'}</ul></div>`;
 }
 /* escolher as etapas que entram no projeto novo (as desmarcadas ficam de fora, como "não entra neste projeto") */
 function escolherEtapas(sem,attr,trava){
@@ -1654,7 +1670,7 @@ function listaOrc(){
     <div class="tab-wrap"><table class="tab orc-l"><thead><tr><th>cliente</th><th>de onde veio</th><th>enviada em</th><th>pacote 1</th><th>pacote 2</th><th>situação</th><th></th></tr></thead><tbody>
     ${os.map(o=>`<tr><td><button class="lnk forte" data-oc-abre="${o.id}">${esc(o.cliente||'sem nome')}</button></td><td>${esc(o.origem)}</td><td>${o.enviada&&o.sit!=='rascunho'?longa(o.enviada):'<span class="sub">não enviada</span>'}</td>
       <td>${R(precoOrc(o,1).final)}</td><td>${R(precoOrc(o,2).final)}</td><td><span class="sit ${esc(o.sit)}">${esc(NSIT[o.sit]||o.sit)}${o.sit==='fechou'?' · pacote '+esc(o.pac):''}</span></td>
-      <td>${o.proj&&D.projetos.some(p=>p.id===o.proj)?`<button class="lnk" data-oc-proj="${o.proj}">ver projeto</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7" class="vazio">Nenhuma proposta ainda.</td></tr>'}
+      <td>${o.proj&&D.projetos.some(p=>p.id===o.proj)?`<button class="lnk" data-oc-proj="${o.proj}">ver projeto</button> `:''}<button class="lnk perigo" data-oc-apaga-lista="${o.id}" aria-label="${apagandoOrc===o.id?'Confirmar: apagar':'Apagar'} a proposta de ${esc(o.cliente||'sem nome')}">${apagandoOrc===o.id?'certeza? apagar':'apagar'}</button></td></tr>`).join('')||'<tr><td colspan="7" class="vazio">Nenhuma proposta ainda.</td></tr>'}
     </tbody></table></div>
     ${env.length?`<div class="conv"><section><h2>fechamento por mês</h2><div class="tab-wrap"><table class="tab"><thead><tr><th>mês do envio</th><th>enviadas</th><th>fecharam</th><th>taxa</th><th>valor fechado</th></tr></thead><tbody>
       ${meses.map(m=>{const c=conta(env.filter(o=>o.enviada.startsWith(m)));return `<tr><td>${mesDe(m+'-01')}</td><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}%</td><td>${R(c[3])}</td></tr>`}).join('')}</tbody></table></div></section>
@@ -1941,6 +1957,9 @@ document.addEventListener('click',ev=>{
   const o=orcDe(orcAb);if(o&&o.vazia&&('ocAddA' in d||d.ocDelA!==undefined||d.ocSit||d.ocPac))delete o.vazia;   /* primeira mudança: deixa de ser proposta nova vazia */
   if('ocNova' in d){const n=novoOrc(OC());n.vazia=DISP;n.criadoEm=Date.now();D.orcs.push(n);orcAb=n.id;orcNova={id:n.id,txt:JSON.stringify(n)};guardar();render();const c=$('#o-cliente');if(c)c.focus()}
   else if(d.ocAbre){orcAb=d.ocAbre;apagandoOrc=null;render();scrollTo(0,0)}
+  else if(d.ocApagaLista){const x=orcDe(d.ocApagaLista);if(!x)return;
+    if(apagandoOrc!==x.id){apagandoOrc=x.id;render();const z=document.querySelector(`[data-oc-apaga-lista="${x.id}"]`);if(z)z.focus();return}
+    D.orcs=D.orcs.filter(y=>y!==x);apagandoOrc=null;guardar();render();toast(`Proposta apagada: "${x.cliente||'sem nome'}".`)}
   else if('ocVolta' in d){orcAb=null;render()}
   else if('ocTab' in d){aberta='tabelas';gaveta()}
   else if(d.ocProj){D.aba='projetos';D.sel=d.ocProj;guardarLocal();render();scrollTo(0,0)}
@@ -2615,14 +2634,17 @@ document.addEventListener('click',ev=>{
     if(pendentes()){toast('Ainda salvando, espere um instante.');return}
     sb.auth.signOut().then(()=>location.reload())}
   else if(d.apagaProj){
-    /* como na tarefa e na etapa: apagar o projeto apagaria as horas das tarefas dele, então confere antes de pedir a confirmação */
-    {const pp=D.projetos.find(x=>x.id===d.apagaProj),ts=D.tarefas.filter(t=>t.proj===d.apagaProj),hs=ts.reduce((a,t)=>a+segundos(t),0);
-      if(pp&&hs>=60){apagandoProj=null;gaveta();toast(`"${pp.nome}" tem ${hm(hs)} registradas no cronômetro. Para não perder as horas, ele não pode ser apagado: marquem as tarefas como prontas.`);return}
-      if(rodando&&ts.some(t=>t.id===rodando.id)){apagandoProj=null;gaveta();toast(`O cronômetro está ligado numa tarefa de "${pp?pp.nome:'este projeto'}". Parem o cronômetro antes de apagar o projeto.`);return}}
-    if(apagandoProj!==d.apagaProj){apagandoProj=d.apagaProj;gaveta();return}
-    const p=D.projetos.find(x=>x.id===d.apagaProj);
-    D.tarefas=D.tarefas.filter(t=>t.proj!==d.apagaProj);D.projetos=D.projetos.filter(x=>x.id!==d.apagaProj);
-    if(D.fProj===d.apagaProj)D.fProj='todos';
+    /* mostra o que vai junto (tarefas, horas) antes de apagar; com horas, só as sócias apagam */
+    const pp=D.projetos.find(x=>x.id===d.apagaProj);if(!pp)return;
+    const trava=travaApagar(pp);if(trava){apagandoProj=null;toast(trava);return}
+    apagandoProj=pp.id;if(aberta==='projetos')gaveta();else render();
+    const c=$(aberta==='projetos'?'#gaveta .conf-apaga':'#tela .conf-apaga');if(c){c.scrollIntoView({block:'nearest'});c.querySelector('button').focus()}}
+  else if('apagaProjNao' in d){if(aberta==='projetos')gaveta();else render()}
+  else if(d.apagaProjOk){
+    const p=D.projetos.find(x=>x.id===d.apagaProjOk);if(!p)return;
+    const trava=travaApagar(p);if(trava||apagandoProj!==p.id){if(trava)toast(trava);else apagandoProj=p.id;if(aberta==='projetos')gaveta();else render();return}
+    D.tarefas=D.tarefas.filter(t=>t.proj!==p.id);D.projetos=D.projetos.filter(x=>x.id!==p.id);
+    if(D.fProj===p.id)D.fProj='todos';
     apagandoProj=null;guardar();render();toast(`Projeto apagado: "${p.nome}".`)}
   else if(d.tiraRec!==undefined){D.folgas.recessos.splice(Number(d.tiraRec),1);folgasMudaram()}
   else if(d.tiraFixo!==undefined){D.folgas.fixos=D.folgas.fixos.filter(f=>f.d!==d.tiraFixo);folgasMudaram()}
