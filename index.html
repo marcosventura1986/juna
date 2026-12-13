@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- trava de segurança: o navegador só roda programas e só conversa com o próprio site, as duas bibliotecas conferidas (jsdelivr e cdnjs) e o banco (supabase) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><meta name="theme-color" content="#4b0e0c">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Juná">
 <title>Juná · tarefas</title>
@@ -714,8 +716,9 @@ function repetir(t){
 /* Tudo aqui é editável por elas em "tabelas do orçamento". As horas por ambiente são VALORES DE EXEMPLO até o cronômetro medir 2 ou 3 projetos. */
 function cfgPadrao(){return{
   pessoas:2,horasSemana:40,decimo:60,
-  fixos:[['Pró-labore Julia',6000,1],['Pró-labore Thainá',6000,1],['Agência de marketing',1200],['Estagiária',1000],['Crédito Meta',1000],
-    ['Gastos gerais (média)',500],['Vobi e Google',253],['CAU das duas',127],['Site',39]].map(([n,v,pl])=>({n,v,pl:!!pl})),
+  /* custos fixos de EXEMPLO (fictícios): os de verdade de cada escritório ficam no banco e só aparecem para quem entra */
+  fixos:[['Pró-labore sócia 1',5000,1],['Pró-labore sócia 2',5000,1],['Marketing',1000],['Equipe de apoio',1000],['Anúncios',500],
+    ['Gastos gerais (média)',500],['Programas e assinaturas',200],['Registro profissional',100],['Site',50]].map(([n,v,pl])=>({n,v,pl:!!pl})),
   tipos:[['cozinha','Cozinha',30,10],['sala','Sala de estar e jantar',28,28],['suite','Suíte',24,14],['quarto','Quarto',20,11],['banheiro','Banheiro',14,4.5],
     ['lavabo','Lavabo',10,3],['lavanderia','Lavanderia',12,4],['closet','Closet',12,6],['varanda','Varanda',12,8],['office','Home office',18,9],
     ['lazer','Área de lazer',30,30],['hall','Hall',8,5],['atend','Sala de atendimento',20,15],['escr','Escritório',22,20],['salao','Salão',30,40],['recep','Recepção',12,10]]
@@ -1665,7 +1668,7 @@ function listaOrc(){
   const meses=[...new Set(env.map(o=>o.enviada.slice(0,7)))].sort().reverse();
   const origens=[...new Set(env.map(o=>o.origem||'sem origem'))];
   const tx=conta(env);
-  $('#tela').innerHTML=`<div class="cab"><div><h1>orçamento</h1><div class="det">${D.orcs.length} proposta${D.orcs.length===1?'':'s'} · custo da hora ${R2(custoHora())}${env.length?` · ${tx[2]}% das enviadas fecharam`:''}</div></div>
+  $('#tela').innerHTML=`<div class="cab"><div><h1>orçamento</h1><div class="det">${D.orcs.length} proposta${D.orcs.length===1?'':'s'} · custo da hora ${R2(custoHora())}${env.length?` · ${tx[2]}% das enviadas fecharam`:''}</div>${NUVEM&&J3(D.ocfg)===J3(cfgPadrao())?`<div class="det"><b style="color:var(--atraso)">as tabelas ainda estão com os valores de exemplo: abram "tabelas e custo da hora" e ponham os custos de vocês</b></div>`:''}</div>
     <div class="dir"><button class="btn sec" data-oc-tab>tabelas e custo da hora</button><button class="btn" data-oc-nova>+ nova proposta</button></div></div>
     <div class="tab-wrap"><table class="tab orc-l"><thead><tr><th>cliente</th><th>de onde veio</th><th>enviada em</th><th>pacote 1</th><th>pacote 2</th><th>situação</th><th></th></tr></thead><tbody>
     ${os.map(o=>`<tr><td><button class="lnk forte" data-oc-abre="${o.id}">${esc(o.cliente||'sem nome')}</button></td><td>${esc(o.origem)}</td><td>${o.enviada&&o.sit!=='rascunho'?longa(o.enviada):'<span class="sub">não enviada</span>'}</td>
@@ -1853,7 +1856,7 @@ async function arquivoProposta(nome){
 function carregarScript(src,integ){return new Promise((ok,erro)=>{if(window.jspdf)return ok();const s=document.createElement('script');s.src=src;if(integ){s.integrity=integ;s.crossOrigin='anonymous'}s.onload=ok;s.onerror=erro;document.head.appendChild(s)})}
 const DATA_P=s=>{const d=dt(s);return `${d.getDate()}.${MESES[d.getMonth()]}. ${d.getFullYear()}`};
 async function gerarPDF(o){
-  await carregarScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk');
+  await carregarScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/3.0.4/jspdf.umd.min.js','sha384-5D+9rOA7QhIVVlbglgjfeZ3vcuDz3a+TTrJbV3qiZqHpkTOTowdlTqQXF8E8pw/j');
   const W=841.89,H=595.28,doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'pt',format:[W,H]});
   let fonte='helvetica';
   try{const f=await arquivoProposta('Arboria-Book.ttf');doc.addFileToVFS('Arboria-Book.ttf',f.split(',')[1]);doc.addFont('Arboria-Book.ttf','Arboria','normal');fonte='Arboria'}catch(e){console.warn('fonte',e)}
