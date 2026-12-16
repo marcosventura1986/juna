@@ -136,6 +136,7 @@ button{cursor:pointer}
 .tcard[draggable],.ent[draggable]{cursor:grab}
 .tcard.arrastando,.ent.arrastando{opacity:.4}
 .tab select{max-width:210px}
+.tab .fgrp td{font-size:12.5px;font-weight:600;color:var(--terracota);padding:9px 8px 4px;background:transparent}
 .tab .grp td{background:var(--creme-3);font-weight:600;font-size:13px;padding:8px}
 
 /* calendário */
@@ -218,7 +219,7 @@ button{cursor:pointer}
 .chave span{display:inline-flex;gap:6px;align-items:center}
 .chave i{width:18px;height:9px;border:1.5px solid var(--vinho);display:inline-block}
 .chave i.f{background:var(--vinho)} .chave i.a{background:repeating-linear-gradient(135deg,var(--terracota) 0 2px,transparent 2px 6px);border-color:var(--terracota)}
-.fases{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:22px;align-items:start}
+.fases{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:22px;align-items:start}
 .fase{display:grid;gap:12px;align-content:start;min-width:0}
 .tk-ed .x.conf{width:auto;font-size:12px;color:var(--atraso);white-space:nowrap}
 .privac p{font-size:13px;margin:6px 0;max-width:60ch}
@@ -358,6 +359,7 @@ body.com-crono .toast{bottom:calc(var(--crono-h,180px) + 28px)}
 .tarefas .tx{flex:1}
 .tarefas .ok .tx{color:var(--cinza);text-decoration:line-through}
 .tarefas .pz{font-size:12px;color:var(--vinho-sua);white-space:nowrap}
+.alerta .lnk{color:inherit;border-color:currentColor}
 .alerta{background:var(--terracota);color:var(--papel);padding:10px 12px;border-radius:6px;font-size:14px}
 .marco{font-size:13px;border-left:3px solid var(--turquesa-esc);padding-left:10px;margin:0}
 .forn{display:grid;grid-template-columns:1fr auto auto auto;gap:4px 10px;align-items:center;font-size:13.5px}
@@ -542,6 +544,8 @@ const av1=p=>Object.hasOwn(P,p)?`<span class="av ${p}" title="${P[p]}">${P[p][0]
 const av=p=>p==='JT'?`<span class="avs2" title="${PQ.JT}">${av1('J')}${av1('T')}</span>`:av1(p);
 const PQ={J:P.J,T:P.T,JT:'Julia e Thainá',E:P.E,C:P.C};   /* quem faz a tarefa: JT = as duas sócias juntas */
 const de=(t,k)=>t.q===k||(t.q==='JT'&&(k==='J'||k==='T'));   /* a tarefa é desta pessoa? */
+/* cronômetro ligado: mostra os segundos na primeira hora, para dar para ver que está contando */
+const hmV=s=>{s=Math.floor(s||0);return s<3600?Math.floor(s/60)+'min '+String(s%60).padStart(2,'0')+'s':hm(s)};
 const hm=s=>{s=Math.floor(s||0);return Math.floor(s/3600)+'h'+String(Math.floor(s%3600/60)).padStart(2,'0')};
 /* identificador único mesmo com as duas mexendo ao mesmo tempo em computadores diferentes */
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -636,8 +640,11 @@ const FLUXO_BASE=[
 /* O fluxo do escritório é um modelo editável (modo "editar fluxo"), agrupado em fases.
    Mudar o NOME de uma etapa vale para todos os projetos; mudar as tarefas do modelo vale para os projetos criados depois. */
 const FASES_BASE=[['contratação','',['e1','e2','e3']],['levantamento e criação','Fase A · 40 dias úteis',['e4','e5','e6','e7']],
-  ['apresentação','imagens e viabilidade ao mesmo tempo',['e8','e8b','e9','e10','e11']],['validação','revisão · 10 dias úteis',['e12','e13','e14']],
-  ['fase B e entrega','25 + 20 dias úteis',['e15','e16','e17','e18','e19']]];
+  ['apresentação','Fase A · imagens e viabilidade juntas',['e8','e8b','e9','e10','e11']],['validação','Fase A · revisão, 10 dias úteis',['e12','e13','e14']],
+ ['Fase B','25 dias úteis',['e15','e16']],['orçamento executivo','20 dias úteis',['e17']],['finalização','kit e termo',['e18','e19']]];
+/* as fases como estão na proposta: cada uma começa numa etapa e vai até a próxima marca (etapa nova criada no meio entra na fase em que está) */
+const MARCA_FASE={e1:'contratação',e4:'Fase A',e15:'Fase B',e17:'orçamento executivo',e18:'finalização'};
+function faixaDe(eid){let f='contratação';for(const e of FLUXO){if(MARCA_FASE[e[0]])f=MARCA_FASE[e[0]];if(e[0]===eid)return f}return''}
 const modeloPadrao=()=>idsCfg('c:modelo',FASES_BASE.map(([nome,prazo,ids])=>({nome,prazo,etapas:ids.map(id=>{const e=FLUXO_BASE.find(x=>x[0]===id);
   return{id,nome:e[1],tk:e[2].map(t=>({t:t[0],q:t[1],p:!!t[2]}))}})})));
 /* observações fixas de algumas etapas */
@@ -732,7 +739,7 @@ function cfgPadrao(){return{
 }}
 function novoOrc(cfg){const v=cfg.v;return{id:uid('o'),cliente:'',tel:'',cond:'',local:'',tipoImovel:cfg.imoveis[0]||'',origem:'',data:HOJE,
   km:0,visitas:v.visitas,cafe:v.cafe,impr:v.impr,rrt:v.rrt,foto:v.foto,presente:v.presente,kit:v.kit,evf:v.evf,oe:v.oe,lucro:v.lucro,imp:v.imp,
-  prazoA:v.prazoA,prazoB:v.prazoB,prazoOE:v.prazoOE,parc1:v.parc1,parc2:v.parc2,adm:v.adm,visita:v.visita,
+  prazoC:v.prazoC||'',prazoA:v.prazoA,prazoB:v.prazoB,prazoOE:v.prazoOE,parc1:v.parc1,parc2:v.parc2,adm:v.adm,visita:v.visita,
   amb:[{tipo:'sala',nome:'',m2:20,det:'medio'}],reun:cfg.reunioes.map(r=>({n:r.n,h:r.h,on:true})),
   esp:false,esp1:'',esp2:'',motivo:'',sit:'rascunho',enviada:'',fechada:'',pac:2,proj:''}}
 function orcsExemplo(){
@@ -789,7 +796,14 @@ function semAcentoJulia(){let m=false;const fx=s=>{if(typeof s==='string'&&s.inc
   D.tarefas.forEach(t=>t.t=fx(t.t));
   return m}
 const nomeM=()=>membro?String(membro.nome||'').replace(/Júlia/g,'Julia'):'';
-function arrumarOrcs(){let m=false;
+/* 16/12 (pedido da Julia): a última coluna do fluxo guardado vira três, como na proposta. Só a coluna original, uma vez; etapa criada por elas fica onde estava. */
+function separarFaseB(){const i=D.modelo.findIndex(f=>f.id==='fa'+h36('fase B e entrega')),f=D.modelo[i];if(!f||!f.etapas.some(e=>e.id==='e17'))return false;
+  const novas=FASES_BASE.slice(-3).map(([nome,prazo])=>({nome,prazo,etapas:[]}));let k=0;
+  f.etapas.forEach(e=>{if(e.id==='e17')k=1;else if(e.id==='e18'||e.id==='e19')k=2;else if(e.id==='e15'||e.id==='e16')k=0;novas[k].etapas.push(e)});
+  D.modelo.splice(i,1,...novas.filter(x=>x.etapas.length));
+  D.modelo.forEach(x=>{if(x.prazo==='imagens e viabilidade ao mesmo tempo')x.prazo=FASES_BASE[2][1];if(x.prazo==='revisão · 10 dias úteis')x.prazo=FASES_BASE[3][1]});
+  idsCfg('c:modelo',D.modelo);aplicarModelo(D.modelo);return true}
+function arrumarOrcs(){let m=separarFaseB();
   const velho=x=>Date.now()-(+x.criadoEm||0)>600000;   /* deste computador: só se nasceu há mais de 10 minutos (outra aba pode ter acabado de criar) */
   D.orcs=D.orcs.filter(o=>{const x=o.vazia&&o.sit==='rascunho'&&!o.cliente&&(!NUVEM||(o.vazia===DISP&&velho(o))||(o.data||'')<HOJE);if(x)m=true;return!x});
   D.orcs.forEach(o=>{if(o.sit!=='rascunho'&&!o.cong){congelar(o);m=true}});
@@ -809,7 +823,7 @@ const NSIT=Object.fromEntries(SIT);
    - nuvem (site publicado): cada tarefa, projeto e a lista de feriados vira uma linha no banco, e as duas veem a mesma coisa. */
 const SB_URL='https://xisxntlawrtmpkltfghx.supabase.co';
 const SB_CHAVE='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhpc3hudGxhd3J0bXBrbHRmZ2h4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTk4MzYsImV4cCI6MjExMjAzNTgzNn0.9ccPpdR2pOj4iZPaXRuONH5CozOH0cU3riQAltEB0AQ';   /* chave pública: sozinha não abre nada, o banco só responde a quem entrou com e-mail e senha */
-const VERSAO='2026-12-11a';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
+const VERSAO='2026-12-16a';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
 const NUVEM=!!(window.supabase&&(location.hostname.endsWith('github.io')||/[?&]nuvem/.test(location.search)));
 /* pedido ao banco que não responde em 20 s desiste (a trava de enviar/receber solta e tenta de novo) */
 function fetchLimite(u,o={}){const c=new AbortController();if(o.signal){if(o.signal.aborted)c.abort();else o.signal.addEventListener('abort',()=>c.abort())}
@@ -1036,6 +1050,7 @@ addEventListener('pointerup',()=>{setTimeout(()=>{apertado=false;const f=depoisS
 addEventListener('pointercancel',()=>{apertado=false;const f=depoisSoltar;depoisSoltar=null;if(f)f()},true);
 function redesenhar(){const a=document.activeElement;
   if(arrastada||(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))){pendDesenho=true;return}
+  if(apertado){pendDesenho=true;depoisSoltar=()=>{if(pendDesenho)redesenhar()};return}   /* no meio de um clique: trocar a tela agora faria o clique se perder (ex.: mudar a data e clicar em "começar") */
   pendDesenho=false;render()}
 document.addEventListener('focusout',()=>{if(pendDesenho)setTimeout(()=>{if(pendDesenho)redesenhar()},50)});
 window.addEventListener('beforeunload',ev=>{if(NUVEM&&membro&&pendentes()){ev.preventDefault();ev.returnValue=''}});
@@ -1102,6 +1117,7 @@ function noQuadro(t){
   if(!t.fluxo||t.st==='faz')return true;
   return t.etapa===etapaAtual(t.proj);
 }
+const naTabela=t=>D.tudo||t.st!=='ok';   /* tabela e minha semana: as prontas só aparecem se pedirem */
 function filtradas(lista){
   return lista.filter(t=>(D.fPes==='todas'||de(t,D.fPes))&&(D.fProj==='todos'||t.proj===D.fProj));
 }
@@ -1114,7 +1130,7 @@ function render(){
   if(D.aba==='projetos'){telaProjetos();gaveta();return}
   if(D.aba==='orcamento'){telaOrc();gaveta();return}
   if(D.aba==='financeiro'){telaFin();gaveta();return}
-  const abertas=filtradas(D.tarefas.filter(t=>t.st!=='ok'&&noQuadro(t)));
+  const abertas=filtradas(D.tarefas.filter(t=>t.st!=='ok'&&(D.vista==='tabela'||noQuadro(t))));
   const nAtr=abertas.filter(atrasada).length;
   const pessoas=[['todas','todas'],['J',P.J],['T',P.T],['E',P.E],['C',P.C]];
   $('#tela').innerHTML=`
@@ -1168,7 +1184,7 @@ function semana(){
   const agora=delas.filter(t=>t.st==='faz'&&!atrasada(t)&&(!t.prazo||t.prazo>fimS)&&!comecaNa(t)).sort(porPrazo);
   const dias=[];
   for(let i=0;i<7;i++){
-    const s=soma(ini,i),ts=delas.filter(t=>!atrasada(t)&&(t.prazo===s||(t.ini===s&&comecaNa(t)))).sort((a,b)=>(a.st==='ok')-(b.st==='ok')||(a.prazo===s)-(b.prazo===s));
+    const s=soma(ini,i),ts=delas.filter(t=>naTabela(t)&&!atrasada(t)&&(t.prazo===s||(t.ini===s&&comecaNa(t)))).sort((a,b)=>(a.st==='ok')-(b.st==='ok')||(a.prazo===s)-(b.prazo===s));
     if(i>=5&&!ts.length)continue;              /* sábado e domingo só aparecem se tiver tarefa */
     const fg=folgaDe(s),fer=fg&&fg!=='fim de semana';
     dias.push(`<div class="sem-dia ${s===HOJE?'hoje':''} ${fer?'folga':''}"><h4>${['seg','ter','qua','qui','sex','sáb','dom'][i]} ${curta(s)}${fer?` <i>· ${esc(fg)}</i>`:''}</h4>
@@ -1178,7 +1194,7 @@ function semana(){
   $('#vista').innerHTML=`<div class="semana">
     <div class="sem-cab"><h2>semana ${nome}</h2>
       <button class="btn sec" data-sem="-1" aria-label="Semana anterior">‹</button><span>${curta(ini)} a ${curta(soma(ini,4))}</span><button class="btn sec" data-sem="1" aria-label="Próxima semana">›</button>
-      ${semDesl?'<button class="lnk" data-sem="0">voltar para esta semana</button>':''}</div>
+      ${semDesl?'<button class="lnk" data-sem="0">voltar para esta semana</button>':''}<label class="chk" style="margin-left:auto"><input type="checkbox" id="tudo" ${D.tudo?'checked':''}>mostrar também as prontas</label></div>
     ${atr.length?`<section class="sem-bloco atr"><h3>atrasadas · ${atr.length}</h3><p class="nota">Ficam aqui até serem marcadas como prontas.</p><div class="sem-l">${atr.map(t=>stk(t)).join('')}</div></section>`:''}
     ${fds.length?`<section class="sem-bloco atr"><h3>para hoje e este fim de semana · ${fds.length}</h3><div class="sem-l">${fds.map(t=>stk(t)).join('')}</div></section>`:''}
     <section class="sem-bloco"><h3>a semana dia a dia: o que começa e o que vence</h3><div class="sem-dias">${dias.join('')}</div></section>
@@ -1231,6 +1247,7 @@ function telaProjetos(){
         ${[['todas','todas'],['J',P.J],['T',P.T],['E',P.E],['C',P.C]].map(([k,l])=>`<button class="chip ${k==='todas'?'s':''}" data-pes="${k}" aria-pressed="${D.fPes===k}">${k==='todas'?'':av(k)}${l}</button>`).join('')}
         ${editFluxo||editProj?`<button class="chip s com-ico editar-on" data-fim-edicao aria-pressed="true">${ICO.ok}concluir edição</button>`:`<button class="chip s com-ico editar" data-edit-proj>${ICO.lapis}editar fluxo deste projeto</button><button class="chip s com-ico editar" data-edit-fluxo>${ICO.lapis}fluxo padrão do escritório</button><button class="lnk perigo" data-apaga-proj="${p.id}">apagar projeto</button>`}</div>
       ${apagandoProj===p.id&&aberta!=='projetos'&&!editFluxo&&!editProj?confApaga(p):''}
+      ${!(membro&&membro.papel==='estagiaria')&&p.orc&&orcDe(p.orc)&&tarefasTortas(p.id).length?`<div class="alerta">${tarefasTortas(p.id).length} tarefas deste projeto estão com o ano errado. <button class="lnk" data-tortas="${p.orc}">abrir a proposta para refazer as datas</button></div>`:''}
       ${editFluxo?`<div class="aviso-ed"><b>Fluxo padrão do escritório.</b> É o modelo dos projetos novos: as tarefas daqui entram só nos projetos criados daqui para a frente. O nome e a ordem das etapas mudam em todos os projetos. Para mexer num projeto que já existe, usem "editar fluxo deste projeto". Arrastem pelo ⋮⋮ para mudar etapas e tarefas de lugar.</div>`:editProj?`<div class="aviso-ed"><b>Editando só "${esc(p.nome)}".</b> Incluam, renomeiem, apaguem ou arrastem tarefas pelo ⋮⋮ (para outra posição ou outra etapa). Os outros projetos e o fluxo padrão não mudam.</div>`:regua(p,a)+'<p class="nota">Dá para arrastar uma tarefa pendente para outra etapa. Para incluir, renomear ou apagar tarefas deste projeto, usem "editar fluxo deste projeto".</p>'}
       <div class="fases ${editProj?'edp':''}" style="--n:${D.modelo.length}">${fases}</div>
     </section></div>`;
@@ -1348,7 +1365,7 @@ function cartao(t){
     <div class="onde">${esc(onde(t))}${t.rep?` · <span class="rep">↻ ${NREP[t.rep]}</span>`:''}</div>
     <div class="meta">
       ${t.st==='ok'?`<span class="pz">feita ${curta(t.concl)}</span>`:`<span class="pz ${atr?'atr':''}">${atr?'atrasada · ':''}${!atr&&t.ini&&t.ini>HOJE&&(!t.prazo||t.ini<t.prazo)?`começa ${curta(t.ini)}${t.prazo?' · ':''}`:''}${t.prazo?`prazo ${curta(t.prazo)}`:''}</span>`}
-      ${t.q!=='C'&&t.st!=='ok'?`<button class="tmr ${on?'on':''}" data-tmr="${t.id}" title="${on?'Parar':'Começar'} o cronômetro">${on?'■ ':'▶ '}<span data-seg="${t.id}">${hm(seg)}</span></button>`:''}
+      ${t.q!=='C'&&t.st!=='ok'?`<button class="tmr ${on?'on':''}" data-tmr="${t.id}" title="${on?'Parar':'Começar'} o cronômetro">${on?'■ ':'▶ '}<span data-seg="${t.id}">${on?hmV(seg):hm(seg)}</span></button>`:''}
       ${av(t.q)}
     </div></article>`;
 }
@@ -1356,14 +1373,15 @@ function cartao(t){
 /* ---------- tabela ---------- */
 function tabela(){
   let lista=filtradas(D.tarefas);
-  if(!D.tudo)lista=lista.filter(noQuadro);
+  lista=lista.filter(naTabela);
+  const faixa=t=>t.proj===ESCRITORIO?'':t.etapa?faixaDe(t.etapa)||'outras':'avulsas';
   const grupos=[...D.projetos.map(p=>p.id),ESCRITORIO];
   const linhas=grupos.map(g=>{
     const ts=lista.filter(t=>t.proj===g);if(!ts.length)return'';
     ts.sort(ordemTabela);
-    return `<tr class="grp"><td colspan="10">${esc(nomeProj(g))}</td></tr>`+ts.map(linha).join('');
+    return `<tr class="grp"><td colspan="10">${esc(nomeProj(g))}</td></tr>`+ts.map((t,i)=>{const f=faixa(t);return(f&&(!i||faixa(ts[i-1])!==f)?`<tr class="fgrp"><td colspan="10">${esc(f)}</td></tr>`:'')+linha(t)}).join('');
   }).join('');
-  $('#vista').innerHTML=`<div class="ferr"><label class="chk"><input type="checkbox" id="tudo" ${D.tudo?'checked':''}>mostrar todas as etapas e tudo o que já foi feito</label></div>
+  $('#vista').innerHTML=`<div class="ferr"><label class="chk"><input type="checkbox" id="tudo" ${D.tudo?'checked':''}>mostrar também as tarefas prontas</label></div>
     <div class="tab-wrap"><table class="tab"><thead><tr>
       <th></th><th>tarefa</th><th>etapa</th><th>quem</th><th>início</th><th>entrega interna</th><th>prazo final</th><th>concluída em</th><th>situação</th><th>horas</th>
     </tr></thead><tbody>${linhas||'<tr><td colspan="10" class="vazio">Nenhuma tarefa com esses filtros.</td></tr>'}</tbody></table></div>
@@ -1474,11 +1492,13 @@ function linha(t){
 }
 
 /* ---------- calendário ---------- */
+/* apresentação ao cliente vai sozinha para o calendário; preparar ou montar a apresentação, não */
+const ehApres=t=>/\b(re)?apresent(a[cç][aã]o|ar)/i.test(t.t||'')&&!/^\s*(montar|criar|preparar|fazer|anexar|enviar|revis)/i.test(t.t||'');
 function calendario(){
   const[a,m]=D.mes.split('-').map(Number);
   const prim=new Date(a,m-1,1),desl=(prim.getDay()+6)%7;   /* semana começa na segunda */
   const diasMes=new Date(a,m,0).getDate(),semanas=Math.ceil((desl+diasMes)/7);
-  const ents=filtradas(D.tarefas.filter(t=>t.principal&&t.prazo));
+  const ents=filtradas(D.tarefas.filter(t=>(t.principal||ehApres(t))&&t.prazo));
   let cel='';
   for(let i=0;i<semanas*7;i++){
     const d=new Date(a,m-1,1-desl+i);const s=iso(d);
@@ -1490,7 +1510,7 @@ function calendario(){
   $('#vista').innerHTML=`<div class="cal-cab"><button class="btn sec" data-mes="-1" aria-label="Mês anterior">‹</button><h2>${MESES[m-1]} de ${a}</h2><button class="btn sec" data-mes="1" aria-label="Próximo mês">›</button>
       ${D.mes!==HOJE.slice(0,7)?'<button class="lnk" data-mes="0">voltar para hoje</button>':''}<button class="lnk" data-folgas style="margin-left:auto">feriados e recesso</button></div>
     <div class="cal">${['seg','ter','qua','qui','sex','sáb','dom'].map(x=>`<div class="dsem">${x}</div>`).join('')}${cel}</div>
-    <p class="nota">O calendário mostra só as entregas principais, no prazo final. Dias listrados são feriado ou recesso. Para marcar uma tarefa como entrega principal, abra a tarefa.</p>`;
+    <p class="nota">O calendário mostra as apresentações e as entregas principais, no prazo final. Dias listrados são feriado ou recesso. Para marcar uma tarefa como entrega principal, abra a tarefa.</p>`;
 }
 
 /* ---------- gaveta (abrir, editar, criar) ---------- */
@@ -1556,11 +1576,11 @@ function gaveta0(){
       <div class="campo"><label for="g-int">entrega interna</label><input type="date" id="g-int" name="int" value="${t.int||''}"><span class="dica">Sugestão: 3 dias úteis antes do prazo final.</span></div>
       <div class="campo"><label for="g-concl">concluída em</label><input type="date" id="g-concl" name="concl" value="${t.concl||''}"></div>
       <div class="campo"><label for="g-rep">repetir</label><select id="g-rep" name="rep">${REP.map(([k,l])=>`<option value="${k}" ${(t.rep||'')===k?'selected':''}>${l}</option>`).join('')}</select><span class="dica">Quando ficar pronta, a próxima aparece sozinha.</span></div>
-      <div class="campo" style="align-self:end"><label class="chk"><input type="checkbox" name="principal" ${t.principal?'checked':''}>entrega principal (vai para o calendário)</label></div>
+      <div class="campo" style="align-self:end"><label class="chk"><input type="checkbox" name="principal" ${t.principal||ehApres(t)?'checked':''} ${ehApres(t)&&!nova?'disabled':''}>${ehApres(t)&&!nova?'apresentação: já está no calendário':'entrega principal (vai para o calendário)'}</label></div>
       ${nova?`<div class="acoes campo l"><button class="btn" type="submit">criar tarefa</button><button class="btn sec" type="button" data-fecha>cancelar</button></div>`:''}
     </form>
     ${nova?'':`
-    ${t.q!=='C'?`<div class="bloco"><span class="rot">tempo nesta tarefa</span><div class="timer"><span class="t" data-seg="${t.id}">${hm(segundos(t))}</span>${t.st==='ok'&&!on?'':`<button class="btn ${on?'rodando':''}" data-tmr="${t.id}">${on?'parar':'começar'}</button>`}</div>
+    ${t.q!=='C'?`<div class="bloco"><span class="rot">tempo nesta tarefa</span><div class="timer"><span class="t" data-seg="${t.id}">${on?hmV(segundos(t)):hm(segundos(t))}</span>${t.st==='ok'&&!on?'':`<button class="btn ${on?'rodando':''}" data-tmr="${t.id}">${on?'parar':'começar'}</button>`}</div>
       <p class="nota">Um clique para começar, outro para parar. Esse tempo mostra quanto cada projeto realmente leva e serve de base para ajustar as horas do orçamento.</p></div>`:''}
     <div class="bloco acoes"><span class="nota">As mudanças ficam salvas na hora.</span><button class="lnk perigo" data-apaga="${t.id}">apagar tarefa</button></div>`}`;
 }
@@ -1706,11 +1726,12 @@ function editOrc(o){
       ${n('km','distância do escritório (km, só ida)')}${n('visitas','visitas ao imóvel')}${n('cafe','café por reunião (R$)')}${n('impr','impressões (R$)')}${n('rrt','RRT (R$)')}${n('foto','fotógrafo (R$)')}
       ${n('presente','presente de fim de ano (R$)','zero se não tiver')}${n('kit','kit de entrega do projeto (R$)','zero se não tiver')}</div>
       <p class="nota" id="o-gas"></p></section>
-    <section class="grupo"><h3>orçar a obra</h3><div class="campos">${n('evf','estudo de viabilidade (horas)','3 dias de trabalho = 24 h')}${n('oe','orçamento executivo (horas)','só no pacote 2')}</div></section>
+    <section class="grupo"><h3>estudo de viabilidade e orçamento executivo</h3><p class="nota">Serviços da etapa de projeto, antes da obra.</p><div class="campos">${n('evf','estudo de viabilidade (horas)','3 dias de trabalho = 24 h')}${n('oe','orçamento executivo (horas)','só no pacote 2')}</div></section>
     <section class="grupo"><h3>margem</h3><div class="campos">${n('lucro','lucro (%)')}${n('imp','imposto da nota (%)')}</div></section>
     <section class="grupo"><h3>o que vai escrito na proposta</h3><div class="campos">
-      ${n('prazoA','Fase A (dias úteis)')}${n('prazoB','Fase B (dias úteis)')}${n('prazoOE','orçamento executivo (dias úteis)')}
-      ${n('parc1','parcelas do pacote 1')}${n('parc2','parcelas do pacote 2')}${n('adm','administração de obra, mensal (R$)')}${n('visita','visita técnica avulsa (R$)')}</div></section>
+      ${n('prazoC','contratação (dias úteis)')}${n('prazoA','Fase A (dias úteis)')}${n('prazoB','Fase B (dias úteis)')}${n('prazoOE','orçamento executivo (dias úteis)')}
+      ${n('parc1','parcelas do pacote 1')}${n('parc2','parcelas do pacote 2')}${n('adm','administração de obra, mensal (R$)')}${n('visita','visita técnica avulsa (R$)')}</div>
+      <p class="nota">O prazo da contratação não aparece na proposta: só serve para contar as datas das tarefas.</p></section>
     </div><aside class="orc-res" id="o-res"></aside></div>`;
   orcRes(o);
 }
@@ -1743,11 +1764,14 @@ function orcRes(o){
         <div class="campo l"><label for="o-motivo">motivo</label><input id="o-motivo" data-o="motivo" value="${esc(o.motivo)}"></div></div>`:''}</div>
     <div class="bloco acoes"><button class="btn" data-oc-pdf>baixar a proposta em PDF</button><button class="btn sec" data-oc-zap>enviar pelo WhatsApp</button></div>
     <div class="bloco"><span class="rot">situação</span><div class="seg" role="group" aria-label="Situação">${SIT.map(([k,l])=>`<button data-oc-sit="${k}" aria-pressed="${o.sit===k}">${l}</button>`).join('')}</div>
-      ${o.sit!=='rascunho'?`<div class="campos"><div class="campo"><label for="o-enviada">enviada em</label><input id="o-enviada" type="date" data-o="enviada" value="${o.enviada}"></div>
+      ${o.sit!=='rascunho'?`<div class="campos"><div class="campo"><label for="o-enviada">enviada em</label><input id="o-enviada" type="date" data-o="enviada" value="${anoOk(o.enviada)?o.enviada:''}"></div>
         ${o.sit==='fechou'||o.sit==='nao'?`<div class="campo"><label for="o-fechada">resposta em</label><input id="o-fechada" type="date" data-o="fechada" value="${o.fechada}"></div>`:''}</div>`:''}
-      ${o.sit==='fechou'?(prj?`<p class="nota">Virou o projeto "${esc(prj.nome)}". <button class="lnk" data-oc-proj="${prj.id}">ver projeto</button></p>`:`
+      ${o.sit==='fechou'?(parcDe(o).length?`<p class="nota">${parcDe(o).length} parcela${parcDe(o).length>1?'s':''} nos recebimentos do financeiro.</p>`:`<p class="nota">As parcelas ainda não estão no financeiro. <button class="lnk" data-oc-parc>lançar nos recebimentos</button></p>`):''}
+      ${o.sit==='fechou'?(prj?`<p class="nota">Virou o projeto "${esc(prj.nome)}". <button class="lnk" data-oc-proj="${prj.id}">ver projeto</button></p>
+        ${tarefasTortas(prj.id).length?`<div class="alerta">${tarefasTortas(prj.id).length} tarefas deste projeto estão com o ano errado. Confiram a reunião de briefing e refaçam as datas.</div>
+        <div class="campos"><div class="campo"><label for="o-brief">reunião de briefing</label><input id="o-brief" type="date" value="${anoOk(o.brief)?o.brief||'':''}" data-o="brief"></div></div><div class="acoes"><button class="btn" data-oc-datas>refazer as datas</button></div>`:''}`:`
         <div class="campos"><div class="campo"><span class="rot">fechou com</span><div class="seg">${[1,2].map(k=>`<button data-oc-pac="${k}" aria-pressed="${o.pac===k}">pacote ${k}</button>`).join('')}</div></div>
-          <div class="campo"><label for="o-brief">reunião de briefing</label><input id="o-brief" type="date" value="${o.brief||''}" data-o="brief"><span class="dica">Os prazos contam a partir dela.</span></div></div>
+          <div class="campo"><label for="o-brief">reunião de briefing</label><input id="o-brief" type="date" value="${anoOk(o.brief)?o.brief||'':''}" data-o="brief"><span class="dica">${+o.prazoC?`Sem data, a Fase A começa depois dos ${num(o.prazoC)} dias úteis da contratação.`:'Os prazos contam a partir dela.'}</span></div></div>
         ${escolherEtapas(semOrc(o),'data-et-oc',o.pac===1?{e17:'O pacote 1 não tem orçamento executivo.'}:null)}
         <div class="acoes"><button class="btn" data-oc-criar>criar o projeto com os prazos da proposta</button></div>`):''}</div>
     <div class="bloco acoes"><button class="lnk perigo" data-oc-apaga="${o.id}">${apagandoOrc===o.id?'certeza? apagar esta proposta':'apagar proposta'}</button></div>`;
@@ -1838,7 +1862,7 @@ function painelTabelas(g){
     <div class="bloco"><span class="rot">valores que cada proposta nova já traz</span><div class="campos">
       ${vv('kmR','gasolina por km (R$)')}${vv('visitas','visitas ao imóvel')}${vv('cafe','café por reunião (R$)')}${vv('impr','impressões (R$)')}${vv('rrt','RRT (R$)')}${vv('foto','fotógrafo (R$)')}
       ${vv('presente','presente de fim de ano (R$)')}${vv('kit','kit de entrega (R$)')}${vv('evf','estudo de viabilidade (h)')}${vv('oe','orçamento executivo (h)')}${vv('lucro','lucro (%)')}${vv('imp','imposto (%)')}
-      ${vv('prazoA','Fase A (dias úteis)')}${vv('prazoB','Fase B (dias úteis)')}${vv('prazoOE','orç. executivo (dias úteis)')}${vv('diasRev','cada revisão (dias úteis)')}
+      ${vv('prazoC','contratação (dias úteis)')}${vv('prazoA','Fase A (dias úteis)')}${vv('prazoB','Fase B (dias úteis)')}${vv('prazoOE','orç. executivo (dias úteis)')}${vv('diasRev','cada revisão (dias úteis)')}
       ${vv('parc1','parcelas pacote 1')}${vv('parc2','parcelas pacote 2')}${vv('adm','adm. de obra mensal (R$)')}${vv('visita','visita avulsa (R$)')}${vv('arred','arredondar o preço de (R$)')}</div>
       <p class="nota">A gasolina por km e o arredondamento valem para todas as propostas, inclusive as antigas.</p></div>`;
 }
@@ -1917,32 +1941,60 @@ async function zapPDF(o){
 function retratoProj(o,pac){const c=o.cong||{},r=calcOrc(o,pac);
   return{q:Array.isArray(c['q'+pac])?c['q'+pac]:null,h:c['h'+pac]!=null?+c['h'+pac]||0:r.hT,
     am:Array.isArray(c.am)?c.am:o.amb.map(x=>({t:x.tipo,m2:+x.m2||0,det:x.det,n:nomeAmb(x)})),nr:c.nr!=null?+c.nr:r.nReun}}
-function criarProjetoOrc(o){
-  const pac=o.pac,brief=paraUtil(o.brief||HOJE),pid=uid('p'),velho=o.proj&&!D.projetos.some(p=>p.id===o.proj)?o.proj:'',sem=semOrc(o);   /* velho = projeto desta proposta que foi apagado */
-  congSeFalta(o);D.projetos.push({id:pid,nome:`${o.cliente||'Cliente'} ${num(areaOrc(o))} m²`,orc:o.id,pac,sem:[...sem],cg:retratoProj(o,pac)});
-  const MARCO={e4:'A',e12:'rev',e15:'B',e17:'OE',e19:'fim'};
+/* quando a Fase A começa: a reunião de briefing; sem ela, depois dos dias da contratação */
+const briefOrc=o=>o.brief&&anoOk(o.brief)?paraUtil(o.brief):+o.prazoC>0?somaUteis(paraUtil(HOJE),+o.prazoC):paraUtil(HOJE);
+/* começo e fim de cada etapa do projeto pelos prazos da proposta: {etapa:[início, fim]} */
+function datasOrc(o,pac){
+  const sem=semOrc(o),brief=briefOrc(o),r={},MARCO={e4:'A',e12:'rev',e15:'B',e17:'OE',e18:'fim'};
   const blocos=[];let b=null;
   FLUXO.forEach(e=>{if(!b||MARCO[e[0]]){b={k:MARCO[e[0]]||'contr',et:[]};blocos.push(b)}if(!sem.has(e[0]))b.et.push(e)});
   let ateBrief=0;for(let d=paraUtil(HOJE);d<brief;d=somaUteis(d,1))ateBrief++;
-  const dias={contr:Math.max(1,ateBrief),A:+o.prazoA||40,rev:+OC().v.diasRev||10,B:+o.prazoB||25,OE:pac===2?(+o.prazoOE||20):5,fim:5};
+  const contr=+o.prazoC>0?Math.min(+o.prazoC,ateBrief||+o.prazoC):ateBrief;
+  const dias={contr:Math.max(1,contr),A:+o.prazoA||40,rev:+OC().v.diasRev||10,B:+o.prazoB||25,OE:+o.prazoOE||20,fim:pac===2?5:10};
   let ini=paraUtil(HOJE);
   blocos.forEach(bl=>{
     if(bl.k==='A')ini=brief;
     const N=bl.et.length;if(!N)return;
     const Dd=Math.max(dias[bl.k],N);
-    bl.et.forEach((e,k)=>{
-      const s=Math.floor(Dd*k/N),f=Math.max(s,Math.floor(Dd*(k+1)/N)-1);
-      const a=s?somaUteis(ini,s):ini,z=f?somaUteis(ini,f):ini;
-      e[2].forEach(t=>{const feito=e[0]==='e1';   /* a 1ª etapa (proposta) já aconteceu */
-        D.tarefas.push({id:uid('t'),proj:pid,etapa:e[0],t:t[0],q:t[1],st:feito?'ok':t[1]==='C'?'cli':'prox',ini:a,fim:z,int:somaUteis(z,-3),prazo:z,concl:feito?HOJE:'',s:0,principal:!!t[2],fluxo:true})});
-    });
+    bl.et.forEach((e,k)=>{const s=Math.floor(Dd*k/N),f=Math.max(s,Math.floor(Dd*(k+1)/N)-1);r[e[0]]=[s?somaUteis(ini,s):ini,f?somaUteis(ini,f):ini]});
     ini=somaUteis(Dd>1?somaUteis(ini,Dd-1):ini,1);
   });
+  return r}
+/* tarefas em aberto com ano impossível (nasceram de uma data digitada pela metade, antes de 16/12): refaz pelos prazos da proposta */
+const tarefasTortas=pid=>D.tarefas.filter(t=>t.proj===pid&&t.st!=='ok'&&['ini','prazo','int'].some(k=>!anoOk(t[k])));
+function refazerDatas(p){const o=D.orcs.find(x=>x.id===p.orc);if(!o)return 0;const ds=datasOrc(o,p.pac||o.pac),l=tarefasTortas(p.id).filter(t=>ds[t.etapa]);
+  l.forEach(t=>{const[a,z]=ds[t.etapa];t.ini=a;t.fim=z;t.prazo=z;t.int=somaUteis(z,-3);t.intAuto=true});return l.length}
+/* ---------- parcelas da proposta fechada nos recebimentos ----------
+   Entram assim que a proposta fecha. Enquanto ninguém mexer nelas no financeiro (auto = número da parcela), acompanham valor, pacote, número de
+   parcelas e data da resposta. Depois de mexida ou paga qualquer uma, ou de virar projeto, nada muda sozinho. */
+const parcDe=o=>(D.fin||[]).filter(l=>l.k==='e'&&l.orc===o.id);
+const nomeProjOrc=o=>`${o.cliente||'Cliente'} ${num(areaOrc(o))} m²`;
+function sincParc(o,criar){
+  const ps=parcDe(o),prj=o.proj&&D.projetos.find(p=>p.id===o.proj),livres=ps.every(l=>l.auto&&!pago(l));
+  if(prj&&!(criar&&!ps.length))return 0;
+  const tira=l=>{D.fin=D.fin.filter(x=>x!==l&&!(x.dasDe===l.id&&!pago(x)))};
+  if(o.sit!=='fechou'){if(ps.length&&livres)ps.forEach(tira);return 0}
+  if(ps.length?!livres:!criar)return 0;
+  const pac=prj?prj.pac||o.pac:o.pac,n=Math.max(1,Math.round(+o['parc'+pac]||1)),tot=Math.round(precoOrc(o,pac).final*100),cada=Math.floor(tot/n),resto=tot-cada*n,d0=anoOk(o.fechada)&&o.fechada||HOJE,nome=prj?prj.nome:nomeProjOrc(o);
+  ps.filter(l=>l.auto>n).forEach(tira);
+  for(let i=0;i<n;i++){const v={desc:`Parcela ${i+1}/${n}`,proj:nome,serv:pac===2?'Projeto de interiores + orçamento executivo':'Projeto de interiores',venc:diaMes(mesAdd(d0.slice(0,7),i),+d0.slice(8)),prev:(cada+(i<resto?1:0))/100},l=ps.find(x=>x.auto===i+1);
+    if(l){Object.assign(l,v);D.fin.forEach(x=>{if(x.dasDe===l.id&&!pago(x))x.prev=r2(vLanc(l)*(+FC().das||0)/100)})}
+    else D.fin.push({id:uid('f'),k:'e',...v,pid:prj?prj.id:'',data:'',valor:'',por:FC().conta,nf:true,orc:o.id,auto:prj?0:i+1})}
+  return n}
+function criarProjetoOrc(o){
+  const pac=o.pac,pid=uid('p'),velho=o.proj&&!D.projetos.some(p=>p.id===o.proj)?o.proj:'',sem=semOrc(o);   /* velho = projeto desta proposta que foi apagado */
+  congSeFalta(o);D.projetos.push({id:pid,nome:nomeProjOrc(o),orc:o.id,pac,sem:[...sem],cg:retratoProj(o,pac)});
+  if(!o.brief&&+o.prazoC>0)o.brief=briefOrc(o);
+  const datas=datasOrc(o,pac);
+  FLUXO.forEach(e=>{const x=datas[e[0]];if(!x)return;const[a,z]=x,feito=e[0]==='e1';   /* a 1ª etapa (proposta) já aconteceu */
+    e[2].forEach(t=>D.tarefas.push({id:uid('t'),proj:pid,etapa:e[0],t:t[0],q:t[1],st:feito?'ok':t[1]==='C'?'cli':'prox',ini:a,fim:z,int:somaUteis(z,-3),prazo:z,concl:feito?HOJE:'',s:0,principal:!!t[2],fluxo:true}))});
+  const jaP=parcDe(o),usaP=!velho&&jaP.length>0;   /* parcelas que já estavam nos recebimentos desde que fechou: passam para o projeto como estão */
   o.proj=pid;if(!o.fechada)o.fechada=HOJE;
   /* parcelas do contrato no financeiro: a 1ª no dia em que fechou, as outras no mesmo dia dos meses seguintes */
   const nP=Math.max(1,+o['parc'+pac]||1),tot=Math.round(precoOrc(o,pac).final*100),d0=o.fechada,nomeP=D.projetos.find(p=>p.id===pid).nome;
   /* projeto recriado depois de apagado: tira as parcelas desta proposta que não foram pagas (e o DAS não pago delas);
      as pagas (e o DAS delas) passam para o projeto novo, e só o que falta do total é dividido nas parcelas que faltam */
+  if(usaP){jaP.forEach(l=>{l.pid=pid;l.proj=nomeP;l.auto=0;D.fin.forEach(x=>{if(x.dasDe===l.id){x.pid=pid;x.proj=nomeP}})});return pid}
   const velhas=D.fin.filter(l=>l.k==='e'&&l.orc===o.id),fora=new Set(velhas.filter(l=>!pago(l)).map(l=>l.id)),pagas=velhas.filter(pago),idsP=new Set(pagas.map(l=>l.id));
   D.fin=D.fin.filter(l=>!fora.has(l.id)&&!(l.dasDe&&fora.has(l.dasDe)&&!pago(l)));
   D.fin.forEach(l=>{if(idsP.has(l.id)||(l.dasDe&&idsP.has(l.dasDe))){l.pid=pid;l.proj=nomeP}});
@@ -1963,24 +2015,28 @@ document.addEventListener('click',ev=>{
   else if(d.ocAbre){orcAb=d.ocAbre;apagandoOrc=null;render();scrollTo(0,0)}
   else if(d.ocApagaLista){const x=orcDe(d.ocApagaLista);if(!x)return;
     if(apagandoOrc!==x.id){apagandoOrc=x.id;render();const z=document.querySelector(`[data-oc-apaga-lista="${x.id}"]`);if(z)z.focus();return}
-    D.orcs=D.orcs.filter(y=>y!==x);apagandoOrc=null;guardar();render();toast(`Proposta apagada: "${x.cliente||'sem nome'}".`)}
+    x.sit='nao';sincParc(x);D.orcs=D.orcs.filter(y=>y!==x);apagandoOrc=null;guardar();render();toast(`Proposta apagada: "${x.cliente||'sem nome'}".`)}
   else if('ocVolta' in d){orcAb=null;render()}
   else if('ocTab' in d){aberta='tabelas';gaveta()}
+  else if(d.tortas){D.aba='orcamento';orcAb=d.tortas;guardarLocal();render();const c=$('#o-brief');if(c)c.focus()}
   else if(d.ocProj){D.aba='projetos';D.sel=d.ocProj;guardarLocal();render();scrollTo(0,0)}
   else if(o&&'ocAddA' in d){const u=o.amb[o.amb.length-1];o.amb.push({tipo:u?u.tipo:OC().tipos[0].id,nome:'',m2:u?u.m2:10,det:u?u.det:'medio'});congSeFalta(o);guardar();render()}
   else if(o&&d.ocDelA!==undefined){o.amb.splice(+d.ocDelA,1);congSeFalta(o);guardar();render()}
   else if(o&&d.ocSit){o.sit=d.ocSit;if(o.sit==='rascunho')delete o.cong;else if(!o.cong)congelar(o);if(o.sit!=='rascunho'&&!o.enviada)o.enviada=HOJE;if((o.sit==='fechou'||o.sit==='nao')&&!o.fechada)o.fechada=HOJE;
-    if(o.sit==='rascunho'||o.sit==='enviada')o.fechada='';guardar();orcRes(o)}
-  else if(o&&d.ocPac){o.pac=+d.ocPac;if(o.sit!=='rascunho'&&!o.cong)congelar(o);guardar();orcRes(o)}
-  else if(o&&'ocHoje' in d){congelar(o);guardar();orcRes(o);
-    toast((o.proj&&D.projetos.some(p=>p.id===o.proj))||D.fin.some(l=>l.orc===o.id)?'Preço guardado trocado pelo de hoje. As parcelas já lançadas no financeiro não mudam sozinhas: confiram lá.':'Preço guardado trocado pelo de hoje.')}
-  else if(o&&'ocCriar' in d){if(!o.brief){toast('Coloquem a data da reunião de briefing.');$('#o-brief').focus();return}
+    if(o.sit==='rascunho'||o.sit==='enviada')o.fechada='';const np=sincParc(o,o.sit==='fechou');guardar();orcRes(o);if(np)toast(`${np} parcela${np>1?'s':''} nos recebimentos do financeiro.`)}
+  else if(o&&'ocParc' in d){const np=sincParc(o,true);guardar();orcRes(o);if(np)toast(`${np} parcela${np>1?'s':''} nos recebimentos do financeiro.`)}
+  else if(o&&'ocDatas' in d){const p=D.projetos.find(x=>x.id===o.proj);if(!p)return;if(!o.brief||!anoOk(o.brief)){toast('Coloquem antes a data certa da reunião de briefing.');$('#o-brief').focus();return}
+    const k=refazerDatas(p);guardar();orcRes(o);toast(`${k} tarefas com as datas refeitas.`)}
+  else if(o&&d.ocPac){o.pac=+d.ocPac;if(o.sit!=='rascunho'&&!o.cong)congelar(o);sincParc(o);guardar();orcRes(o)}
+  else if(o&&'ocHoje' in d){congelar(o);sincParc(o);guardar();orcRes(o);
+    toast((o.proj&&D.projetos.some(p=>p.id===o.proj))||parcDe(o).some(l=>!l.auto||pago(l))?'Preço guardado trocado pelo de hoje. As parcelas já lançadas no financeiro não mudam sozinhas: confiram lá.':'Preço guardado trocado pelo de hoje.')}
+  else if(o&&'ocCriar' in d){if(!o.brief&&!(+o.prazoC>0)){toast('Coloquem a data da reunião de briefing ou o prazo da contratação.');$('#o-brief').focus();return}
     if(D.modelo.flatMap(f=>f.etapas).every(e=>semOrc(o).has(e.id))){toast('Marquem pelo menos uma etapa.');return}
     const pid=criarProjetoOrc(o);guardar();D.aba='projetos';D.sel=pid;guardarLocal();render();scrollTo(0,0);toast('Projeto criado com os prazos da proposta e as parcelas no financeiro.')}
   else if(o&&'ocPdf' in d)baixarPDF(o);
   else if(o&&'ocZap' in d)zapPDF(o);
   else if(o&&d.ocApaga){if(apagandoOrc!==o.id){apagandoOrc=o.id;orcRes(o);return}
-    D.orcs=D.orcs.filter(x=>x.id!==o.id);orcAb=null;apagandoOrc=null;guardar();render();toast('Proposta apagada.')}
+    o.sit='nao';sincParc(o);D.orcs=D.orcs.filter(x=>x.id!==o.id);orcAb=null;apagandoOrc=null;guardar();render();toast('Proposta apagada.')}
   else if(d.cfAdd){const l=OC()[d.cfAdd];
     l.push(d.cfAdd==='fixos'?{n:'Novo custo',v:0,pl:false}:d.cfAdd==='tipos'?{id:uid('a'),n:'Novo ambiente',h:12,ref:10}:d.cfAdd==='dets'?{id:uid('d'),n:'Novo nível',p:0}:{n:'Nova reunião',h:2});
     guardar();gaveta();if(D.aba==='orcamento')telaOrc()}
@@ -1990,8 +2046,8 @@ document.addEventListener('click',ev=>{
     if(k==='dets'&&D.orcs.some(o=>o.amb.some(a=>a.det===x.id))){toast(`"${x.n}" está em alguma proposta. Troquem lá antes.`);return}
     l.splice(+i,1);guardar();gaveta();if(D.aba==='orcamento')telaOrc()}
 });
-document.addEventListener('change',ev=>{
-  if(!ev.isTrusted)return;const el=ev.target,d=el.dataset,o=orcDe(orcAb);
+document.addEventListener('change',ev=>{if(ev.isTrusted&&!dataAdiada(ev.target))mudouOrc(ev.target)});
+function mudouOrc(el){const d=el.dataset,o=orcDe(orcAb);
   if('etNp' in d||'etOc' in d){const s=el.closest('details').querySelector('summary'),bx=[...el.closest('details').querySelectorAll('input')];
     s.textContent=`etapas deste projeto: ${bx.filter(x=>x.checked).length} de ${bx.length} (clique para escolher)`;
     if(o&&'etOc' in d){o.semEt=semDoDom('data-et-oc').filter(x=>!(o.pac===1&&x==='e17'));guardar()}
@@ -2000,7 +2056,8 @@ document.addEventListener('change',ev=>{
   if(o&&d.o){const k=d.o;let v=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?'':+el.value):el.value;
     if(typeof v==='string')v=v.trim();
     if(k==='imp'&&v>90){v=90;el.value=90;toast('O imposto vai até 90%. Ficou 90%.')}
-    o[k]=v;congSeFalta(o);guardar();
+    o[k]=v;congSeFalta(o);sincParc(o);guardar();
+    if(el.type==='date')return;   /* data não muda a conta: sem redesenhar, o foco e o clique seguintes não se perdem */
     if(k==='cliente'){const h=document.querySelector('.cab h1');if(h)h.textContent=v||'nova proposta'}
     if(D.aba==='orcamento')orcRes(o);
     return}
@@ -2014,7 +2071,7 @@ document.addEventListener('change',ev=>{
   if(d.cg){const v=+el.value;if(d.cg==='decimo'){c.decimo=Math.max(0,v||0)}else if(!(v>0)){toast(d.cg==='pessoas'?'Precisa ter pelo menos 1 pessoa.':'As horas por semana precisam ser mais que zero.');el.value=c[d.cg];return}else c[d.cg]=v;guardar();atualizaTab();return}
   if(d.cv){c.v[d.cv]=+el.value||0;if(d.cv==='imp'&&c.v.imp>90){c.v.imp=90;el.value=90;toast('O imposto vai até 90%. Ficou 90%.')}guardar();atualizaTab();return}
   if(d.cl){const l=el.value.split('\n').map(x=>x.trim()).filter(Boolean);if(l.length)c[d.cl]=l;guardar();atualizaTab();return}
-});
+}
 /* depois de mexer numa tabela: refaz o custo da hora e o preço, sem tirar a pessoa do campo */
 function atualizaTab(){
   const r=$('#cf-ch'),n=$('#cf-conta');
@@ -2099,6 +2156,7 @@ const lancDe=id=>D.fin.find(x=>x.id===id)||virtualDe(id);
 /* um previsto automático vira lançamento de verdade na primeira vez que alguém mexe nele */
 /* o id vem do previsto (conta fixa + mês, ou a parcela do DAS): se as duas mexerem, cai na mesma linha e junta */
 function idReal(l){return l.rec&&l.rmes?'fx-'+l.rec+'-'+l.rmes:l.dasDe?'das-'+l.dasDe:uid('f')}
+const soltaParc=l=>{if(l&&l.orc&&l.auto)D.fin.forEach(x=>{if(x.orc===l.orc&&x.auto)x.auto=0})};   /* mexeram numa parcela: as daquela proposta param de mudar sozinhas */
 function real(l){if(!l.virt)return l;const n={...l,id:idReal(l)};delete n.virt;D.fin.push(n);if(aberta==='f:'+l.id)aberta='f:'+n.id;return n}
 /* contas de um mês: com previstos (deste mês em diante) ou só o que já foi pago e recebido */
 function contas(L,m,comPrev){
@@ -2327,7 +2385,7 @@ document.addEventListener('click',ev=>{
     const l0=D.fin.find(l=>l.id===d.fapaga);let volta='';
     if(l0){const[fid,fm]=fixaDe(l0),f=fid&&FC().fixas.find(x=>x.id===fid);if(f&&fm){f.pula=[...new Set([...(f.pula||[]),fm])];volta=' A conta fixa não volta neste mês.'}
       const pa=parcelaDe(l0)&&D.fin.find(x=>x.id===parcelaDe(l0));if(pa){pa.semDas=true;volta=' O DAS desta parcela não volta neste mês.'}}
-    D.fin=D.fin.filter(l=>l.id!==d.fapaga&&!(l.dasDe===d.fapaga&&!pago(l)));fApaga=null;aberta=null;guardar();render();toast((ficou?'Lançamento apagado. O DAS já pago dele continua lançado.':'Lançamento apagado.')+volta)}
+    soltaParc(D.fin.find(l=>l.id===d.fapaga));D.fin=D.fin.filter(l=>l.id!==d.fapaga&&!(l.dasDe===d.fapaga&&!pago(l)));fApaga=null;aberta=null;guardar();render();toast((ficou?'Lançamento apagado. O DAS já pago dele continua lançado.':'Lançamento apagado.')+volta)}
   else if('ffecha' in d){FC().fechados[D.fmes]={por:membro?nomeM():P[D.eu],em:HOJE,julia:+FC().julia||0,res:pctRes(D.fmes)};guardar();render();toast('Mês fechado. O que foi pago nele fica travado.')}
   else if('freabre' in d){if(fReabre!==D.fmes){fReabre=D.fmes;render();return}delete FC().fechados[D.fmes];fReabre=null;guardar();render();toast('Mês reaberto.')}
   else if('ffAdd' in d){FC().fixas.push({id:uid('x'),desc:'Nova conta',cat:'',sub:'',valor:0,dia:10,por:FC().conta,desde:MES_HOJE,ate:''});guardar();render()}
@@ -2339,16 +2397,16 @@ document.addEventListener('click',ev=>{
   else if(d.fsubDel!==undefined){const[i,k]=d.fsubDel.split(':').map(Number),x=FC().cats[i];if(x.subs.length>1)x.subs.splice(k,1);guardar();gaveta()}
   else if(d.frrDel!==undefined){FC().reservas.splice(+d.frrDel,1);guardar();gaveta();if(D.aba==='financeiro')telaFin()}
 });
-document.addEventListener('change',ev=>{
-  if(!ev.isTrusted)return;const el=ev.target,d=el.dataset,c=FC();
+document.addEventListener('change',ev=>{if(ev.isTrusted&&!dataAdiada(ev.target))mudouFin(ev.target)});
+function mudouFin(el){const d=el.dataset,c=FC();
   if(d.fpg){let l=lancDe(d.fpg);if(!l||travado(l))return;
     if(el.checked){const vm=(l.venc||'').slice(0,7),dd=l.venc&&l.venc<=HOJE&&!c.fechados[vm]?l.venc:HOJE,mm=l.k==='r'?l.mes:dd.slice(0,7);
       if(c.fechados[mm]){el.checked=false;toast(`${mesDe(mm+'-01')} está fechado. Reabram o mês para lançar nele.`);return}}
-    l=real(l);
+    l=real(l);soltaParc(l);
     if(el.checked){l.data=l.venc&&l.venc<=HOJE&&!c.fechados[(l.venc||'').slice(0,7)]?l.venc:HOJE;l.valor=+l.prev||0;toast(`${l.k==='e'?'Recebido':'Pago'} em ${curta(l.data)}. Para mudar, cliquem no nome.`)}
     else{l.data='';l.valor=''}
     guardar();render();return}
-  if(d.fl&&typeof aberta==='string'&&aberta.startsWith('f:')){const o=lancDe(aberta.slice(2));if(!o||travado(o))return;fNovo=null;
+  if(d.fl&&typeof aberta==='string'&&aberta.startsWith('f:')){const o=lancDe(aberta.slice(2));if(!o||travado(o))return;fNovo=null;soltaParc(o);
     const novo=!!o.virt,l=novo?{...o,id:idReal(o)}:o,antes={...o},k=d.fl;delete l.virt;
     if(k==='catsub'){const[a,b]=el.value.split('|');l.cat=a||'';l.sub=b||''}
     else if(k==='nf'){l.nf=el.checked;if(l.nf)delete l.semDas}   /* marcou com nota de novo: o DAS volta */
@@ -2382,7 +2440,7 @@ document.addEventListener('change',ev=>{
     return}
   if('fcats' in d){const l=el.value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const[n,...r]=x.split(':');return{n:n.trim(),subs:r.join(':').split(',').map(s=>s.trim()).filter(Boolean)}}).filter(x=>x.n);
     l.forEach(x=>{if(!x.subs.length)x.subs=['Outros']});if(l.length)c.cats=l;guardar();return}
-});
+}
 
 if(!D.fcfg)D.fcfg=NUVEM?finCfgPadrao():finCfgExemplo();if(!D.fin)D.fin=NUVEM?[]:finExemplo();if(!NUVEM&&dasOrfaos())guardarLocal();
 
@@ -2441,14 +2499,13 @@ function horasTxt(p,seg){const hp=horasProp(p);if(!hp)return hm(seg)+' registrad
 function textoCliente(pid){
   const p=D.projetos.find(x=>x.id===pid),o=p&&p.orc&&D.orcs.find(o=>o.id===p.orc);
   const ts=D.tarefas.filter(t=>t.proj===pid&&t.st!=='ok');
-  const prox=ts.filter(t=>t.principal&&t.q!=='C'&&t.prazo&&t.prazo>=HOJE).sort((a,b)=>a.prazo.localeCompare(b.prazo)).slice(0,3);
-  const cli=ts.filter(t=>t.q==='C').sort((a,b)=>(a.prazo||'9').localeCompare(b.prazo||'9')).slice(0,5);
-  const nomeT=(l,t)=>t.t+(t.etapa&&l.some(x=>x!==t&&x.t===t.t)?` (${et(t.etapa).nome})`:'');   /* dois itens com o mesmo nome: diz de qual etapa é */
-  const a=etapaAtual(pid),dia=s=>dt(s).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'});
+  const a=etapaAtual(pid),sem=new Set(p&&p.sem||[]),ia=FLUXO.findIndex(e=>e[0]===a);
+  const px=a?FLUXO.slice(ia+1).find(e=>!sem.has(e[0])&&ts.some(t=>t.etapa===e[0])):null;   /* só o próximo passo, não a lista toda (pedido da Julia, 16/12) */
+  const cli=ts.filter(t=>t.q==='C'&&t.etapa===a).sort((x,y)=>(x.prazo||'9').localeCompare(y.prazo||'9'));   /* o que falta do cliente nesta etapa */
   return [`Olá${o&&o.cliente?', '+o.cliente:''}! Tudo bem? Passando para contar como está o seu projeto.`,'',
-    a?`Agora estamos em: ${et(a).nome} (${faseDe(pid)}).`:'O projeto está concluído.',
-    prox.length?'\nPróximas entregas:\n'+prox.map(t=>`• ${nomeT(prox,t)}: ${dia(t.prazo)}`).join('\n'):'',
-    cli.length?'\nO que precisamos de você:\n'+cli.map(t=>`• ${nomeT(cli,t)}${t.prazo?` (até ${curta(t.prazo)})`:''}`).join('\n'):'',
+    a?`Agora estamos em: ${et(a).nome}${faixaDe(a)&&faixaDe(a)!==et(a).nome.toLowerCase()?` (${faixaDe(a)})`:''}.`:'O projeto está concluído.',
+    px?`Próximo passo: ${px[1]}.`:'',
+    cli.length?'\nO que precisamos de você:\n'+cli.map(t=>`• ${t.t}${t.prazo?` (até ${curta(t.prazo)})`:''}`).join('\n'):'',
     '','Qualquer dúvida, é só chamar.','Juná Arquitetura'].filter((x,i,l)=>x!==''||l[i-1]!=='').join('\n').replace(/\n{3,}/g,'\n\n');
 }
 let msgEdit=null;   /* {pid,txt}: o que foi escrito na mensagem enquanto a gaveta está aberta */
@@ -2456,7 +2513,7 @@ function painelMsg(g,pid){
   const p=D.projetos.find(x=>x.id===pid);if(!p){aberta=null;gaveta();return}
   const o=p.orc&&D.orcs.find(o=>o.id===p.orc);
   g.innerHTML=`<button class="fechar" data-fecha aria-label="Fechar">×</button><span class="rot">${esc(p.nome)}</span><h2>mensagem para o cliente</h2>
-    <p class="nota">Montada com a etapa atual, as próximas entregas e o que está esperando o cliente. Mudem o que quiserem antes de mandar.</p>
+    <p class="nota">Montada com a etapa atual, o próximo passo e o que falta do cliente nesta etapa. Mudem o que quiserem antes de mandar.</p>
     <div class="campo"><label for="msg-txt">mensagem</label><textarea id="msg-txt" rows="16">${esc(msgEdit&&msgEdit.pid===pid?msgEdit.txt:textoCliente(pid))}</textarea></div>
     <div class="acoes"><button class="btn" data-msg-zap="${o&&o.tel?esc(o.tel):''}">abrir no WhatsApp</button><button class="btn sec" data-msg-copia>copiar</button></div>
     ${o&&o.tel?'':'<p class="nota">Sem WhatsApp do cliente na proposta: o WhatsApp abre para escolher a conversa.</p>'}`;
@@ -2481,6 +2538,7 @@ function mudar(t,campo,valor){
   if(t[campo]===valor)return false;
   t[campo]=valor;
   if(campo==='prazo'&&valor&&(!t.int||t.intAuto!==false)){t.int=somaUteis(valor,-3);t.intAuto=true}
+  if(campo==='prazo'&&valor&&!t.ini&&t.st!=='ok'){const h=paraUtil(HOJE);t.ini=h<valor?h:valor}   /* início nunca fica em branco quando o prazo é marcado */
   if(campo==='int')t.intAuto=false;
   if(t.repDia&&(campo==='ini'||campo==='fim'||campo==='prazo')){t.repDia={...t.repDia};delete t.repDia[campo]}
   if(t.repBase&&(campo==='ini'||campo==='fim'||campo==='prazo')){t.repBase={...t.repBase};delete t.repBase[campo]}
@@ -2537,7 +2595,7 @@ function barraCrono(){const b=$('#crono');if(!b)return;vigiarCrono();const t=rod
     ${am?`<div class="cr-a"><span class="rot">em quê?</span>${am.map(x=>`<button class="chip ${rodando.a===x.k?'on':''}" data-amb="${x.k}" aria-pressed="${rodando.a===x.k}">${esc(x.n)}</button>`).join('')}</div>`:''}`;
   if(b._h!==h&&document.activeElement!==$('#cr-ate')){const fa=b.contains(document.activeElement)?selTodos(document.activeElement,b):'';b._h=h;b.innerHTML=h;   /* só troca quando muda e nunca com o horário sendo digitado */
     const f=umSo(b,fa);if(f)f.focus({preventScroll:true})}   /* quem estava com o foco na barra (pelo Tab do painel) continua nela */
-  const cs=b.querySelector('.cr-s');if(cs)cs.textContent=hm(segundos(t));const ca=$('#cr-ate');if(ca)ca.max=loc(new Date());
+  const cs=b.querySelector('.cr-s');if(cs)cs.textContent=hmV(segundos(t));const ca=$('#cr-ate');if(ca)ca.max=loc(new Date());
   document.body.style.setProperty('--crono-h',b.offsetHeight+'px')}
 function pararCronometro(fim){
   /* esquecido ligado e ninguém disse até quando: guarda no máximo 8 horas (o mesmo que a pergunta da barra sugere) */
@@ -2553,7 +2611,7 @@ function pararCronometro(fim){
   rodando=null;D.rodando=null;
 }
 setInterval(()=>{if(!rodando)return;const t=D.tarefas.find(x=>x.id===rodando.id);if(!t)return;
-  document.querySelectorAll(`[data-seg="${rodando.id}"]`).forEach(el=>el.textContent=hm(segundos(t)))},15000);
+  document.querySelectorAll(`[data-seg="${rodando.id}"]`).forEach(el=>el.textContent=hmV(segundos(t)))},1000);
 
 function modeloMudou(){aplicarModelo(D.modelo);guardar();render()}
 function folgasMudaram(){limparFolgas();guardar();render()}
@@ -2684,7 +2742,7 @@ document.addEventListener('keydown',ev=>{const el=ev.target;if(!el.dataset||(ev.
   const t=D.tarefas.find(x=>x.id===el.dataset[at]);if(!t)return;
   const g=D.tarefas.filter(x=>x.proj===t.proj&&x.etapa===t.etapa).sort(ordemTabela);
   /* na tabela, a vizinha é a que aparece na tela (mesmo filtro da tabela); senão trocaria com uma linha escondida e nada mudaria à vista */
-  const v=at==='arr'?filtradas(g).filter(x=>D.tudo||noQuadro(x)):g,iv=v.indexOf(t),jv=ev.key==='ArrowUp'?iv-1:iv+1;if(iv<0||jv<0||jv>=v.length)return;
+  const v=at==='arr'?filtradas(g).filter(naTabela):g,iv=v.indexOf(t),jv=ev.key==='ArrowUp'?iv-1:iv+1;if(iv<0||jv<0||jv>=v.length)return;
   const i=g.indexOf(t),j=g.indexOf(v[jv]);
   [g[i],g[j]]=[g[j],g[i]];g.forEach((x,k)=>x.ord=k*10);guardar();render();
   const h=document.querySelector(`[data-${at}="${t.id}"]`);if(h)h.focus()});
@@ -2716,13 +2774,23 @@ document.addEventListener('change',ev=>{
   if(el.dataset.projNome){const p=D.projetos.find(x=>x.id===el.dataset.projNome);const v=el.value.trim();
     if(!p)return;if(!v){el.value=p.nome;return}p.nome=v;guardar();render();return}
   if(el.dataset.movel){D.folgas.moveis[el.dataset.movel]=el.checked;folgasMudaram();return}
-  if(dataTarefa(el)){el.dataset.pend='1';   /* data digitada: cada número dispara uma mudança; vale quando sair do campo */
-    setTimeout(()=>{if(el.dataset.pend&&document.activeElement!==el){delete el.dataset.pend;campoTarefa(el,true)}},0);return}   /* mudou sem estar no campo (ex.: calendário): vale já */
+  if(dataAdiada(el))return;
   campoTarefa(el,false);
 });
-const dataTarefa=el=>el.type==='date'&&!!(el.dataset.cel||(el.form&&el.form.id==='form-t'&&el.name));
+/* ---------- datas digitadas ----------
+   Cada número digitado dispara uma mudança (o ano passa por 0002, 0020, 0202…). A data só vale quando a pessoa sai do campo, e só com ano de verdade:
+   incompleta ou com ano estranho, volta a de antes. Vale para tarefas, propostas e financeiro. */
+function dataAdiada(el){if(el.type!=='date')return false;
+  el.dataset.pend='1';setTimeout(()=>{if(el.dataset.pend&&document.activeElement!==el)valeData(el)},0);return true}   /* mudou sem estar no campo (ex.: calendário): vale já */
+const anoOk=v=>!v||(v>='2000-01-01'&&v<'2100');
+function valeData(el){const p=el.dataset.pend;delete el.dataset.pend;
+  if((el.validity&&el.validity.badInput)||!anoOk(el.value)){el.value='';el.value=el.defaultValue;toast(el.defaultValue?`Data incompleta ou com o ano errado: continua ${longa(el.defaultValue)}.`:'Data incompleta ou com o ano errado: digitem dia, mês e ano.');return}
+  if(!p)return;
+  if(el.dataset.o)mudouOrc(el);else if(el.dataset.fl)mudouFin(el);else campoTarefa(el,true);
+  el.defaultValue=el.value}
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.type==='date'&&ev.target.dataset.pend)valeData(ev.target)},true);
 /* saiu do campo de data: salva agora e redesenha quando ninguém estiver digitando */
-document.addEventListener('focusout',ev=>{const el=ev.target;if(el&&el.dataset&&el.dataset.pend){delete el.dataset.pend;campoTarefa(el,true)}});
+document.addEventListener('focusout',ev=>{const el=ev.target;if(el&&el.type==='date')valeData(el)});
 function campoTarefa(el,saiu){
   if(el.dataset.cel){
     const[id,campo]=el.dataset.cel.split(':');const t=D.tarefas.find(x=>x.id===id);if(!t)return;
@@ -2753,7 +2821,7 @@ document.addEventListener('submit',async ev=>{
     const dias=Math.min(60,Math.max(1,Number($('#np-dias').value)||4));
     const sem=semDoDom('data-et-np'),n=D.modelo.flatMap(f=>f.etapas).length-sem.length;
     if(!n){toast('Marquem pelo menos uma etapa.');return}
-    const id=criarProjeto(nome,$('#np-ini').value||HOJE,dias,sem);
+    const id=criarProjeto(nome,(anoOk($('#np-ini').value)&&$('#np-ini').value)||HOJE,dias,sem);
     D.fProj=id;aberta=null;guardar();render();toast(`Projeto criado: "${nome}", com ${n} etapa${n>1?'s':''}.`);return}
   if(ev.target.id==='form-senha'){ev.preventDefault();
     /* pede a senha atual antes: em computador deixado aberto, outra pessoa não troca a senha de ninguém */
