@@ -823,12 +823,14 @@ const NSIT=Object.fromEntries(SIT);
    - nuvem (site publicado): cada tarefa, projeto e a lista de feriados vira uma linha no banco, e as duas veem a mesma coisa. */
 const SB_URL='https://xisxntlawrtmpkltfghx.supabase.co';
 const SB_CHAVE='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhpc3hudGxhd3J0bXBrbHRmZ2h4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTk4MzYsImV4cCI6MjExMjAzNTgzNn0.9ccPpdR2pOj4iZPaXRuONH5CozOH0cU3riQAltEB0AQ';   /* chave pública: sozinha não abre nada, o banco só responde a quem entrou com e-mail e senha */
-const VERSAO='2026-12-16a';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
+const VERSAO='2026-12-16b';   /* mudar a cada publicação: as abas abertas comparam com o site e se atualizam sozinhas */
 const NUVEM=!!(window.supabase&&(location.hostname.endsWith('github.io')||/[?&]nuvem/.test(location.search)));
 /* pedido ao banco que não responde em 20 s desiste (a trava de enviar/receber solta e tenta de novo) */
 function fetchLimite(u,o={}){const c=new AbortController();if(o.signal){if(o.signal.aborted)c.abort();else o.signal.addEventListener('abort',()=>c.abort())}
   let tm;const limite=new Promise((_,nao)=>{tm=setTimeout(()=>{c.abort();nao(new Error('o banco não respondeu em 20 s'))},20000)});
   return Promise.race([fetch(u,{...o,signal:c.signal}),limite]).finally(()=>clearTimeout(tm))}
+/* o GitHub Pages não deixa proibir por cabeçalho: se outro site puser o app dentro dele (para enganar o clique), o app não abre */
+if(NUVEM&&window.top!==window.self){document.body.textContent='Abram o app direto no endereço dele.';throw new Error('app dentro de outro site')}
 const sb=NUVEM?window.supabase.createClient(SB_URL,SB_CHAVE,{global:{fetch:fetchLimite}}):null;
 const CHAVE=NUVEM?'juna-nuvem-v1':'juna-app-v1';
 const PREFS=['eu','vista','fPes','fProj','tudo','mes','aba','sel','fvista','fmes','rodando','fanoVis'];   /* preferências de tela: ficam em cada computador */
@@ -1008,7 +1010,7 @@ async function receber(){
 }
 /* campos que vão para a tela sem passar por esc() (ids, datas, códigos): recusa só o que quebraria o HTML
    (aspas, < > & e crase). Texto normal, com espaço e acento (prazo das fases, nome de projeto), passa. */
-const CRUS=new Set(['id','proj','etapa','q','st','k','data','enviada','fechada','brief','ini','fim','int','prazo','concl','venc','desde','ate','mes']);
+const CRUS=new Set(['rev','id','proj','etapa','q','st','k','data','enviada','fechada','brief','ini','fim','int','prazo','concl','venc','desde','ate','mes']);
 /* exc: campos que naquele tipo de registro são texto livre e passam por esc() (finanças: proj = nome do projeto; config: prazo das fases) */
 function limpo(v,k,exc){if(Array.isArray(v))return v.every(x=>limpo(x,undefined,exc));if(v&&typeof v==='object')return Object.entries(v).every(([a,b])=>limpo(b,a,exc));
   return !(k&&CRUS.has(k)&&!(exc&&exc.has(k))&&typeof v==='string'&&PERIGO.test(v))}
@@ -1269,7 +1271,7 @@ function etapaVer(e,n,p,a){
   const pend=tksEt(p.id,e.id).filter(k=>k.st!=='ok').sort(ordemTabela);
   const mostra=st==='and'||a===e.id;
   const corpo=mostra&&pend.length?`<ul class="pend">${pend.slice(0,4).map(k=>`<li draggable="true" data-arrp="${k.id}" title="Arraste para outra etapa"><button class="ck" data-ok="${k.id}" aria-label="Concluir: ${esc(k.t)}" title="Marcar como pronta"></button><span class="${k.q==='C'?'cl':''}">${esc(k.t)}</span></li>`).join('')}${pend.length>4?`<li class="mais">+ ${pend.length-4}</li>`:''}</ul>`:'';
-  const dec=x.dec?`<div class="decide"><span class="s">aprovou → termo de aprovação</span><span class="no">não aprovou → volta à revisão (${p.rev||0} de 2 incluídas)</span></div>`:'';
+  const dec=x.dec?`<div class="decide"><span class="s">aprovou → termo de aprovação</span><span class="no">não aprovou → volta à revisão (${+p.rev||0} de 2 incluídas)</span></div>`:'';
   const cliPend=pend.some(k=>k.q==='C');
   return `<div class="etapa ${st} ${a===e.id?'agora':''} ${fora?'fora':''}" data-ve="${e.id}">
     <button class="e-tit" data-etapa-ab="${e.id}"><span class="n">${n}</span><span class="t">${esc(e.nome)}</span></button>
@@ -1320,9 +1322,9 @@ function painelEtapa(g,eid){
         ${fo.map((f,i)=>`<span>${esc(f.n)}</span><input type="checkbox" data-forn="${eid}:${i}:ok" ${f.ok?'checked':''} aria-label="${esc(f.n)} feito"><button class="x" data-del-forn="${eid}:${i}" aria-label="Tirar ${esc(f.n)}">×</button>`).join('')}</div>`:''}
       ${SUGS.some(s=>!fo.some(f=>f.n===s))?`<div class="sugs">${SUGS.filter(s=>!fo.some(f=>f.n===s)).map(s=>`<button class="chip s" data-add-sug="${eid}|${s}">+ ${s}</button>`).join('')}</div>`:''}
       <div class="linha-add"><input id="forn-n" aria-label="Outro item" placeholder="outro item" style="flex:1"><button class="btn sec" data-add-forn="${eid}">incluir</button></div></div>`:''}
-    ${ehRevisao(eid)?`<div class="bloco"><span class="rot">revisões</span><div class="timer"><span class="t">R0${p.rev||0}</span><span class="nota">${(p.rev||0)<=2?`incluída no contrato (${p.rev||0} de 2)`:'fora do contrato'}</span></div>
+    ${ehRevisao(eid)?`<div class="bloco"><span class="rot">revisões</span><div class="timer"><span class="t">R0${+p.rev||0}</span><span class="nota">${(+p.rev||0)<=2?`incluída no contrato (${+p.rev||0} de 2)`:'fora do contrato'}</span></div>
       <div class="acoes"><button class="btn sec" data-rev="-1" aria-label="Desfazer">−</button><button class="btn" data-rev="1">registrar nova revisão</button></div>
-      ${(p.rev||0)>=3?'<div class="alerta">R03: precisa de aditivo de contrato. Quem conduz: Thainá.</div>':''}</div>`:''}
+      ${(+p.rev||0)>=3?'<div class="alerta">R03: precisa de aditivo de contrato. Quem conduz: Thainá.</div>':''}</div>`:''}
     <div class="bloco"><span class="rot">tempo registrado nesta etapa</span><div class="timer"><span class="t">${hm(hs)}</span></div>
       <p class="nota">O cronômetro fica em cada tarefa, no quadro. Com 2 ou 3 projetos medidos, usem as horas registradas para ajustar as horas de cada ambiente em "tabelas e custo da hora", no orçamento.</p></div>
     <div class="bloco acoes"><button class="lnk perigo" data-sem-et="${eid}">${tirandoEt===eid?'certeza? apaga as tarefas desta etapa neste projeto':'esta etapa não entra neste projeto'}</button></div>`;
@@ -1942,7 +1944,7 @@ function retratoProj(o,pac){const c=o.cong||{},r=calcOrc(o,pac);
   return{q:Array.isArray(c['q'+pac])?c['q'+pac]:null,h:c['h'+pac]!=null?+c['h'+pac]||0:r.hT,
     am:Array.isArray(c.am)?c.am:o.amb.map(x=>({t:x.tipo,m2:+x.m2||0,det:x.det,n:nomeAmb(x)})),nr:c.nr!=null?+c.nr:r.nReun}}
 /* quando a Fase A começa: a reunião de briefing; sem ela, depois dos dias da contratação */
-const briefOrc=o=>o.brief&&anoOk(o.brief)?paraUtil(o.brief):+o.prazoC>0?somaUteis(paraUtil(HOJE),+o.prazoC):paraUtil(HOJE);
+const briefOrc=o=>o.brief&&anoOk(o.brief)?paraUtil(o.brief):+o.prazoC>0?somaUteis(paraUtil(HOJE),Math.min(400,+o.prazoC)):paraUtil(HOJE);
 /* começo e fim de cada etapa do projeto pelos prazos da proposta: {etapa:[início, fim]} */
 function datasOrc(o,pac){
   const sem=semOrc(o),brief=briefOrc(o),r={},MARCO={e4:'A',e12:'rev',e15:'B',e17:'OE',e18:'fim'};
@@ -1955,15 +1957,16 @@ function datasOrc(o,pac){
   blocos.forEach(bl=>{
     if(bl.k==='A')ini=brief;
     const N=bl.et.length;if(!N)return;
-    const Dd=Math.max(dias[bl.k],N);
+    const Dd=Math.min(400,Math.max(Math.round(dias[bl.k]),N));
     bl.et.forEach((e,k)=>{const s=Math.floor(Dd*k/N),f=Math.max(s,Math.floor(Dd*(k+1)/N)-1);r[e[0]]=[s?somaUteis(ini,s):ini,f?somaUteis(ini,f):ini]});
     ini=somaUteis(Dd>1?somaUteis(ini,Dd-1):ini,1);
   });
   return r}
 /* tarefas em aberto com ano impossível (nasceram de uma data digitada pela metade, antes de 16/12): refaz pelos prazos da proposta */
 const tarefasTortas=pid=>D.tarefas.filter(t=>t.proj===pid&&t.st!=='ok'&&['ini','prazo','int'].some(k=>!anoOk(t[k])));
-function refazerDatas(p){const o=D.orcs.find(x=>x.id===p.orc);if(!o)return 0;const ds=datasOrc(o,p.pac||o.pac),l=tarefasTortas(p.id).filter(t=>ds[t.etapa]);
-  l.forEach(t=>{const[a,z]=ds[t.etapa];t.ini=a;t.fim=z;t.prazo=z;t.int=somaUteis(z,-3);t.intAuto=true});return l.length}
+function refazerDatas(p){const o=D.orcs.find(x=>x.id===p.orc);if(!o)return 0;const ds=datasOrc(o,p.pac||o.pac),l=tarefasTortas(p.id),h=paraUtil(HOJE);
+  l.forEach(t=>{const[a,z]=ds[t.etapa]||[h,somaUteis(h,3)];   /* avulsa ou de etapa fora da proposta: começa hoje, 3 dias úteis */
+    t.ini=a;t.fim=z;t.prazo=z;t.int=somaUteis(z,-3);t.intAuto=true});return l.length}
 /* ---------- parcelas da proposta fechada nos recebimentos ----------
    Entram assim que a proposta fecha. Enquanto ninguém mexer nelas no financeiro (auto = número da parcela), acompanham valor, pacote, número de
    parcelas e data da resposta. Depois de mexida ou paga qualquer uma, ou de virar projeto, nada muda sozinho. */
@@ -1975,7 +1978,7 @@ function sincParc(o,criar){
   const tira=l=>{D.fin=D.fin.filter(x=>x!==l&&!(x.dasDe===l.id&&!pago(x)))};
   if(o.sit!=='fechou'){if(ps.length&&livres)ps.forEach(tira);return 0}
   if(ps.length?!livres:!criar)return 0;
-  const pac=prj?prj.pac||o.pac:o.pac,n=Math.max(1,Math.round(+o['parc'+pac]||1)),tot=Math.round(precoOrc(o,pac).final*100),cada=Math.floor(tot/n),resto=tot-cada*n,d0=anoOk(o.fechada)&&o.fechada||HOJE,nome=prj?prj.nome:nomeProjOrc(o);
+  const pac=prj?prj.pac||o.pac:o.pac,n=Math.min(36,Math.max(1,Math.round(+o['parc'+pac]||1))),tot=Math.round(precoOrc(o,pac).final*100),cada=Math.floor(tot/n),resto=tot-cada*n,d0=anoOk(o.fechada)&&o.fechada||HOJE,nome=prj?prj.nome:nomeProjOrc(o);
   ps.filter(l=>l.auto>n).forEach(tira);
   for(let i=0;i<n;i++){const v={desc:`Parcela ${i+1}/${n}`,proj:nome,serv:pac===2?'Projeto de interiores + orçamento executivo':'Projeto de interiores',venc:diaMes(mesAdd(d0.slice(0,7),i),+d0.slice(8)),prev:(cada+(i<resto?1:0))/100},l=ps.find(x=>x.auto===i+1);
     if(l){Object.assign(l,v);D.fin.forEach(x=>{if(x.dasDe===l.id&&!pago(x))x.prev=r2(vLanc(l)*(+FC().das||0)/100)})}
@@ -1991,7 +1994,7 @@ function criarProjetoOrc(o){
   const jaP=parcDe(o),usaP=!velho&&jaP.length>0;   /* parcelas que já estavam nos recebimentos desde que fechou: passam para o projeto como estão */
   o.proj=pid;if(!o.fechada)o.fechada=HOJE;
   /* parcelas do contrato no financeiro: a 1ª no dia em que fechou, as outras no mesmo dia dos meses seguintes */
-  const nP=Math.max(1,+o['parc'+pac]||1),tot=Math.round(precoOrc(o,pac).final*100),d0=o.fechada,nomeP=D.projetos.find(p=>p.id===pid).nome;
+  const nP=Math.min(36,Math.max(1,Math.round(+o['parc'+pac]||1))),tot=Math.round(precoOrc(o,pac).final*100),d0=o.fechada,nomeP=D.projetos.find(p=>p.id===pid).nome;
   /* projeto recriado depois de apagado: tira as parcelas desta proposta que não foram pagas (e o DAS não pago delas);
      as pagas (e o DAS delas) passam para o projeto novo, e só o que falta do total é dividido nas parcelas que faltam */
   if(usaP){jaP.forEach(l=>{l.pid=pid;l.proj=nomeP;l.auto=0;D.fin.forEach(x=>{if(x.dasDe===l.id){x.pid=pid;x.proj=nomeP}})});return pid}
@@ -2022,8 +2025,8 @@ document.addEventListener('click',ev=>{
   else if(d.ocProj){D.aba='projetos';D.sel=d.ocProj;guardarLocal();render();scrollTo(0,0)}
   else if(o&&'ocAddA' in d){const u=o.amb[o.amb.length-1];o.amb.push({tipo:u?u.tipo:OC().tipos[0].id,nome:'',m2:u?u.m2:10,det:u?u.det:'medio'});congSeFalta(o);guardar();render()}
   else if(o&&d.ocDelA!==undefined){o.amb.splice(+d.ocDelA,1);congSeFalta(o);guardar();render()}
-  else if(o&&d.ocSit){o.sit=d.ocSit;if(o.sit==='rascunho')delete o.cong;else if(!o.cong)congelar(o);if(o.sit!=='rascunho'&&!o.enviada)o.enviada=HOJE;if((o.sit==='fechou'||o.sit==='nao')&&!o.fechada)o.fechada=HOJE;
-    if(o.sit==='rascunho'||o.sit==='enviada')o.fechada='';const np=sincParc(o,o.sit==='fechou');guardar();orcRes(o);if(np)toast(`${np} parcela${np>1?'s':''} nos recebimentos do financeiro.`)}
+  else if(o&&d.ocSit){const eraF=o.sit==='fechou';o.sit=d.ocSit;if(o.sit==='rascunho')delete o.cong;else if(!o.cong)congelar(o);if(o.sit!=='rascunho'&&!o.enviada)o.enviada=HOJE;if((o.sit==='fechou'||o.sit==='nao')&&!o.fechada)o.fechada=HOJE;
+    if(o.sit==='rascunho'||o.sit==='enviada')o.fechada='';const np=sincParc(o,o.sit==='fechou'&&!eraF);guardar();orcRes(o);if(np)toast(`${np} parcela${np>1?'s':''} nos recebimentos do financeiro.`)}
   else if(o&&'ocParc' in d){const np=sincParc(o,true);guardar();orcRes(o);if(np)toast(`${np} parcela${np>1?'s':''} nos recebimentos do financeiro.`)}
   else if(o&&'ocDatas' in d){const p=D.projetos.find(x=>x.id===o.proj);if(!p)return;if(!o.brief||!anoOk(o.brief)){toast('Coloquem antes a data certa da reunião de briefing.');$('#o-brief').focus();return}
     const k=refazerDatas(p);guardar();orcRes(o);toast(`${k} tarefas com as datas refeitas.`)}
@@ -2055,6 +2058,8 @@ function mudouOrc(el){const d=el.dataset,o=orcDe(orcAb);
   if(o&&o.vazia&&(d.o||d.oa||d.or!==undefined||d.orh!==undefined))delete o.vazia;
   if(o&&d.o){const k=d.o;let v=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?'':+el.value):el.value;
     if(typeof v==='string')v=v.trim();
+    if((k==='parc1'||k==='parc2')&&v!==''&&(v<1||v>36||v%1)){v=Math.min(36,Math.max(1,Math.round(v)));el.value=v;toast(`De 1 a 36 parcelas. Ficou ${v}.`)}
+    if(/^prazo/.test(k)&&v!==''&&(v<0||v>400)){v=Math.min(400,Math.max(0,v));el.value=v;toast(`O prazo vai até 400 dias úteis. Ficou ${v}.`)}
     if(k==='imp'&&v>90){v=90;el.value=90;toast('O imposto vai até 90%. Ficou 90%.')}
     o[k]=v;congSeFalta(o);sincParc(o);guardar();
     if(el.type==='date')return;   /* data não muda a conta: sem redesenhar, o foco e o clique seguintes não se perdem */
@@ -2688,7 +2693,7 @@ document.addEventListener('click',ev=>{
   else if(d.addForn){const nome=$('#forn-n').value.trim();if(!nome){$('#forn-n').focus();return}
     const p=D.projetos.find(x=>x.id===D.sel);p.forn=p.forn||{};(p.forn[d.addForn]=p.forn[d.addForn]||[]).push({n:nome,e:false,r:false});guardar();render()}
   else if(d.delForn){const[eid,i]=d.delForn.split(':');const p=D.projetos.find(x=>x.id===D.sel);p.forn[eid].splice(+i,1);conferirFornecedores(p,eid);guardar();render()}
-  else if(d.rev){const p=D.projetos.find(x=>x.id===D.sel);p.rev=Math.max(0,(p.rev||0)+Number(d.rev));guardar();render()}
+  else if(d.rev){const p=D.projetos.find(x=>x.id===D.sel);p.rev=Math.max(0,(+p.rev||0)+Number(d.rev));guardar();render()}
   else if('projetos' in d){apagandoProj=null;aberta='projetos';gaveta();if(!D.projetos.length)$('#np-nome').focus()}
   else if(b.id==='btn-conta'){aberta='conta';gaveta()}
   else if('sair' in d){if(rodando){pararCronometro();guardar();render();toast('Parei o cronômetro antes de sair. Saindo…');
@@ -2784,13 +2789,16 @@ function dataAdiada(el){if(el.type!=='date')return false;
   el.dataset.pend='1';setTimeout(()=>{if(el.dataset.pend&&document.activeElement!==el)valeData(el)},0);return true}   /* mudou sem estar no campo (ex.: calendário): vale já */
 const anoOk=v=>!v||(v>='2000-01-01'&&v<'2100');
 function valeData(el){const p=el.dataset.pend;delete el.dataset.pend;
-  if((el.validity&&el.validity.badInput)||!anoOk(el.value)){el.value='';el.value=el.defaultValue;toast(el.defaultValue?`Data incompleta ou com o ano errado: continua ${longa(el.defaultValue)}.`:'Data incompleta ou com o ano errado: digitem dia, mês e ano.');return}
-  if(!p)return;
+  const meia=!!(el.validity&&el.validity.badInput);if(!p&&!meia)return;
+  if(meia||!anoOk(el.value)){el.value='';el.value=el.defaultValue;toast(el.defaultValue?`Data incompleta ou com o ano errado: continua ${longa(el.defaultValue)}.`:'Data incompleta ou com o ano errado: digitem dia, mês e ano.');return}
   if(el.dataset.o)mudouOrc(el);else if(el.dataset.fl)mudouFin(el);else campoTarefa(el,true);
   el.defaultValue=el.value}
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.type==='date'&&ev.target.dataset.pend)valeData(ev.target)},true);
 /* saiu do campo de data: salva agora e redesenha quando ninguém estiver digitando */
 document.addEventListener('focusout',ev=>{const el=ev.target;if(el&&el.type==='date')valeData(el)});
+/* trocou de aba, saiu do app no celular ou fechou com a data ainda no campo: vale também */
+const dataNaMao=()=>{const el=document.activeElement;if(el&&el.type==='date'&&el.dataset.pend&&!el.validity.badInput&&anoOk(el.value))valeData(el)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)dataNaMao()});window.addEventListener('pagehide',dataNaMao);window.addEventListener('beforeunload',dataNaMao,true);
 function campoTarefa(el,saiu){
   if(el.dataset.cel){
     const[id,campo]=el.dataset.cel.split(':');const t=D.tarefas.find(x=>x.id===id);if(!t)return;
